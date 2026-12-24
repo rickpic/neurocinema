@@ -27,6 +27,12 @@ export class Store {
     await fs.mkdir(path.join(this.accDir(acc.id), 'media'), { recursive: true, mode: 0o700 }); await fs.mkdir(path.join(this.accDir(acc.id), 'trash'), { recursive: true, mode: 0o700 });
     return { id: acc.id, username };
   }
+  async setPassword(username, password) {  // admin reset (CLI) and the end of a verified change
+    if (typeof password !== 'string' || password.length < 12) throw new Error('password: at least 12 characters');
+    const list = await this.accounts(); const acc = list.find(a => a.username === username); if (!acc) throw new Error('no such account');
+    const salt = randomBytes(16); acc.salt = salt.toString('base64'); acc.hash = (await kdf(password, salt)).toString('base64'); acc.kdf = { alg: 'scrypt', ...SCRYPT, keylen: KEYLEN }; acc.passwordChanged = new Date().toISOString();
+    await this.#write(this.accFile, list); return { id: acc.id, username };
+  }
   // constant work whether or not the user exists (no username enumeration by timing)
   async verify(username, password) {
     const acc = (await this.accounts()).find(a => a.username === username);

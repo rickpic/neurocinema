@@ -5,7 +5,7 @@ whose gain is proportional to the area |det| of the current map (normalised by t
 exactly at the singular frames (A at t = 0.5, M at s = 0.5) and returns afterwards; its timbre brightens (2nd partial up) while det < 0, i.e. orientation reversed.
 A short soft chime marks each singularity. Pad level about -26 dB under the narration peak. Not music.
 
-Usage: python3 -I mix.py <render_log.json> <out.wav>   (48 kHz stereo 24-bit PCM; loudness is set later by ffmpeg loudnorm)
+Usage: python3 -I mix.py <render_log.json> <out.wav> [music.wav]   (48 kHz stereo 24-bit PCM; loudness is set later by ffmpeg loudnorm)
 """
 import json, sys, wave
 import numpy as np
@@ -39,8 +39,15 @@ def main(log_path, out_path):
         k = tt >= c0; tc = tt[k] - c0
         chime[k] += 0.06 * np.exp(-tc / 0.9) * (np.sin(2 * np.pi * 880 * tc) + 0.4 * np.sin(2 * np.pi * 1320 * tc)) * np.minimum(1, tc / 0.004)
     bed = pad + chime
+    music = np.zeros(n)
+    if len(sys.argv) > 3:  # optional underscore stem (music.py), ducked harder than the bed so speech stays on top
+        with wave.open(sys.argv[3]) as w:
+            mz = np.frombuffer(w.readframes(w.getnframes()), '<i2').astype(np.float64).reshape(-1, 2) / 32768
+        music = mz[:n].mean(1) if len(mz) >= n else np.pad(mz.mean(1), (0, n - len(mz)))
     # light ducking of the bed under the voice (sidechain on a 120 ms RMS envelope)
     win = int(0.12 * SR); rms = np.sqrt(np.convolve(voice ** 2, np.ones(win) / win, mode='same')); bed *= 1 - 0.5 * np.clip(rms / 0.08, 0, 1)
+    sm = int(0.35 * SR); duck = np.convolve(np.clip(rms / 0.05, 0, 1), np.ones(sm) / sm, mode='same')  # slower release: no pumping
+    music *= 0.50 * (1 - 0.72 * duck); bed += music
     L_ch = voice + bed * 0.9; R_ch = voice + bed * 1.0  # pad very slightly right of centre, voice centred
     st = np.stack([L_ch, R_ch], 1); peak = np.abs(st).max(); st = st / peak * 0.7
     pcm = (np.clip(st, -1, 1) * (2 ** 23 - 1)).astype('<i4')

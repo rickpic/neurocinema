@@ -47,7 +47,7 @@ In alternativa: aprire il link, scaricare la cartella `cartelle` (Drive la compr
 | Manim CE | 0.22.1 + SymPy 1.14.0 | B02 (`requirements.lock.txt` in `~/NeuroCinema/runtime/manim`) |
 | macOS Swift | di sistema | estrattore PDF (`ingest/pdftext.swift`) |
 
-Voce, facoltativa: Kokoro-82M (file `kokoro-v1.0.onnx` e `voices-v1.0.bin` in `avatar/build/models/`) e OmniVoice via mlx-audio 0.6.13. I pesi di OmniVoice sono **CC-BY-NC**: solo uso non commerciale. Non c'è nessuna voce clonata: chi vuole la propria voce narrante deve usare una propria registrazione e dare il proprio consenso (`--ref-audio … --consent …`).
+Voce, facoltativa: Kokoro-82M (file `kokoro-v1.0.onnx` e `voices-v1.0.bin` in `avatar/build/models/`) e OmniVoice via mlx-audio 0.6.13. I pesi di OmniVoice sono **CC-BY-NC**: solo uso non commerciale. La voce narrante di B01 e B02 è quella di Riccardo, clonata con il suo consenso (D60); il riferimento è nella cartella Drive (`studio/build/voice_ref/`) e vale solo per i video del progetto. Chi vuole un'altra voce narrante usa una propria registrazione e il proprio consenso (`--ref-audio … --consent …`).
 
 ## Primo avvio
 ```
@@ -60,7 +60,7 @@ node app/server.mjs                                   # http://127.0.0.1:8380
 
 ## Verifiche (tutte locali)
 ```
-node app/test/b05.mjs                    # sicurezza e isolamento dell'app (65 test)
+node app/test/b05.mjs                    # sicurezza e isolamento dell'app (71 test)
 python3 -I ingest/test_q06.py            # lettura PDF (18 test)
 node tutor/test_tutor.mjs                # strumenti del tutor (19 test)
 node tools/validate_schema.mjs schemas/scene_spec.schema.json studio/slices/b01/scene.json

@@ -85,6 +85,15 @@ const server = http.createServer(async (req, res) => {
     const acc = s.account.id;
     if (M === 'POST' && p === '/api/logout') { sessions.delete(s.key); log('logout', s.account.username); return send(res, 200, { ok: true }, undefined, { 'set-cookie': `sid=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${SECURE}` }); }
     if (M === 'GET' && p === '/api/me') return send(res, 200, { username: s.account.username, csrf: s.csrf });
+    if (M === 'POST' && p === '/api/password') {  // change own password: current one required; other sessions of this account end
+      const b = await body(req); const tk = 'pw:' + s.account.username; if (throttled(tk)) return send(res, 429, { error: 'too_many_attempts' });
+      const ok = await store.verify(s.account.username, b.current);
+      if (!ok) { fails.get(tk).push(Date.now()); log('password change refused', s.account.username); return send(res, 403, { error: 'wrong_current_password' }); }
+      if (typeof b.next !== 'string' || b.next.length < 12) return send(res, 400, { error: 'password_too_short', min: 12 });
+      await store.setPassword(s.account.username, b.next);
+      for (const [k, v] of sessions) if (v.account.id === acc && k !== s.key) sessions.delete(k);
+      log('password changed', s.account.username); return send(res, 200, { ok: true });
+    }
     if (M === 'GET' && p === '/api/library') return send(res, 200, { items: (await store.list(acc)).map(({ sha256, ...m }) => ({ ...m, sha256: sha256.slice(0, 12) })) });
     let m;
     if ((m = /^\/api\/media\/([^/]+)$/.exec(p))) {

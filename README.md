@@ -1,3 +1,22 @@
+# NeuroCinema: dove siamo (aggiornato al 24/12/2026)
+
+Questo repository è il lavoro di Riccardo con Claude Code. Lo stato giorno per giorno è in [`STATUS.md`](STATUS.md); ogni scelta, con motivi e prove, è in [`DECISIONS.md`](DECISIONS.md). Per installarlo e avere media, volto e voce vedi [`SETUP.md`](SETUP.md).
+
+| Cartella | Cosa c'è | Verifica |
+|---|---|---|
+| `avatar/` | Fase 0: companion «Gabriele · avatar AI» (three.js + rig ICT, 53 morph, lip-sync, voce), scheda inline via MCP App | test del rig, sincronia A/V, landmark rispetto alla reference |
+| `studio/slices/b01/` | B01 «determinante negativo»: regia in 13 battute, three.js per anteprima e scritte, Blender per il 3D finale, versione interattiva | oracolo numpy, 17 controlli |
+| `studio/slices/b02/` | B02 «integrazione per parti ciclica»: Manim + SymPy, ogni formula a schermo verificata | oracolo SymPy, 18 controlli |
+| `studio/q08/` | confronto dei renderer three.js / Manim / Blender sulla stessa scena | oracolo comune con controllo dei pixel |
+| `app/` | app locale: account isolati, libreria video, fonti PDF, esercizi e stato di apprendimento, cambio password | `node app/test/b05.mjs` (71 test) |
+| `ingest/` | lettura di PDF e LaTeX con pagina e passo | `python3 -I ingest/test_q06.py` (18) |
+| `tutor/` | tutor MCP: stato della scena, simulazione verificata di matrici, ricerca nelle fonti | `node tutor/test_tutor.mjs` (19) |
+| `research/`, `docs/`, `benchmarks/` | specifiche originali, piano della Fase 1, modello di minaccia, confronto dei renderer | |
+
+**Aperto:** revisione umana di voce e video; inglese e 9:16; camicia, capelli e palpebre del companion; tutor dentro l'app.
+
+---
+
 > **v1.6 — precedenza:** leggere `docs/08_DIGITAL_HUMAN_QUALITY.md` insieme ai documenti 05–07 e a `benchmarks/AVATAR_ACCEPTANCE.md` prima di ogni lavoro. Il digital human deve essere realmente 3D, dettagliato e fedele alla sola reference CGI inclusa. Nessun prototipo procedurale precedente. Un fallback 2D non supera la Fase 0. La posizione inline e preferita; in alto a sinistra dello stesso messaggio e un'alternativa se supportata.
 
 > v1.5: leggere `docs/07_INLINE_AVATAR_UX.md` come requisito prioritario. Nessun prototipo procedurale precedente; avatar nel flusso della conversazione, non sidebar.

@@ -1,0 +1,119 @@
+[
+ {
+  "id": "b02en_01",
+  "beat": "hook",
+  "voice": "am_michael",
+  "speed": 1.15,
+  "lang": "en-us",
+  "kind": "ai_inference",
+  "text": "Integration by parts should make things simpler. Here, after two steps, we get back exactly the integral we started from. It looks like a dead end. It is actually the solution."
+ },
+ {
+  "id": "b02en_02",
+  "beat": "setup",
+  "voice": "am_michael",
+  "speed": 1.15,
+  "lang": "en-us",
+  "kind": "ai_inference",
+  "text": "We want the integral of e to the x times sine of x. Let's call it I."
+ },
+ {
+  "id": "b02en_03",
+  "beat": "parts1",
+  "voice": "am_michael",
+  "speed": 1.15,
+  "lang": "en-us",
+  "kind": "ai_inference",
+  "text": "By parts: we differentiate the sine and integrate e to the x, which stays itself. We get e to the x sine of x, minus the integral of e to the x cosine of x."
+ },
+ {
+  "id": "b02en_04",
+  "beat": "nameJ",
+  "voice": "am_michael",
+  "speed": 1.15,
+  "lang": "en-us",
+  "kind": "ai_inference",
+  "text": "The new integral is no simpler: it is its twin, with the cosine. Let's call it J."
+ },
+ {
+  "id": "b02en_05",
+  "beat": "parts2",
+  "voice": "am_michael",
+  "speed": 1.15,
+  "lang": "en-us",
+  "kind": "ai_inference",
+  "text": "Same choice for J: differentiate the cosine, integrate the exponential. Watch the sign, which flips twice: J equals e to the x cosine of x, plus the integral we started from."
+ },
+ {
+  "id": "b02en_06",
+  "beat": "cycle",
+  "voice": "am_michael",
+  "speed": 1.15,
+  "lang": "en-us",
+  "kind": "ai_inference",
+  "text": "There it is: I appears again inside J. We have not gone backwards. We have an equation."
+ },
+ {
+  "id": "b02en_07",
+  "beat": "collect",
+  "voice": "am_michael",
+  "speed": 1.15,
+  "lang": "en-us",
+  "kind": "ai_inference",
+  "text": "Substitute J. I appears on both sides, with opposite signs: move it all to the left. Two I equals e to the x, times sine minus cosine."
+ },
+ {
+  "id": "b02en_08",
+  "beat": "solve",
+  "voice": "am_michael",
+  "speed": 1.15,
+  "lang": "en-us",
+  "kind": "ai_inference",
+  "text": "Divide by two, and only now add the constant. Check: differentiating the result gives back e to the x times sine of x."
+ },
+ {
+  "id": "b02en_09",
+  "beat": "trap",
+  "voice": "am_michael",
+  "speed": 1.15,
+  "lang": "en-us",
+  "kind": "ai_inference",
+  "text": "One warning. The second time, the choice must be the same. If we differentiated the exponential instead, we would get I equals I: true, but useless."
+ },
+ {
+  "id": "b02en_10",
+  "beat": "when",
+  "voice": "am_michael",
+  "speed": 1.15,
+  "lang": "en-us",
+  "kind": "ai_inference",
+  "text": "When does it work? When both factors reproduce themselves, under differentiation or integration: exponentials times sines and cosines. After two steps you are back where you started."
+ },
+ {
+  "id": "b02en_11",
+  "beat": "exercise",
+  "voice": "am_michael",
+  "speed": 1.15,
+  "lang": "en-us",
+  "kind": "ai_inference",
+  "text": "Now you try: the integral of e to the two x times cosine of three x."
+ },
+ {
+  "id": "b02en_12",
+  "beat": "answer",
+  "voice": "am_michael",
+  "speed": 1.15,
+  "lang": "en-us",
+  "kind": "ai_inference",
+  "text": "The same cycle gives: e to the two x, times two cosine of three x plus three sine of three x, all over thirteen, plus C."
+ },
+ {
+  "id": "b02en_13",
+  "beat": "close",
+  "voice": "am_michael",
+  "speed": 1.15,
+  "lang": "en-us",
+  "kind": "ai_inference",
+  "text": "When an integral comes back, do not start over: solve for it."
+ }
+]

@@ -24,7 +24,15 @@ def main(log, speech, video, out):
         for j, (a, z) in enumerate(sent):
             st = b['say'] + W[a]['t0'] - 0.12; en = b['say'] + W[sent[j + 1][0]]['t0'] - 0.12 if j + 1 < len(sent) else b['say'] + meta['duration'] + 0.4
             cues.append((st, en, ' '.join(toks[a:z + 1])))
-    os.makedirs(out, exist_ok=True); st = np.stack([voice, voice], 1); st = st / (np.abs(st).max() or 1) * 0.7
+    os.makedirs(out, exist_ok=True); vl, vr = voice.copy(), voice.copy()
+    mus = os.path.join(os.path.dirname(log), 'music.wav')
+    if os.path.exists(mus):  # optional underscore (music_b02.py), ducked under the voice with a slow release
+        with wave.open(mus) as w: mz = np.frombuffer(w.readframes(w.getnframes()), '<i2').astype(np.float64).reshape(-1, 2) / 32768
+        mz = mz[:n] if len(mz) >= n else np.pad(mz, ((0, n - len(mz)), (0, 0)))
+        win = int(0.12 * SR); rms = np.sqrt(np.convolve(voice ** 2, np.ones(win) / win, mode='same')); sm = int(0.35 * SR)
+        duck = np.convolve(np.clip(rms / 0.05, 0, 1), np.ones(sm) / sm, mode='same'); g = 0.5 * (1 - 0.72 * duck)
+        vl += mz[:, 0] * g; vr += mz[:, 1] * g
+    st = np.stack([vl, vr], 1); st = st / (np.abs(st).max() or 1) * 0.7
     raw = os.path.join(out, 'mix.wav')
     with wave.open(raw, 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(st, -1, 1) * 32767).astype('<i2').tobytes())
     vtt = os.path.join(out, 'b02_integrazione_ciclica.it.vtt')

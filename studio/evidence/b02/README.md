@@ -29,7 +29,10 @@ Secondo benchmark obbligatorio (`benchmarks/ACCEPTANCE.md` B02): ∫ eˣ sin x d
 - **Sincronia:** le battute registrano l'istante d'inizio reale dalla scena, e la voce viene posata su quegli istanti.
 - **Sottotitoli:** WebVTT dalle parole, anche come traccia separata dentro l'MP4.
 
+## Musica
+C'è un sottofondo originale procedurale (`slices/b02/music_b02.py`, stesso motore di B01), in Re minore. Entra nei momenti narrativi (apertura, ritorno di I, trappola, esercizio, chiusura) e resta quasi muto durante i passaggi di calcolo. Ha un ducking sotto la voce.
+
 ## Limiti
-- Niente musica, niente versione inglese, niente formato 9:16.
+- Niente versione inglese, niente formato 9:16.
 - Nessuna revisione di una persona.
 - La pronuncia delle formule (per esempio «e alla x») non è stata verificata all'ascolto.

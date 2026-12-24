@@ -79,6 +79,12 @@ $('loginForm').onsubmit = async e => {
   if (status === 200) { csrf = data.csrf; e.target.reset(); showLibrary(data.username); }
   else $('loginErr').textContent = status === 429 ? 'Troppi tentativi: riprova tra un minuto.' : 'Utente o password non validi.';
 };
+$('pwForm').onsubmit = async (e) => {
+  e.preventDefault(); const f = new FormData(e.target);
+  const { status } = await api('/api/password', { method: 'POST', body: JSON.stringify({ current: f.get('current'), next: f.get('next') }) });
+  $('pwMsg').textContent = status === 200 ? 'Password cambiata. Le altre sessioni sono state chiuse.' : status === 403 ? 'Password attuale sbagliata.' : status === 429 ? 'Troppi tentativi: riprova tra un minuto.' : 'Nuova password troppo corta (almeno 12 caratteri).';
+  if (status === 200) e.target.reset();
+};
 $('logout').onclick = async () => { await api('/api/logout', { method: 'POST' }); csrf = null; location.reload(); };
 const me = await api('/api/me');
 if (me.status === 200) { csrf = me.data.csrf; showLibrary(me.data.username); } else $('login').hidden = false;

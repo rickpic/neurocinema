@@ -124,3 +124,19 @@ Digital human realmente 3D, CGI stilizzato quasi realistico, dettagli anatomici/
   - **Caricamento:** con il `rclone` già configurato da Riccardo (`gdrive:`), perché il connettore Drive rifiuta file sopra pochi MB (HTTP 413).
   - **Accesso:** la cartella resta riservata finché non viene condivisa con l'email Google del collaboratore.
 - 24/12 sera, Riccardo: «Link per chiunque». La cartella Drive dei materiali privati è condivisa a chiunque abbia il link, in sola lettura. Gli avevo sconsigliato questa opzione rispetto alla condivisione via email, perché contiene il volto di Gabriele e la voce di Riccardo; la scelta è di Riccardo. Il link si trova solo in `SETUP.md` del repository privato.
+- D69 (24/12 sera, Riccardo: «le cose che modifichi modificale anche su github e su drive») `tools/sync_share.sh`: commit e push con controllo dei segreti, poi copia speculare con rclone delle cartelle private in `cartelle/` della cartella Drive condivisa (si caricano solo i file cambiati). Gli zip del primo caricamento sono stati spostati nel cestino di Drive. L'hook Stop automatico in `.claude/settings.local.json` è stato bloccato dal controllo dei permessi: lo script lo lancio io a fine lavoro (regola salvata in memoria), finché Riccardo non approva l'hook.
+- 24/12 sera: Riccardo ha approvato l'hook. Stop asincrono in `.claude/settings.local.json` (escluso da git), che esegue `tools/sync_share.sh` a fine turno. JSON validato con `jq`, comando provato (exit 0). Si attiva dalla prossima sessione, perché la cartella `.claude` non esisteva all'avvio di questa; fino ad allora lo lancio a mano.
+- D70 (24/12 sera) Musica originale di B01, sintetizzata in modo procedurale (`studio/slices/b01/music.py`, solo numpy: niente campioni, modelli o materiale di terzi).
+  - **Cue sheet** su 13 battute in La minore, consonante con la sonificazione:
+    - domanda: Am(add9);
+    - tensione nella pausa di previsione: Esus4;
+    - collasso quasi muto, dove parla il rintocco;
+    - rivelazione: F(add9) → C;
+    - esercizio: Dm(add9);
+    - soluzione: Dm → E → Am;
+    - chiusura: F → C → Am.
+  - **Suono:** dissolvenze di 1,9 s tra le battute, nessun ritmo che competa con quello del parlato, riverbero per convoluzione.
+  - **Mix:** stem opzionale in `mix.py`, con ducking sotto la voce. Misura: voce 20,7 dB sopra la musica durante il parlato; musica a −35,5 dB nelle pause; −16 LUFS integrati.
+  - **Da giudicare all'ascolto:** gusto e timbro.
+- 24/12 sera: B02 rimontato con un sottofondo procedurale più rado (`music_b02.py`, Re minore). È quasi muto durante i passaggi di calcolo ed entra nei momenti narrativi; −15,8 LUFS.
+- D71 (24/12 sera) Cambio password nell'app: richiede la password attuale, almeno 12 caratteri e CSRF; chiude le altre sessioni dell'account; massimo 5 tentativi sbagliati al minuto. Reset da riga di comando (`set-password`) sul Mac che ospita l'app. B05 sale a 71/71. Il README ha ora in cima una mappa del progetto per il collaboratore.

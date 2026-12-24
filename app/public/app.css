@@ -35,3 +35,4 @@ video::cue { font: 500 22px "Avenir Next", sans-serif; background: rgba(2,3,7,.7
 .qp { font: 500 18px "Iowan Old Style", Georgia, serif; } #qForm { display: grid; gap: 10px; max-width: 520px; } .opt { display: flex; gap: 8px; align-items: center; color: var(--ink); }
 textarea { background: #0c111c; border: 1px solid var(--line); border-radius: 10px; padding: 10px; color: var(--ink); font: inherit; }
 .lvl { color: var(--pos); font-size: 14px; border: 1px solid rgba(63,224,187,.35); border-radius: 999px; padding: 2px 10px; }
+.pw { margin: 8px 0 24px; } .pw summary { cursor: pointer; color: var(--dim); } .pw form { margin-top: 12px; }

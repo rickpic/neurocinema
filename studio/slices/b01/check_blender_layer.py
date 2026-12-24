@@ -35,14 +35,21 @@ def main(log_path, bdir, out):
     c['projection_matches_2d_layer'] = (perr <= 1.0, f'max |Blender px - three.js px| = {perr:.3f} px')
     bad_w = [k for k in B if abs(np.linalg.det(M(T[k]))) > 1e-3 and B[k]['screen_winding'] != int(np.sign(np.linalg.det(M(T[k]))))]
     c['winding_equals_sign_det'] = (not bad_w, f'bad frames {bad_w[:6]}')
-    seen = {}; bad_px = []
+    # 5 interior points (bilinear in the projected square, inset from the edges): the centroid alone can be covered by
+    # the arrowheads or the orientation marker when the plate is thin. Fail on any point showing the opposite face;
+    # frames where no point shows the plate at all must stay below 0.5 % of the frames tested.
+    UV = [(0.5, 0.5), (0.3, 0.3), (0.7, 0.7), (0.3, 0.7), (0.7, 0.3)]; seen = {}; bad_px = []; unseen = []; tested = 0
     for k, ip in enumerate(imgs):
         f = T[k]; d = float(np.linalg.det(M(f)))
         if abs(d) < 0.2 or f['fade'] < 0.999 or f['beat'] == 'close': continue
-        cx, cy = np.mean(np.array(B[k]['screen_px']), axis=0); want = 'front' if d > 0 else 'back'
-        got = classify(patch_rgb(Image.open(ip).convert('RGB'), cx, cy)); seen[got] = seen.get(got, 0) + 1
-        if got != want and got != 'other': bad_px.append((k, want, got))
-    c['pixels_show_correct_face'] = (not bad_px, f'centroid classes {seen}; wrong face {bad_px[:6]}')
+        V = np.array(B[k]['screen_px']); want = 'front' if d > 0 else 'back'; opp = 'back' if d > 0 else 'front'; tested += 1
+        img = Image.open(ip).convert('RGB'); got = []
+        for u, v in UV:
+            x, y = (1 - u) * (1 - v) * V[0] + u * (1 - v) * V[1] + u * v * V[2] + (1 - u) * v * V[3]; g = classify(patch_rgb(img, x, y, r=2)); got.append(g); seen[g] = seen.get(g, 0) + 1
+        if opp in got: bad_px.append((k, want, got))
+        elif want not in got: unseen.append(k)
+    c['pixels_show_correct_face'] = (not bad_px and len(unseen) <= 0.005 * max(tested, 1),
+        f'{tested} frames x 5 points, classes {seen}; opposite face in {len(bad_px)} frames {bad_px[:3]}; plate not visible at any point in {len(unseen)} frames {unseen[:6]}')
     rep = {'checks': {k: {'pass': bool(v[0]), 'detail': v[1]} for k, v in c.items()}, 'pass': all(v[0] for v in c.values())}
     json.dump(rep, open(out, 'w'), indent=1)
     for k, v in rep['checks'].items(): print(('PASS ' if v['pass'] else 'FAIL ') + k + ': ' + v['detail'])

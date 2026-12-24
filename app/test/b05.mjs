@@ -18,7 +18,7 @@ const results = []; const check = (name, ok, detail = '') => { results.push({ na
 
 // fixtures: two accounts, one tiny real MP4 + captions for A
 const store = new Store(DATA); await store.init();
-const pwA = randomBytes(18).toString('base64url'), pwB = randomBytes(18).toString('base64url');
+const pwA = randomBytes(18).toString('base64url'); let pwB = randomBytes(18).toString('base64url');
 const A = await store.createAccount('test_a', pwA), Bacc = await store.createAccount('test_b', pwB);
 const mp4 = path.join(DATA, 'fixture.mp4'), vtt = path.join(DATA, 'fixture.vtt');
 execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc=size=320x180:rate=30', '-f', 'lavfi', '-i', 'sine=frequency=440', '-t', '2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-movflags', '+faststart', mp4]);
@@ -177,6 +177,19 @@ try {
   const inTrash = await fs.stat(path.join(DATA, 'accounts', A.id, 'trash', mA.id, 'video.mp4')).then(() => true, () => false);
   check('owner_trash_not_hard_delete', del.status === 200 && after.json.items.length === 0 && gone.status === 404 && inTrash);
 
+  // ---- password change ----
+  { const p1 = await login('test_b', pwB), p2 = await login('test_b', pwB); const newPw = randomBytes(18).toString('base64url');
+    const post = (sess, b) => req('POST', '/api/password', { headers: as(sess, { origin: ORIGIN, 'x-csrf': sess.csrf }), body: b });
+    check('password_change_needs_current', (await post(p1, { current: 'wrong-one-123', next: newPw })).status === 403);
+    check('password_change_min_length', (await post(p1, { current: pwB, next: 'short' })).status === 400);
+    check('password_change_needs_csrf', (await req('POST', '/api/password', { headers: as(p1, { origin: ORIGIN }), body: { current: pwB, next: newPw } })).status === 403);
+    const ok = await post(p1, { current: pwB, next: newPw });
+    const otherGone = (await req('GET', '/api/me', { headers: as(p2) })).status === 401, selfKept = (await req('GET', '/api/me', { headers: as(p1) })).status === 200;
+    check('password_change_ok_and_other_sessions_end', ok.status === 200 && otherGone && selfKept);
+    check('old_password_rejected_new_accepted', (await login('test_b', pwB)).r.status === 401 && (await login('test_b', newPw)).r.status === 200);
+    for (let i = 0; i < 5; i++) await post(p1, { current: 'nope-' + i + '-xxxxxxx', next: newPw });
+    check('password_change_throttled', (await post(p1, { current: newPw, next: newPw })).status === 429);
+    pwB = newPw; }
   // throttling: the 6th failure within a minute is refused even with the right password
   for (let i = 0; i < 5; i++) await login('test_b', 'wrong-' + i);
   check('login_throttled_429', (await login('test_b', pwB)).r.status === 429);

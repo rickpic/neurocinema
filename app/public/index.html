@@ -28,6 +28,10 @@
     <h1>La tua libreria</h1>
     <ul id="items"></ul>
     <p id="empty" class="note" hidden>Nessun video in questo account.</p>
+    <details class="pw"><summary>Cambia password</summary>
+      <form id="pwForm"><label>Password attuale <input name="current" type="password" autocomplete="current-password" required></label>
+      <label>Nuova password (almeno 12 caratteri) <input name="next" type="password" autocomplete="new-password" minlength="12" required></label>
+      <button type="submit">Cambia</button><p id="pwMsg" class="note" role="status"></p></form></details>
     <h1>Esercizi su B01</h1>
     <div class="tabs"><button data-k="sign_area">Segno e area</button><button data-k="orientation">Rotazione o riflessione</button><button data-k="continuity">Perché lo zero</button></div>
     <div id="quiz" hidden><p id="qPrompt" class="qp"></p><form id="qForm"></form><p id="qOut" class="note" role="status"></p></div>

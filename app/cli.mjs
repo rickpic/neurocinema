@@ -3,6 +3,7 @@
 //   node app/cli.mjs create-account <username> [--generate]   password from stdin (one line), or --generate a random one
 //   node app/cli.mjs import <username> <video.mp4> --title "..." [--captions file.vtt] [--lang it] [--source "..."] [--burned-subtitles]
 //   node app/cli.mjs list <username>
+//   node app/cli.mjs set-password <username>                 new password from stdin (admin reset)
 // --generate prints nothing secret: it writes the password to APP_DATA/test_credentials.json (mode 0600) for test accounts.
 import { promises as fs } from 'node:fs';
 import { randomBytes } from 'node:crypto';
@@ -29,6 +30,8 @@ if (cmd === 'create-account') {
   const video = rest[0], title = opt('--title'); if (!video || !title) throw new Error('usage: import <username> <video.mp4> --title "..."');
   const m = await store.importMedia(await accId(user), { video: path.resolve(video), captions: opt('--captions') && path.resolve(opt('--captions')), title, lang: opt('--lang') || 'it', source: opt('--source') || null, burnedSubtitles: rest.includes('--burned-subtitles') });
   console.log(`imported ${m.title} for ${user}: ${(m.bytes / 1e6).toFixed(1)} MB, sha256 ${m.sha256.slice(0, 16)}…`);
+} else if (cmd === 'set-password') {  // admin reset on the host machine: new password from stdin
+  const a = await store.setPassword(user, await readLine()); console.log(`password of ${a.username} reset`);
 } else if (cmd === 'list') {
   for (const m of await store.list(await accId(user))) console.log(`${m.id}  ${m.title}  ${(m.bytes / 1e6).toFixed(1)} MB  ${m.added}`);
-} else { console.error('commands: create-account | import | list'); process.exit(2); }
+} else { console.error('commands: create-account | set-password | import | list'); process.exit(2); }

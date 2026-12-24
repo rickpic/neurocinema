@@ -123,3 +123,4 @@ Digital human realmente 3D, CGI stilizzato quasi realistico, dettagli anatomici/
   - **Autorizzazioni esplicite di Riccardo:** «i media, il volto ecc… metti tutto nel mio drive»; per gli audio originali della sua voce: «Sì, anche gli audio originali».
   - **Caricamento:** con il `rclone` già configurato da Riccardo (`gdrive:`), perché il connettore Drive rifiuta file sopra pochi MB (HTTP 413).
   - **Accesso:** la cartella resta riservata finché non viene condivisa con l'email Google del collaboratore.
+- 24/12 sera, Riccardo: «Link per chiunque». La cartella Drive dei materiali privati è condivisa a chiunque abbia il link, in sola lettura. Gli avevo sconsigliato questa opzione rispetto alla condivisione via email, perché contiene il volto di Gabriele e la voce di Riccardo; la scelta è di Riccardo. Il link si trova solo in `SETUP.md` del repository privato.

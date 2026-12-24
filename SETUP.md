@@ -12,7 +12,7 @@ Non ci sono, di proposito:
 
 ## Materiali privati (Google Drive)
 Volto di Gabriele, companion, render, video e voce non sono nel repository. Sono nella cartella Drive privata di Riccardo:
-**https://drive.google.com/drive/folders/1nfb3PPizNw8H7IMRA25V9-iGIFyn52xf** (accesso solo su invito).
+**https://drive.google.com/drive/folders/1nfb3PPizNw8H7IMRA25V9-iGIFyn52xf** (chiunque abbia il link, sola lettura: non diffondere il link).
 
 | Archivio | Contenuto |
 |---|---|

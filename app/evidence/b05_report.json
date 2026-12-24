@@ -1,0 +1,335 @@
+{
+ "suite": "B05 subset (app/test/b05.mjs)",
+ "date": "2026-12-24T20:35:16.293Z",
+ "node": "v24.18.1",
+ "pass": true,
+ "total": 65,
+ "failed": [],
+ "results": [
+  {
+   "name": "bind_local_only",
+   "ok": true,
+   "detail": "listening on 127.0.0.1:8391"
+  },
+  {
+   "name": "unauthenticated_library_401",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "unauthenticated_media_401",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "wrong_password_401",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no_user_enumeration",
+   "ok": true,
+   "detail": "same status and body for unknown user and wrong password"
+  },
+  {
+   "name": "login_ok",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "cookie_flags",
+   "ok": true,
+   "detail": "sid=<redacted>; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200"
+  },
+  {
+   "name": "login_requires_origin",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a_sees_own_media",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "b_library_empty",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "b_cannot_read_a_meta",
+   "ok": true,
+   "detail": "status 404 (missing id: 404)"
+  },
+  {
+   "name": "b_cannot_read_a_video",
+   "ok": true,
+   "detail": "status 404 (missing id: 404)"
+  },
+  {
+   "name": "b_cannot_read_a_video_head",
+   "ok": true,
+   "detail": "status 404 (missing id: 404)"
+  },
+  {
+   "name": "b_cannot_read_a_captions",
+   "ok": true,
+   "detail": "status 404 (missing id: 404)"
+  },
+  {
+   "name": "b_cannot_delete_a_media",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "path_traversal_rejected",
+   "ok": true,
+   "detail": "404,404,404,404,404,404,404,404,404"
+  },
+  {
+   "name": "csrf_missing_token_403",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "csrf_foreign_origin_403",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "csrf_other_sessions_token_403",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "foreign_host_421",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "foreign_host_with_port_421",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "security_headers",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "range_206",
+   "ok": true,
+   "detail": "bytes 100-199/30509"
+  },
+  {
+   "name": "range_suffix",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "range_unsatisfiable_416",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "full_download_matches",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "body_limit_413",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "logout_invalidates",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "session_idle_expiry",
+   "ok": true,
+   "detail": "idle 2500 ms"
+  },
+  {
+   "name": "forged_cookie_401",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "upload_pdf_201",
+   "ok": true,
+   "detail": "{\"id\":\"3fb93b221cdd195ee000e7792d394bd6\",\"title\":\"Dispensa A\",\"pages\":2,\"chunks\":2,\"flagged_chunks\":1,\"empty_pages\":[],\"seconds\":0.1}"
+  },
+  {
+   "name": "upload_duplicate",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "sources_listed_only_for_owner",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "search_cites_page",
+   "ok": true,
+   "detail": "3fb93b221cdd195ee000e7792d394bd6:p1:0-54"
+  },
+  {
+   "name": "search_isolated",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "injection_flag_reaches_client",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "fake_pdf_422_without_paths",
+   "ok": true,
+   "detail": "{\"error\":\"refused\",\"reason\":\"formato non supportato: solo PDF o .tex\"}"
+  },
+  {
+   "name": "upload_too_large_413",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "upload_requires_csrf",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "upload_requires_login",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no_temp_files_left",
+   "ok": true,
+   "detail": "0 files in tmp"
+  },
+  {
+   "name": "tex_upload_other_account",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "quiz_matrix_non_diagonal_nonsingular",
+   "ok": true,
+   "detail": "[[2,1],[-3,-2]]"
+  },
+  {
+   "name": "wrong_sign_graded_wrong",
+   "ok": true,
+   "detail": "nessuna risposta corretta senza aiuto"
+  },
+  {
+   "name": "right_answer_graded_right",
+   "ok": true,
+   "detail": "1 risposta/e corretta/e senza aiuto, in un solo giorno"
+  },
+  {
+   "name": "orientation_graded_by_det",
+   "ok": true,
+   "detail": "det -1.000 -> riflessione"
+  },
+  {
+   "name": "explanation_not_autograded",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "correction_is_new_record",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no_percentages",
+   "ok": true,
+   "detail": "state is labels, reasons and uncertainty"
+  },
+  {
+   "name": "learner_isolated",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "b_cannot_delete_a_evidence",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "delete_removes_content",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "quiz_rejects_tampering",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "rules_consolidated_and_relapse",
+   "ok": true,
+   "detail": "consolidato (provvisorio); then a wrong answer -> in apprendimento"
+  },
+  {
+   "name": "owner_trash_not_hard_delete",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "login_throttled_429",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no_plaintext_password_at_rest",
+   "ok": true,
+   "detail": "accounts.json mode 600"
+  },
+  {
+   "name": "private_file_modes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no_secrets_in_logs",
+   "ok": true,
+   "detail": "20 log lines inspected"
+  },
+  {
+   "name": "remote_rejects_non_https_origin",
+   "ok": true,
+   "detail": "exit 1"
+  },
+  {
+   "name": "remote_login_with_public_origin",
+   "ok": true,
+   "detail": "sid=<redacted>; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200; Secure"
+  },
+  {
+   "name": "remote_hsts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "remote_foreign_host_still_421",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "remote_foreign_origin_still_403",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "remote_throttle_per_client",
+   "ok": true,
+   "detail": "friend after 5 failures: 429; other client: 200"
+  }
+ ]
+}

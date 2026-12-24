@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gabriele · avatar AI</title>
+<style>
+:root{--bg:#0c0e18;--fg:#e9ecf4;--mut:#9aa3b8;--acc:#e7b866;--card:#151926cc}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+.chip{position:fixed;left:14px;top:12px;display:flex;gap:8px;align-items:center;z-index:3}
+.label{background:var(--card);backdrop-filter:blur(6px);border:1px solid #ffffff1f;border-radius:999px;padding:5px 12px;font-weight:600;letter-spacing:.01em}
+.kind{border-radius:999px;padding:4px 10px;font-size:12px;border:1px solid #ffffff2a;background:#ffffff10;color:var(--mut)}
+.kind.doc{color:#9fe0b0;border-color:#9fe0b055} .kind.ai{color:var(--acc);border-color:#e7b86655}
+#sub{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;max-width:min(860px,92vw);text-align:center;font-size:19px;text-shadow:0 1px 4px #000,0 0 12px #000a;z-index:3;min-height:1.4em}
+#sub .cur{color:#fff} #sub .rest{color:#ffffff8c}
+.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;background:var(--card);backdrop-filter:blur(8px);border:1px solid #ffffff1a;border-radius:14px;padding:6px 8px;z-index:3;max-width:96vw}
+button,select{font:inherit;font-size:13px;color:var(--fg);background:#ffffff12;border:1px solid #ffffff22;border-radius:9px;padding:6px 10px;cursor:pointer}
+button:hover{background:#ffffff22} button[aria-pressed=true]{background:#e7b86633;border-color:#e7b86688}
+.sep{width:1px;background:#ffffff22;margin:2px 4px}
+#stats{position:fixed;right:12px;top:12px;font:11px ui-monospace,monospace;color:var(--mut);text-align:right;z-index:3;white-space:pre}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:var(--mut);z-index:4;background:var(--bg)}
+@media (max-width:640px){#sub{bottom:132px;font-size:16px}}
+</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<canvas id="c" aria-label="Avatar 3D di Gabriele, generato dall'AI: trascina per ruotare la camera, rotella per lo zoom"></canvas>
+<div class="chip"><span class="label">Gabriele · avatar AI</span><span id="kind" class="kind ai">Inferenza AI</span></div>
+<div id="stats"></div><div id="sub" aria-live="polite"></div>
+<div class="bar" role="toolbar" aria-label="Controlli avatar">
+  <select id="utt" aria-label="Frase"></select><select id="voice" aria-label="Voce"><option value="omni">Voce OmniVoice</option><option value="kokoro">Voce Kokoro</option></select>
+  <button id="play" title="Riproduci (spazio)">▶ Parla</button><button id="stop" title="Ferma">■ Stop</button>
+  <button id="mute" aria-pressed="false" title="Silenzia">🔈 Audio</button><button id="cc" aria-pressed="true" title="Sottotitoli">CC</button>
+  <button id="rm" aria-pressed="false" title="Movimento ridotto">Movimento ridotto</button>
+  <span class="sep"></span>
+  <select id="state" aria-label="Stato"></select>
+  <span class="sep"></span>
+  <button data-az="0">0°</button><button data-az="45">45°</button><button data-az="-45">−45°</button><button data-az="90">90°</button><button data-az="-90">−90°</button><button data-az="180">180°</button><button id="spin" aria-pressed="false">Orbita</button>
+</div>
+<div id="load">Caricamento del digital human…</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { loadCharacter } from '/web/js/avatar/character.js';
+import { makeStage } from '/web/js/avatar/stage.js';
+import { lipModel, buildTrack } from '/web/js/avatar/visemes.js';
+import { Performer, STATES } from '/web/js/avatar/performer.js';
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+const CAPTURE = q.has('capture');
+const UTTS = (q.get('list') || 'intro,test_ai,test_phon').split(',');
+const STATE_IT = { idle: 'Riposo', listening: 'Ascolto', thinking: 'Riflessione', speaking: 'Parla', agreement: 'Accordo', disagreement: 'Disaccordo', discovery: 'Scoperta' };
+let seed = 12345; const srand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+try {
+  const ch = await loadCharacter();
+  let PR = CAPTURE ? 1 : Math.min(1.5, devicePixelRatio);
+  const st = makeStage($('c'), { pixelRatio: PR });
+  st.scene.add(ch.root);
+  const H = ch.head; const headC = new THREE.Vector3(0, 2.0, 1.0); // head-centre target (cm)
+  const ctl = new OrbitControls(st.camera, st.renderer.domElement);
+  ctl.target.copy(headC); ctl.enableDamping = true; ctl.minDistance = 14; ctl.maxDistance = 220; ctl.enablePan = false; ctl.zoomSpeed = 0.8;
+  const camAt = (azDeg, el = 0.03, dist = 108) => { const a = azDeg * Math.PI / 180, ty = headC.y - 3.5; st.camera.position.set(headC.x + dist * Math.sin(a) * Math.cos(el), ty + dist * Math.sin(el), headC.z + dist * Math.cos(a) * Math.cos(el)); ctl.target.set(headC.x, ty, headC.z); ctl.update(); };
+  camAt(0);
+  if (CAPTURE) { const W = +q.get('w') || 1280, Hh = +q.get('h') || 720; st.renderer.setSize(W, Hh, false); st.camera.aspect = W / Hh; st.camera.updateProjectionMatrix(); $('c').style.width = W + 'px'; $('c').style.height = Hh + 'px'; }
+  else { st.resize(); addEventListener('resize', st.resize); }
+  const perf = new Performer(ch, { camera: st.camera, rand: CAPTURE ? srand : Math.random });
+  const lips = lipModel(ch.ict, H.rest);
+  // utterances
+  // voices: OmniVoice (VoiceStudio's engine, default; timings mapped from Kokoro by DTW) or Kokoro. Missing renditions fall back to Kokoro.
+  const VDIR = { omni: 'speech_omni', kokoro: 'speech' }; let voice = VDIR[q.get('voice')] ? q.get('voice') : 'omni'; $('voice').value = voice;
+  const metas = {}, dirs = {}; async function loadMetas() { for (const u of UTTS) { for (const d of [VDIR[voice], 'speech']) { try { const r = await fetch(`/build/${d}/${u}.json`); if (r.ok) { metas[u] = await r.json(); dirs[u] = d; break; } } catch {} } } }
+  await loadMetas();
+  for (const u of Object.keys(metas)) { const o = document.createElement('option'); o.value = u; o.textContent = metas[u].text.slice(0, 38) + '…'; $('utt').appendChild(o); }
+  for (const s of STATES) { const o = document.createElement('option'); o.value = s; o.textContent = STATE_IT[s]; $('state').appendChild(o); }
+  let tracks = {}; const getTrack = u => tracks[u] || (tracks[u] = buildTrack(metas[u], lips));
+  // audio (opt-in: only after a click)
+  let actx = null, gain = null, src = null, t0 = 0, muted = false, playingId = null;
+  const buffers = {};
+  async function play(u) {
+    stop(); const meta = metas[u]; if (!meta) return;
+    setKind(meta.kind);
+    if (!CAPTURE) {
+      actx = actx || new AudioContext(); gain = gain || actx.createGain(); gain.connect(actx.destination); gain.gain.value = muted ? 0 : 1;
+      const bk = dirs[u] + '/' + u; if (!buffers[bk]) buffers[bk] = await actx.decodeAudioData(await (await fetch(`/build/${bk}.wav`)).arrayBuffer());
+      src = actx.createBufferSource(); src.buffer = buffers[bk]; src.connect(gain); t0 = actx.currentTime + 0.05; src.start(t0);
+      src.onended = () => { if (playingId === u) { playingId = null; } };
+    }
+    playingId = u; perf.speak(meta, getTrack(u), () => CAPTURE ? capT : (playingId === u ? actx.currentTime - t0 : null));
+  }
+  function stop() { if (src) { try { src.stop(); } catch {} src = null; } playingId = null; perf.stopSpeaking(); $('sub').innerHTML = ''; }
+  function setKind(k) { const doc = k === 'documented'; $('kind').className = 'kind ' + (doc ? 'doc' : 'ai'); $('kind').textContent = doc ? 'Dichiarazione documentata' : 'Inferenza AI'; }
+  $('play').onclick = () => play($('utt').value); $('stop').onclick = stop;
+  $('voice').onchange = async e => { stop(); voice = e.target.value; tracks = {}; await loadMetas(); };
+  $('mute').onclick = () => { muted = !muted; $('mute').setAttribute('aria-pressed', muted); $('mute').textContent = muted ? '🔇 Muto' : '🔈 Audio'; if (gain) gain.gain.value = muted ? 0 : 1; };
+  let cc = true; $('cc').onclick = () => { cc = !cc; $('cc').setAttribute('aria-pressed', cc); if (!cc) $('sub').innerHTML = ''; };
+  const rmq = matchMedia('(prefers-reduced-motion: reduce)'); perf.reducedMotion = rmq.matches; $('rm').setAttribute('aria-pressed', perf.reducedMotion);
+  $('rm').onclick = () => { perf.reducedMotion = !perf.reducedMotion; $('rm').setAttribute('aria-pressed', perf.reducedMotion); };
+  $('state').onchange = e => { if (e.target.value !== 'speaking') { if (playingId) stop(); perf.setState(e.target.value); } else play($('utt').value); };
+  perf.on(s => { $('state').value = s; });
+  let spin = false; $('spin').onclick = () => { spin = !spin; $('spin').setAttribute('aria-pressed', spin); };
+  for (const b of document.querySelectorAll('[data-az]')) b.onclick = () => { spin = false; $('spin').setAttribute('aria-pressed', false); camAt(+b.dataset.az, 0.03, st.camera.position.distanceTo(ctl.target)); };
+  addEventListener('keydown', e => { if (e.code === 'Space' && e.target.tagName !== 'SELECT') { e.preventDefault(); play($('utt').value); } if (e.code === 'Escape') stop(); });
+  // subtitles: current word highlighted
+  function subs(t) {
+    if (!cc || !playingId) return; const m = metas[playingId]; const ws = m.words; if (!ws?.length || !ws[0].w) { $('sub').textContent = m.text; return; }
+    let k = ws.findIndex(w => t < w.t1); if (k < 0) k = ws.length - 1;
+    // show the current phrase window (~12 words)
+    const a = Math.max(0, k - 6), b = Math.min(ws.length, a + 12);
+    $('sub').innerHTML = ws.slice(a, b).map((w, i) => `<span class="${a + i <= k && t >= w.t0 - 0.05 ? 'cur' : 'rest'}">${w.w}</span>`).join(' ');
+  }
+  // loop
+  let capT = 0, last = performance.now(), frames = 0, fpsT = 0, fps = 0;
+  window.__app = { ch, st, perf, play, stop, camAt, ctl, metas, getTrack, lips, setCapT: v => (capT = v) };
+  function frame(dt) {
+    if (spin) { const a = Math.atan2(st.camera.position.x - ctl.target.x, st.camera.position.z - ctl.target.z) + dt * 0.35; const d = Math.hypot(st.camera.position.x - ctl.target.x, st.camera.position.z - ctl.target.z); st.camera.position.x = ctl.target.x + d * Math.sin(a); st.camera.position.z = ctl.target.z + d * Math.cos(a); }
+    ctl.update(); perf.update(dt);
+    if (playingId) subs(CAPTURE ? capT : actx.currentTime - t0);
+    st.renderer.render(st.scene, st.camera);
+  }
+  if (CAPTURE) {
+    // deterministic offline capture: fixed timestep, frames saved through the local dev server
+    // ?capture&u=<utterance>            one sentence (speech starts at 0.3 s)
+    // ?capture&seq=states                idle → listening → thinking → agreement (nod) → disagreement (shake) → discovery → speech → idle
+    // ?capture&seq=orbit&orbit=360       continuous camera orbit around the idle character (the neck does not turn)
+    // every frame is logged (state, head pitch/yaw/roll, gaze, blink, jaw, lips) to <out>/log.json
+    const fpsC = +q.get('fps') || 30, seq = q.get('seq') || '', u = q.get('u') || (seq ? 'intro' : 'test_ai');
+    const out = q.get('out') || `evidence/frames/${seq || u}`, az = +(q.get('az') || 0), dist = +(q.get('dist') || 80), orbit = +(q.get('orbit') || 0);
+    camAt(az, 0.03, dist); $('load').remove(); document.querySelector('.bar').style.display = q.has('ui') ? '' : 'none'; $('stats').style.display = 'none';
+    const sd = metas[u]?.duration || 6;
+    // timeline: [start s, action]; 'say' starts the utterance (its clock is relative to that start)
+    const TL = seq === 'states' ? [[0, 'idle'], [3, 'listening'], [6.5, 'thinking'], [10, 'agreement'], [12.4, 'disagreement'], [14.8, 'discovery'], [18, 'say'], [18 + sd + 0.6, 'idle']]
+      : seq === 'orbit' ? [[0, 'idle']] : [[0.3, 'say']];
+    const dur = seq === 'states' ? 18 + sd + 3.5 : seq === 'orbit' ? +(q.get('dur') || 12) : sd + 0.8, N = Math.ceil(dur * fpsC);
+    for (let i = 0; i < 20; i++) frame(1 / fpsC); // settle
+    // the overlay (label, provenance badge, state, subtitles) is HTML: draw it into each saved frame too
+    const cvs = st.renderer.domElement, comp = document.createElement('canvas'); comp.width = cvs.width; comp.height = cvs.height; const g2 = comp.getContext('2d');
+    const pill = (x, y, text, fg, bg, bd, font) => { g2.font = font; const w = g2.measureText(text).width + 24, h = 30; g2.fillStyle = bg; g2.strokeStyle = bd; g2.lineWidth = 1; g2.beginPath(); g2.roundRect(x, y, w, h, 15); g2.fill(); g2.stroke(); g2.fillStyle = fg; g2.textBaseline = 'middle'; g2.fillText(text, x + 12, y + h / 2 + 1); return w; };
+    function composite() {
+      g2.drawImage(cvs, 0, 0);
+      const w1 = pill(18, 16, 'Gabriele · avatar AI', '#e9ecf4', 'rgba(21,25,38,0.82)', 'rgba(255,255,255,0.14)', '600 16px system-ui,-apple-system,sans-serif');
+      const kd = $('kind'), doc = kd.classList.contains('doc');
+      pill(18 + w1 + 8, 16, kd.textContent, doc ? '#9fe0b0' : '#e7b866', 'rgba(255,255,255,0.07)', doc ? 'rgba(159,224,176,0.35)' : 'rgba(231,184,102,0.35)', '13px system-ui,-apple-system,sans-serif');
+      if (seq === 'states') { g2.font = '14px ui-monospace,monospace'; g2.fillStyle = 'rgba(233,236,244,0.8)'; g2.textAlign = 'right'; g2.fillText('stato: ' + (STATE_IT[perf.state] || perf.state), comp.width - 18, 32); g2.textAlign = 'left'; }
+      const sub = $('sub').textContent.trim();
+      if (sub) { g2.font = '24px system-ui,-apple-system,sans-serif'; g2.textAlign = 'center'; g2.textBaseline = 'alphabetic'; g2.lineWidth = 5; g2.strokeStyle = 'rgba(0,0,0,0.75)'; g2.fillStyle = '#fff';
+        g2.strokeText(sub, comp.width / 2, comp.height - 40); g2.fillText(sub, comp.width / 2, comp.height - 40); g2.textAlign = 'left'; }
+      return comp;
+    }
+    let sayAt = null, k = 0; const log = []; const mi = ch.head.mesh.morphTargetInfluences, ix = ch.head.morphIndex;
+    window.__capture = { N, done: 0, out };
+    for (let f = 0; f < N; f++) {
+      const t = f / fpsC;
+      while (k < TL.length && t >= TL[k][0] - 1e-9) { const a = TL[k][1]; if (a === 'say') { sayAt = TL[k][0]; capT = t - sayAt; play(u); } else { if (playingId) stop(); perf.setState(a); } k++; }
+      capT = sayAt === null ? 0 : t - sayAt;
+      if (orbit) camAt(az + orbit * f / N, 0.03, dist);
+      frame(1 / fpsC);
+      log.push({ t: +t.toFixed(4), state: perf.state, pitch: +perf.pose[0].toFixed(5), yaw: +perf.pose[1].toFixed(5), roll: +perf.pose[2].toFixed(5), gazeY: +perf.eye.y.toFixed(4), gazeP: +perf.eye.p.toFixed(4),
+        blinkL: +mi[ix.eyeBlink_L].toFixed(3), blinkR: +mi[ix.eyeBlink_R].toFixed(3), jaw: +mi[ix.jawOpen].toFixed(3), close: +mi[ix.mouthClose].toFixed(3), speaking: !!playingId });
+      const blob = await new Promise(r => composite().toBlob(r, 'image/png'));
+      await fetch(`/save?path=${out}/f${String(f).padStart(5, '0')}.png`, { method: 'POST', body: blob });
+      window.__capture.done = f + 1;
+    }
+    await fetch(`/save?path=${out}/log.json`, { method: 'POST', body: JSON.stringify({ fps: fpsC, utterance: u, sayAt, timeline: TL, frames: log }) });
+    window.__capture.finished = true; document.title = 'CAPTURE DONE';
+  } else {
+    $('load').remove();
+    st.renderer.setAnimationLoop(() => {
+      const now = performance.now(), dt = (now - last) / 1000; last = now; frames++; fpsT += dt;
+      if (fpsT > 1) { fps = frames / fpsT; frames = 0; fpsT = 0; if (fps < 24 && PR > 0.75) { PR = Math.max(0.75, PR - 0.25); st.renderer.setPixelRatio(PR); st.resize(); } $('stats').textContent = `${fps.toFixed(0)} fps · ${st.renderer.info.render.triangles.toLocaleString('it')} tri · px ${PR}`; }
+      frame(dt);
+    });
+  }
+} catch (e) { $('load').textContent = 'Errore: ' + e.message; console.error(e); }
+</script></body></html>

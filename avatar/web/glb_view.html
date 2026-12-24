@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>Gabriele · avatar AI — plain glTF viewer</title>
+<style>html,body{margin:0;background:#0d0f1c;color:#cde;font:12px monospace} canvas{display:block} #log{position:fixed;left:6px;top:6px;white-space:pre;background:#000a;padding:4px}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body><canvas id="c"></canvas><div id="log"></div>
+<script type="module">
+// Loads the exported GLB with the stock GLTFLoader only (no project shaders or code), plays its embedded clip with
+// AnimationMixer and saves a sheet: front / 3-4 / side / back at rest, plus three frames of the speech clip.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const log = t => document.getElementById('log').textContent += t + '\n';
+const q = new URLSearchParams(location.search), SRC = q.get('src') || '/build/models/gabriele_companion.glb';
+try {
+  const W = 420, H = 520, cv = document.getElementById('c');
+  const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H, false); r.toneMapping = THREE.ACESFilmicToneMapping;
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0d0f1c);
+  scene.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.6;
+  const key = new THREE.DirectionalLight(0xfff0e0, 2.0); key.position.set(-45, 40, 110); scene.add(key);
+  const fill = new THREE.DirectionalLight(0xf0eeff, 0.9); fill.position.set(40, 10, 110); scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xffffff, 1.2); rim.position.set(20, 60, -100); scene.add(rim);
+  const t0 = performance.now(); const gltf = await new GLTFLoader().loadAsync(SRC); scene.add(gltf.scene);
+  let nMesh = 0, nLines = 0, nSkinned = 0, morphs = 0; gltf.scene.traverse(o => { if (o.isSkinnedMesh) nSkinned++; if (o.isMesh) { nMesh++; morphs = Math.max(morphs, o.morphTargetInfluences?.length || 0); } if (o.isLineSegments) nLines++; });
+  log(`loaded in ${Math.round(performance.now() - t0)} ms · meshes ${nMesh} (skinned ${nSkinned}) · line sets ${nLines} · morph targets ${morphs} · clips ${gltf.animations.map(a => a.name + ' ' + a.duration.toFixed(1) + 's')}`);
+  const cam = new THREE.PerspectiveCamera(22, W / H, 1, 1000);
+  const shot = (az, y = -3) => { const a = az * Math.PI / 180, d = 112; cam.position.set(d * Math.sin(a), y + 4, d * Math.cos(a)); cam.lookAt(0, y, 0); r.render(scene, cam); const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(cv, 0, 0); return c; };
+  const shots = [shot(0), shot(45), shot(90), shot(180)];
+  const mixer = new THREE.AnimationMixer(gltf.scene), act = mixer.clipAction(gltf.animations[0]); act.play();
+  let head = null; gltf.scene.traverse(o => { if (!head && o.isMesh && o.morphTargetDictionary && 'jawOpen' in o.morphTargetDictionary) head = o; }); const dict = head?.morphTargetDictionary || {};
+  const at = [], jaw = [];
+  for (const t of [3.1, 6.4, 9.8]) { mixer.setTime(t); scene.updateMatrixWorld(true); jaw.push(head ? head.morphTargetInfluences[dict.jawOpen].toFixed(2) : 'n/a'); shots.push(shot(0)); at.push(t); }
+  log(`clip frames at ${at.join(', ')} s · jawOpen ${jaw.join(', ')}`);
+  const out = document.createElement('canvas'); out.width = W * shots.length; out.height = H + 28; const g = out.getContext('2d');
+  g.fillStyle = '#0d0f1c'; g.fillRect(0, 0, out.width, out.height); g.fillStyle = '#cfd6e6'; g.font = '15px system-ui';
+  const labels = ['0°', '45°', '90°', '180°', ...at.map(t => `clip ${t}s`)];
+  shots.forEach((c, i) => { g.drawImage(c, i * W, 28); g.fillText(labels[i], i * W + 10, 19); });
+  g.fillText('GLB caricato con GLTFLoader standard, senza shader del progetto', W * 4 + 10, H + 20);
+  const b = await new Promise(res => out.toBlob(res, 'image/png')); await fetch('/save?path=evidence/glb/plain_gltf_viewer_sheet.png', { method: 'POST', body: b });
+  document.title = 'VIEW DONE'; log('saved evidence/glb/plain_gltf_viewer_sheet.png');
+} catch (e) { log('ERROR ' + e.message); document.title = 'VIEW ERROR'; console.error(e); }
+</script></body></html>

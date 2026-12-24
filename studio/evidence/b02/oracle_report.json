@@ -1,0 +1,147 @@
+{
+ "scene": "b02-cyclic-integration-by-parts",
+ "pass": true,
+ "total": 18,
+ "results": [
+  {
+   "name": "step_def_I",
+   "pass": true,
+   "detail": "definizione"
+  },
+  {
+   "name": "step_parts_1",
+   "pass": true,
+   "detail": "per parti: u = sin x, dv = e^x dx"
+  },
+  {
+   "name": "step_name_J",
+   "pass": true,
+   "detail": "chiamiamo J il nuovo integrale"
+  },
+  {
+   "name": "step_parts_2",
+   "pass": true,
+   "detail": "per parti di nuovo: u = cos x, dv = e^x dx"
+  },
+  {
+   "name": "step_cycle",
+   "pass": true,
+   "detail": "ricompare l'integrale di partenza"
+  },
+  {
+   "name": "step_substitute",
+   "pass": true,
+   "detail": "sostituiamo J"
+  },
+  {
+   "name": "step_collect",
+   "pass": true,
+   "detail": "portiamo I a sinistra"
+  },
+  {
+   "name": "step_solve",
+   "pass": true,
+   "detail": "dividiamo per 2; la costante si aggiunge alla fine"
+  },
+  {
+   "name": "parts_formula_parts_1",
+   "pass": true,
+   "detail": "u = sin(x), dv = exp(x) dx, du = cos(x) dx, v = exp(x)"
+  },
+  {
+   "name": "parts_formula_parts_2",
+   "pass": true,
+   "detail": "u = cos(x), dv = exp(x) dx, du = -sin(x) dx, v = exp(x)"
+  },
+  {
+   "name": "trap_is_identity",
+   "pass": true,
+   "detail": "con u = e^x la seconda volta si ottiene I = I: nessuna informazione"
+  },
+  {
+   "name": "final_derivative_exact",
+   "pass": true,
+   "detail": "d/dx[C + (sin(x) - cos(x))*exp(x)/2] = e^x sin x"
+  },
+  {
+   "name": "final_matches_sympy_integrate",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "constant_only_at_the_end",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "transfer_answer",
+   "pass": true,
+   "detail": "∫ exp(2*x)*cos(3*x) dx = C + (3*sin(3*x) + 2*cos(3*x))*exp(2*x)/13"
+  },
+  {
+   "name": "final_numeric_derivative",
+   "pass": true,
+   "detail": "max error 1.7e-09 at 5 points (central difference)"
+  },
+  {
+   "name": "J_definition",
+   "pass": true,
+   "detail": "J = \\int e^{x} \\cos(x)\\,dx"
+  },
+  {
+   "name": "screen_shows_only_verified_formulas",
+   "pass": true,
+   "detail": "21 formulas shown, 0 not from display(): []"
+  }
+ ],
+ "tex": [
+  [
+   "def_I",
+   "I",
+   "\\int e^{x} \\sin(x)\\,dx",
+   "definizione"
+  ],
+  [
+   "parts_1",
+   "I",
+   "e^{x} \\sin(x) - \\int e^{x} \\cos(x)\\,dx",
+   "per parti: u = sin x, dv = e^x dx"
+  ],
+  [
+   "name_J",
+   "I",
+   "e^{x} \\sin(x) - J",
+   "chiamiamo J il nuovo integrale"
+  ],
+  [
+   "parts_2",
+   "J",
+   "e^{x} \\cos(x) + \\int e^{x} \\sin(x)\\,dx",
+   "per parti di nuovo: u = cos x, dv = e^x dx"
+  ],
+  [
+   "cycle",
+   "J",
+   "e^{x} \\cos(x) + I",
+   "ricompare l'integrale di partenza"
+  ],
+  [
+   "substitute",
+   "I",
+   "e^{x} \\sin(x) - \\left(e^{x} \\cos(x) + I\\right)",
+   "sostituiamo J"
+  ],
+  [
+   "collect",
+   "2 I",
+   "e^{x} \\left(\\sin(x) - \\cos(x)\\right)",
+   "portiamo I a sinistra"
+  ],
+  [
+   "solve",
+   "I",
+   "\\frac{e^{x} \\left(\\sin(x) - \\cos(x)\\right)}{2} + C",
+   "dividiamo per 2; la costante si aggiunge alla fine"
+  ]
+ ]
+}

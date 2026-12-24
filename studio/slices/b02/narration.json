@@ -1,0 +1,119 @@
+[
+ {
+  "id": "b02_01",
+  "beat": "hook",
+  "voice": "im_nicola",
+  "speed": 1.15,
+  "lang": "it",
+  "kind": "ai_inference",
+  "text": "Integrare per parti dovrebbe semplificare. Qui, dopo due passaggi, ritroviamo esattamente l'integrale da cui siamo partiti. Sembra un vicolo cieco. È invece la soluzione."
+ },
+ {
+  "id": "b02_02",
+  "beat": "setup",
+  "voice": "im_nicola",
+  "speed": 1.15,
+  "lang": "it",
+  "kind": "ai_inference",
+  "text": "Vogliamo l'integrale di e alla x per seno di x. Chiamiamolo I."
+ },
+ {
+  "id": "b02_03",
+  "beat": "parts1",
+  "voice": "im_nicola",
+  "speed": 1.15,
+  "lang": "it",
+  "kind": "ai_inference",
+  "text": "Per parti: deriviamo il seno e integriamo e alla x, che resta sé stessa. Otteniamo e alla x seno di x, meno l'integrale di e alla x coseno di x."
+ },
+ {
+  "id": "b02_04",
+  "beat": "nameJ",
+  "voice": "im_nicola",
+  "speed": 1.15,
+  "lang": "it",
+  "kind": "ai_inference",
+  "text": "Il nuovo integrale non è più semplice: è il suo gemello, con il coseno. Chiamiamolo J."
+ },
+ {
+  "id": "b02_05",
+  "beat": "parts2",
+  "voice": "im_nicola",
+  "speed": 1.15,
+  "lang": "it",
+  "kind": "ai_inference",
+  "text": "Stessa scelta per J: deriviamo il coseno, integriamo l'esponenziale. Attenzione al segno, che cambia due volte: J vale e alla x coseno di x, più l'integrale di partenza."
+ },
+ {
+  "id": "b02_06",
+  "beat": "cycle",
+  "voice": "im_nicola",
+  "speed": 1.15,
+  "lang": "it",
+  "kind": "ai_inference",
+  "text": "Eccolo: I ricompare dentro J. Non siamo tornati indietro. Abbiamo un'equazione."
+ },
+ {
+  "id": "b02_07",
+  "beat": "collect",
+  "voice": "im_nicola",
+  "speed": 1.15,
+  "lang": "it",
+  "kind": "ai_inference",
+  "text": "Sostituiamo J. I compare a sinistra e a destra, con segni opposti: portiamola tutta a sinistra. Due I è uguale a e alla x, per seno meno coseno."
+ },
+ {
+  "id": "b02_08",
+  "beat": "solve",
+  "voice": "im_nicola",
+  "speed": 1.15,
+  "lang": "it",
+  "kind": "ai_inference",
+  "text": "Dividiamo per due, e solo adesso aggiungiamo la costante. Verifica: derivando il risultato, ritroviamo e alla x per seno di x."
+ },
+ {
+  "id": "b02_09",
+  "beat": "trap",
+  "voice": "im_nicola",
+  "speed": 1.15,
+  "lang": "it",
+  "kind": "ai_inference",
+  "text": "Un'avvertenza. La seconda volta, la scelta deve essere la stessa. Se invece derivassimo l'esponenziale, otterremmo I uguale a I: vero, ma inutile."
+ },
+ {
+  "id": "b02_10",
+  "beat": "when",
+  "voice": "im_nicola",
+  "speed": 1.15,
+  "lang": "it",
+  "kind": "ai_inference",
+  "text": "Quando funziona? Quando i due fattori si riproducono, derivando o integrando: esponenziali per seni e coseni. Dopo due passaggi si torna al punto di partenza."
+ },
+ {
+  "id": "b02_11",
+  "beat": "exercise",
+  "voice": "im_nicola",
+  "speed": 1.15,
+  "lang": "it",
+  "kind": "ai_inference",
+  "text": "Prova tu: l'integrale di e alla due x per coseno di tre x."
+ },
+ {
+  "id": "b02_12",
+  "beat": "answer",
+  "voice": "im_nicola",
+  "speed": 1.15,
+  "lang": "it",
+  "kind": "ai_inference",
+  "text": "Lo stesso ciclo dà: e alla due x, per due coseno di tre x più tre seno di tre x, tutto diviso tredici, più C."
+ },
+ {
+  "id": "b02_13",
+  "beat": "close",
+  "voice": "im_nicola",
+  "speed": 1.15,
+  "lang": "it",
+  "kind": "ai_inference",
+  "text": "Quando un integrale ritorna, non ripartire da capo: risolvi per lui."
+ }
+]

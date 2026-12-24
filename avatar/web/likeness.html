@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>Likeness check (MediaPipe on reference vs render)</title>
+<style>body{margin:0;background:#111;color:#cde;font:12px monospace} #log{white-space:pre;padding:8px}</style>
+</head><body><div id="log"></div>
+<script type="module">
+// Perceptual likeness check: the same landmark detector reads the approved reference and the real-time render made
+// with the fitted camera (evidence/compare/render_fitted_dark.png). Differences are reported in px and as ratios of
+// the outer inter-ocular distance. Not a likeness score: it only says where proportions read differently.
+import { FaceLandmarker, FilesetResolver } from '/node_modules/@mediapipe/tasks-vision/vision_bundle.mjs';
+const log = t => document.getElementById('log').textContent += t + '\n';
+const fileset = await FilesetResolver.forVisionTasks('/node_modules/@mediapipe/tasks-vision/wasm');
+const fl = await FaceLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath: '/build/models/face_landmarker.task', delegate: 'CPU' }, runningMode: 'IMAGE', numFaces: 1, outputFaceBlendshapes: true });
+const load = async (src) => { const im = new Image(); im.src = src + '?t=' + Date.now(); await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); return c; };
+const det = (c) => { const r = fl.detect(c); if (!r.faceLandmarks.length) throw new Error('no face'); return { lm: r.faceLandmarks[0].map(p => [p.x * c.width, p.y * c.height]), bs: Object.fromEntries(r.faceBlendshapes[0].categories.map(k => [k.categoryName, +k.score.toFixed(3)])) }; };
+const ref = det(await load('/assets/gabriele_avatar_reference.png')), ren = det(await load('/evidence/compare/render_fitted_dark.png'));
+const d = (A, i, j) => Math.hypot(A[i][0] - A[j][0], A[i][1] - A[j][1]);
+const IOD = (A) => d(A, 33, 263);
+const M = {
+  interocular_outer: [33, 263], eye_width_R: [33, 133], eye_width_L: [362, 263], eye_open_R: [159, 145], eye_open_L: [386, 374],
+  nose_alar_width: [129, 358], nostril_base_width: [98, 327], nose_length: [168, 2], mouth_width: [61, 291], upper_lip: [0, 13], lower_lip: [14, 17],
+  face_width_cheek: [234, 454], jaw_width: [172, 397], lower_jaw_width: [58, 288], face_height: [10, 152], nose_to_chin: [2, 152], mouth_to_chin: [17, 152],
+  brow_to_eye_R: [105, 159], brow_to_eye_L: [334, 386], forehead_to_brow: [10, 9],
+};
+const out = { iod: { ref: IOD(ref.lm), ren: IOD(ren.lm) }, metrics: {}, landmarkRmsPx: 0, blendshapes: {} };
+for (const [k, [i, j]] of Object.entries(M)) {
+  const a = d(ref.lm, i, j) / IOD(ref.lm), b = d(ren.lm, i, j) / IOD(ren.lm);
+  out.metrics[k] = { ref: +a.toFixed(4), ren: +b.toFixed(4), ratio: +(b / a).toFixed(3) };
+}
+let s2 = 0; for (let i = 0; i < 468; i++) s2 += (ref.lm[i][0] - ren.lm[i][0]) ** 2 + (ref.lm[i][1] - ren.lm[i][1]) ** 2; out.landmarkRmsPx = +Math.sqrt(s2 / 468).toFixed(2);
+for (const k of ['eyeBlinkLeft', 'eyeBlinkRight', 'eyeSquintLeft', 'eyeWideLeft', 'browInnerUp', 'browDownLeft', 'mouthSmileLeft', 'jawOpen', 'mouthLowerDownLeft', 'mouthUpperUpLeft']) out.blendshapes[k] = { ref: ref.bs[k], ren: ren.bs[k] };
+out.refLM = ref.lm.map(p => p.map(v => +v.toFixed(1))); out.renLM = ren.lm.map(p => p.map(v => +v.toFixed(1)));
+await fetch('/save?path=evidence/compare/likeness_landmarks.json', { method: 'POST', body: JSON.stringify(out) });
+log(JSON.stringify({ iod: out.iod, rms: out.landmarkRmsPx, metrics: out.metrics, blendshapes: out.blendshapes }, null, 1));
+log('DONE');
+</script></body></html>

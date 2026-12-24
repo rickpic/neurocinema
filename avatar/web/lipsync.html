@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>Gabriele · avatar AI — lip-sync test</title>
+<style>html,body{margin:0;height:100%;background:#0d0f1c;overflow:hidden;color:#cde;font:12px monospace} canvas{width:100vw;height:100vh;display:block} #log{position:fixed;left:8px;top:8px;white-space:pre;max-width:46vw;background:#0008;padding:6px} #sub{position:fixed;bottom:24px;left:0;right:0;text-align:center;font:18px system-ui;color:#fff;text-shadow:0 1px 3px #000}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body><canvas id="c"></canvas><div id="log"></div><div id="sub"></div>
+<script type="module">
+import * as THREE from 'three';
+import { loadCharacter } from '/web/js/avatar/character.js';
+import { makeStage } from '/web/js/avatar/stage.js';
+import { lipModel, buildTrack, sampleTrack, CHANNELS } from '/web/js/avatar/visemes.js';
+const log = t => document.getElementById('log').textContent += t + '\n';
+const q = new URLSearchParams(location.search); const uid = q.get('u') || 'test_phon'; const SD = q.get('dir') || 'speech', TAG = SD === 'speech' ? '' : '_' + SD.replace('speech_', ''); // ?dir=speech_omni for the OmniVoice renditions
+try {
+  const ch = await loadCharacter();
+  const st = makeStage(document.getElementById('c')); st.scene.add(ch.root); st.resize(); addEventListener('resize', st.resize);
+  const H = ch.head, rest = H.rest;
+  const meta = await (await fetch(`/build/${SD}/${uid}.json`)).json();
+  const lips = lipModel(ch.ict, rest);
+  const track = buildTrack(meta, lips);
+  const mi = H.mesh.morphTargetInfluences, idx = H.morphIndex;
+  const w = {};
+  const apply = (t) => { sampleTrack(track, t, w); for (const c of CHANNELS) mi[idx[c]] = w[c]; };
+  const mouth = new THREE.Vector3(rest[0], rest[1] - 1.0, rest[2] - 1.0);
+  window.view = (az = 0, el = 0, dist = 24) => { st.camera.position.set(mouth.x + dist * Math.sin(az) * Math.cos(el), mouth.y + dist * Math.sin(el), mouth.z + dist * Math.cos(az) * Math.cos(el)); st.camera.lookAt(mouth); st.renderer.render(st.scene, st.camera); };
+  window.at = (t, az, el, dist) => { apply(t); window.view(az, el, dist); const s = track.segs.find(s => t + track.lead >= s.t0 && t + track.lead < s.t1); return { t, seg: s && s.ph + '/' + s.v, w: Object.fromEntries(Object.entries(w).filter(([, v]) => v > 0.02).map(([k, v]) => [k, +v.toFixed(2)])), gaps: lips.gaps(w).map(g => +g.toFixed(3)), width: +lips.width(w).toFixed(2) }; };
+  // metrics per segment centre
+  const per = track.segs.filter(s => s.v !== 'sil').map(s => { const t = 0.5 * (s.t0 + s.t1) - track.lead; sampleTrack(track, t, w); const g = lips.gaps(w); return { ph: s.ph, v: s.v, t: +t.toFixed(3), dur: +(s.t1 - s.t0).toFixed(3), gapMid: +g[1].toFixed(3), width: +(lips.width(w) - lips.neutralWidth).toFixed(3), jaw: +w.jawOpen.toFixed(2) }; });
+  const report = { utterance: uid, text: meta.text, fps: track.fps, lead: track.lead, neutralGap: lips.neutralGap.map(g => +g.toFixed(3)), neutralWidth: +lips.neutralWidth.toFixed(3), bilabial: track.checks, segments: per };
+  window.__report = report; window.__track = track; window.__ch = ch; window.__st = st; window.__meta = meta;
+  // export per-frame mesh lip gap for the independent A/V sync check (tools/av_sync_check.py)
+  { const gap = []; for (let f = 0; f < track.n; f++) { sampleTrack(track, f / track.fps, w); const g = lips.gaps(w); gap.push(+(g.reduce((a, b) => a + b, 0) / g.length).toFixed(4)); }
+    const bil = track.checks.map(c => ({ ph: c.ph, t: c.t, tVisual: +(c.t - track.lead).toFixed(4) }));
+    await fetch(`/save?path=evidence/lipsync/${uid}${TAG}_gap.json`, { method: 'POST', body: JSON.stringify({ utterance: uid, fps: track.fps, lead: track.lead, closedThreshold: 0.02, gap, bilabial: bil }) });
+    await fetch(`/save?path=evidence/lipsync/${uid}${TAG}_report.json`, { method: 'POST', body: JSON.stringify(report, null, 1) }); }
+  log(`${uid}: ${meta.duration}s, segments ${track.segs.length}, PP checks ${track.checks.length}`);
+  log('PP max gap (cm): ' + track.checks.map(c => `${c.ph}@${c.t}:${c.maxGap}`).join(' '));
+  // playback (user gesture not required for muted preview; audio starts on click/space)
+  const audio = new Audio(`/build/${SD}/${uid}.wav`); audio.preload = 'auto';
+  let playing = false;
+  window.play = async () => { audio.currentTime = 0; await audio.play(); playing = true; };
+  addEventListener('keydown', e => { if (e.code === 'Space') window.play(); });
+  const sub = document.getElementById('sub');
+  st.renderer.setAnimationLoop(() => {
+    if (playing) { const t = audio.currentTime; apply(t); const wd = meta.words.filter(x => x.t0 <= t + 0.05); sub.textContent = wd.map(x => x.w).join(' '); if (audio.ended) playing = false; }
+    st.renderer.render(st.scene, st.camera);
+  });
+  window.view(0, 0, 26);
+  log('ready');
+} catch (e) { log('ERROR ' + e.stack); }
+</script></body></html>

@@ -1,0 +1,164 @@
+WEBVTT
+Kind: captions
+Language: it
+
+1
+00:00:01.607 --> 00:00:04.510
+Questa figura ha un'area di meno due.
+
+2
+00:00:04.510 --> 00:00:06.680
+Non due: meno due.
+
+3
+00:00:06.680 --> 00:00:09.290
+Ma come può un'area essere negativa?
+
+4
+00:00:11.210 --> 00:00:12.535
+Riavvolgiamo.
+
+5
+00:00:12.535 --> 00:00:19.375
+Un quadrato di lato uno, costruito su due vettori: e uno, in rosso, ed e due, in blu.
+
+6
+00:00:19.375 --> 00:00:21.910
+Da e uno a e due si gira in senso antiorario.
+
+7
+00:00:21.910 --> 00:00:24.120
+Tenete d'occhio questo verso.
+
+8
+00:00:25.400 --> 00:00:32.595
+Il determinante misura due cose insieme: di quanto la matrice stira le aree, e se conserva questo verso.
+
+9
+00:00:32.595 --> 00:00:34.708
+Per ora non cambia niente.
+
+10
+00:00:34.708 --> 00:00:37.000
+Determinante: uno.
+
+11
+00:00:38.100 --> 00:00:39.880
+Applichiamo A di t.
+
+12
+00:00:39.880 --> 00:00:46.920
+Al crescere di t, la prima colonna si accorcia: e uno si ritira verso l'origine, e l'area cala con lui.
+
+13
+00:00:47.760 --> 00:00:49.690
+Fermiamoci un attimo.
+
+14
+00:00:49.690 --> 00:00:53.640
+Se e uno arriva fino a zero, che fine fa il quadrato?
+
+15
+00:00:56.825 --> 00:00:59.010
+Si schiaccia su un segmento.
+
+16
+00:00:59.010 --> 00:01:01.455
+Area zero, determinante zero.
+
+17
+00:01:01.455 --> 00:01:06.530
+In questo istante la matrice ha perso una dimensione: ha rango uno.
+
+18
+00:01:07.600 --> 00:01:10.430
+Poi e uno riemerge, ma dall'altra parte.
+
+19
+00:01:10.430 --> 00:01:17.330
+Il quadrato si riapre, e ci mostra il suo rovescio: adesso, da e uno a e due, si gira in senso orario.
+
+20
+00:01:18.535 --> 00:01:21.090
+Ecco cosa vuol dire meno due.
+
+21
+00:01:21.090 --> 00:01:25.150
+Due è il fattore di area: la figura è grande il doppio.
+
+22
+00:01:25.150 --> 00:01:28.505
+Il segno meno dice che il verso si è invertito.
+
+23
+00:01:28.505 --> 00:01:33.770
+E non è un trucco di ripresa: la camera è sempre rimasta sopra il piano.
+
+24
+00:01:35.245 --> 00:01:37.602
+Si poteva evitare lo schiacciamento?
+
+25
+00:01:37.602 --> 00:01:38.165
+No.
+
+26
+00:01:38.165 --> 00:01:44.975
+Il determinante varia con continuità: per andare da più uno a meno due, deve passare per lo zero.
+
+27
+00:01:44.975 --> 00:01:50.770
+Qualunque percorso continuo, non solo questo, attraversa una matrice che schiaccia il piano.
+
+28
+00:01:52.085 --> 00:01:56.035
+Attenzione, però: capovolgere non è ruotare.
+
+29
+00:01:56.035 --> 00:02:02.355
+Una rotazione di mezzo giro sembra mettere il quadrato sottosopra, ma il verso resta antiorario.
+
+30
+00:02:02.355 --> 00:02:04.900
+Determinante: più uno.
+
+31
+00:02:05.830 --> 00:02:07.175
+Ora prova tu.
+
+32
+00:02:07.175 --> 00:02:11.875
+Questa matrice ha uno e due nella prima riga, due e uno nella seconda.
+
+33
+00:02:11.875 --> 00:02:13.845
+Che segno ha il determinante?
+
+34
+00:02:13.845 --> 00:02:15.140
+E l'area?
+
+35
+00:02:19.545 --> 00:02:20.715
+Guardiamo.
+
+36
+00:02:20.715 --> 00:02:25.205
+Lungo la strada il piano si schiaccia di nuovo, poi si riapre rovesciato.
+
+37
+00:02:25.205 --> 00:02:28.620
+Uno per uno, meno due per due: meno tre.
+
+38
+00:02:28.620 --> 00:02:31.550
+L'area triplica, e il verso si inverte.
+
+39
+00:02:32.580 --> 00:02:36.815
+Il valore assoluto del determinante dice quanto cambia l'area.
+
+40
+00:02:36.815 --> 00:02:39.950
+Il segno dice se il piano è stato rovesciato.
+

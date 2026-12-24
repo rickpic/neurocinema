@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>Gabriele · avatar AI — export GLB</title>
+<style>html,body{margin:0;background:#111;color:#cde;font:12px monospace} #log{white-space:pre;padding:8px}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body><div id="log"></div>
+<script type="module">
+// Exports the complete runtime character as one GLB (A02): rigged head with the 53 ICT/ARKit morph targets and
+// skeleton root > neck > head > eyeL/eyeR, eyes, corneas, teeth, tongue, lashes, groom (cores + strands as LINES),
+// earrings, Blender shirt + collar skinned to the same skeleton, buttons, textures, plus one animation clip that
+// replays the performer on the Italian test sentence (morph weights + bone rotations sampled at 30 fps).
+import * as THREE from 'three';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { loadCharacter } from '/web/js/avatar/character.js';
+import { lipModel, buildTrack } from '/web/js/avatar/visemes.js';
+import { Performer } from '/web/js/avatar/performer.js';
+const log = t => { document.getElementById('log').textContent += t + '\n'; console.log(t); };
+const q = new URLSearchParams(location.search);
+const U = q.get('u') || 'test_ai', OUT = q.get('out') || 'build/models/gabriele_companion.glb', FPS = 30, STRANDS = !q.has('nostrands');
+try {
+  const ch = await loadCharacter(); const H = ch.head, mesh = H.mesh, mi = mesh.morphTargetInfluences;
+  log(`character built in ${ch.stats.buildMs} ms`);
+  // --- animation clip: run the real performer offline on the utterance timeline (deterministic RNG)
+  let seed = 4242; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const cam = new THREE.PerspectiveCamera(22, 16 / 9, 1, 1000); cam.position.set(0, -1.5, 109); cam.updateMatrixWorld();
+  const perf = new Performer(ch, { camera: cam, rand });
+  const meta = await (await fetch(`/build/speech/${U}.json`)).json();
+  const track = buildTrack(meta, lipModel(ch.ict, H.rest));
+  const bones = ['neck', 'head', 'eyeL', 'eyeR'].map(k => H.bones[k]);
+  const restQ = bones.map(b => b.quaternion.clone()), restRoot = H.bones.root.position.clone();
+  let capT = -0.3; for (let i = 0; i < 30; i++) perf.update(1 / FPS);
+  perf.speak(meta, track, () => capT);
+  const N = Math.ceil((meta.duration + 0.8) * FPS), times = new Float32Array(N), morph = new Float32Array(N * mi.length);
+  const quats = bones.map(() => new Float32Array(N * 4)), rootP = new Float32Array(N * 3);
+  for (let f = 0; f < N; f++) {
+    capT = f / FPS - 0.3; perf.update(1 / FPS); times[f] = f / FPS;
+    morph.set(mi, f * mi.length);
+    bones.forEach((b, k) => b.quaternion.toArray(quats[k], f * 4)); H.bones.root.position.toArray(rootP, f * 3);
+  }
+  const tracks = [new THREE.NumberKeyframeTrack(`${mesh.name}.morphTargetInfluences`, times, morph),
+    ...bones.map((b, k) => new THREE.QuaternionKeyframeTrack(`${b.name}.quaternion`, times, quats[k])),
+    new THREE.VectorKeyframeTrack(`${H.bones.root.name}.position`, times, rootP)];
+  const clip = new THREE.AnimationClip(`speak_${U}`, -1, tracks);
+  log(`clip ${clip.name}: ${N} frames, ${clip.duration.toFixed(2)} s, ${tracks.length} tracks`);
+  // --- back to the bind pose for the export
+  mi.fill(0); bones.forEach((b, k) => b.quaternion.copy(restQ[k])); H.bones.root.position.copy(restRoot);
+  // --- keep only JSON-safe userData (materials etc. live in userData at runtime)
+  ch.root.traverse(o => { const u = {}; for (const [k, v] of Object.entries(o.userData || {})) { if (v === null || ['number', 'string', 'boolean'].includes(typeof v)) u[k] = v; } o.userData = u; });
+  // glTF portability: the runtime iris/sclera is a procedural shader and the corneas are additive black shells.
+  // Bake the same iris/sclera formula into COLOR_0 (white elsewhere, so other primitives are unchanged) and use
+  // a nearly clear alpha-blended cornea in the file.
+  {
+    const g = mesh.geometry, pos = g.attributes.position, mats = mesh.material, col = new Float32Array(pos.count * 3).fill(1);
+    const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+    let baked = 0;
+    for (const gr of g.groups) {
+      const m = mats[gr.materialIndex]; if (!m.userData?.eye) continue; const E = m.userData.eye, c0 = E.eyeCenter.value, ic = E.irisCol.value.toArray();
+      for (let k = gr.start; k < gr.start + gr.count; k++) {
+        const v = g.index.getX(k); let dx = pos.getX(v) - c0.x, dy = pos.getY(v) - c0.y, dz = pos.getZ(v) - c0.z; const l = Math.hypot(dx, dy, dz) || 1; dx /= l; dy /= l; dz /= l;
+        const ang = Math.acos(Math.max(-1, Math.min(1, dz))), rI = 0.53, rP = 0.17, r = ang / rI, fib = 0.55;
+        let iris = ic.map(x => x * (0.65 + 0.7 * fib * (0.4 + 0.6 * r)));
+        iris = mix(iris.map((x, i) => x * 1.6 + [0.05, 0.025, 0][i]), iris, ss(0.25, 0.55, r)); iris = iris.map(x => x * (1 + (0.35 - 1) * ss(0.82, 1.0, r)));
+        const sc = [0.80, 0.76, 0.72].map(x => x * (1 - 0.18 * ss(0.7, 1.6, ang)));
+        let c = mix(iris, sc, ss(0.97, 1.04, ang / rI)); c = mix([0.005, 0.005, 0.005], c, ss(rP - 0.015, rP + 0.015, ang));
+        col.set(c, 3 * v); baked++;
+      }
+      m.vertexColors = true;
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    for (const s of ['L', 'R']) { const c = ch.root.getObjectByName('cornea' + s); if (c) { c.material = new THREE.MeshPhysicalMaterial({ name: 'cornea', color: 0xffffff, roughness: 0.02, transparent: true, opacity: 0.12, clearcoat: 1, clearcoatRoughness: 0.02, specularIntensity: 1, depthWrite: false }); } }
+    log(`eyes baked into COLOR_0: ${baked} indices; corneas alpha-blended`);
+  }
+  if (!STRANDS) { const s = ch.root.getObjectByName('HairStrands'); s.parent.remove(s); }
+  const scene = new THREE.Scene(); scene.add(ch.root); scene.updateMatrixWorld(true);
+  scene.userData = { title: 'Gabriele · avatar AI', note: 'AI-generated companion inspired by the approved CGI reference. Not Gabriele; not a statement by Gabriele.',
+    units: 'centimetres — y up, z forward', morphTargets: mesh.geometry.morphAttributes.position.length, generator: 'NeuroCinema avatar pipeline (three.js GLTFExporter)' };
+  // glTF hygiene: joints with zero weight point at joint 0; skinned meshes sit at the scene root (their ancestors are identity)
+  const skinned = []; ch.root.traverse(o => { if (o.isSkinnedMesh) skinned.push(o); });
+  for (const m of skinned) {
+    const si = m.geometry.attributes.skinIndex, sw = m.geometry.attributes.skinWeight;
+    for (let i = 0; i < si.count; i++) for (let c = 0; c < 4; c++) if (sw.getComponent(i, c) === 0) si.setComponent(i, c, 0);
+    const p = m.parent; if (p !== scene) { const e = p.matrixWorld.elements, id = new THREE.Matrix4().elements; if (e.some((v, k) => Math.abs(v - id[k]) > 1e-9)) throw new Error('non-identity parent of ' + m.name); scene.attach(m); }
+  }
+  scene.updateMatrixWorld(true);
+  const t0 = performance.now();
+  const glb = await new GLTFExporter().parseAsync(scene, { binary: true, animations: [clip], onlyVisible: true, maxTextureSize: 4096 });
+  log(`GLB ${(glb.byteLength / 1048576).toFixed(1)} MB in ${Math.round(performance.now() - t0)} ms`);
+  const r = await fetch(`/save?path=${OUT}`, { method: 'POST', body: glb }); log(await r.text());
+  // a small manifest for the report
+  const info = { file: OUT, bytes: glb.byteLength, clip: { name: clip.name, frames: N, fps: FPS, duration: clip.duration }, stats: ch.stats,
+    morphNames: Object.keys(H.morphIndex), bones: ['root', 'neck', 'head', 'eyeL', 'eyeR'].map(k => H.bones[k].name), strands: STRANDS };
+  await fetch(`/save?path=${OUT.replace(/\.glb$/, '_info.json')}`, { method: 'POST', body: JSON.stringify(info, null, 1) });
+  document.title = 'EXPORT DONE'; log('done');
+} catch (e) { log('ERROR ' + e.message + '\n' + e.stack); document.title = 'EXPORT ERROR'; }
+</script></body></html>

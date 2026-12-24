@@ -1,0 +1,72 @@
+{
+  "version": "0.1",
+  "scene_id": "det-negative-demo",
+  "duration_seconds": 12,
+  "objective": "Explain orientation reversal and the mandatory singularity along a continuous matrix path",
+  "claims": [
+    "B01: determinant continuity",
+    "B01: signed area and determinant"
+  ],
+  "entities": [
+    "grid",
+    "square",
+    "basis_e1",
+    "basis_e2",
+    "orientation_marker",
+    "det_label"
+  ],
+  "renderer": "hybrid",
+  "protected_intervals": [
+    [
+      4,
+      8
+    ]
+  ],
+  "math": {
+    "matrix_path": "diag(1-2*t,1+t)",
+    "parameter_domain": [
+      0,
+      1
+    ],
+    "reference_vertices": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ]
+  },
+  "cues": [
+    {
+      "t_seconds": 0,
+      "event": "A(0)=I"
+    },
+    {
+      "t_seconds": 6,
+      "event": "A(0.5) singular, pause"
+    },
+    {
+      "t_seconds": 12,
+      "event": "A(1)=diag(-1,2)"
+    }
+  ],
+  "checks": [
+    "signed_area_equals_det",
+    "absolute_area_equals_abs_det",
+    "rank_at_half_is_one",
+    "continuous_path",
+    "origin_preserved",
+    "visible_basis_labels"
+  ]
+}

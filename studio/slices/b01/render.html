@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>NeuroCinema — B01 determinante negativo</title>
+<style>
+  html, body { margin: 0; background: #070b14; color: #cfd6e4; font: 14px -apple-system, "Helvetica Neue", sans-serif; }
+  #wrap { position: relative; width: 1280px; height: 720px; }
+  #gl, #out { position: absolute; left: 0; top: 0; }
+  #gl { visibility: hidden; }
+  #log { position: absolute; left: 8px; top: 728px; white-space: pre; }
+</style>
+<script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }</script>
+</head>
+<body>
+<div id="wrap"><canvas id="gl" width="1280" height="720"></canvas><canvas id="out" width="1280" height="720"></canvas></div>
+<div id="log"></div>
+<script type="module">
+// B01 spike (benchmarks/ACCEPTANCE.md): A(t) = diag(1-2t, 1+t) applied to grid, square, basis and orientation marker.
+// Every frame recomputes geometry from the matrix (no vertex interpolation). Deterministic fixed-step capture:
+//   ?capture&out=build/b01/frames   writes JPEG frames + log.json for oracle.py; without ?capture it previews in real time.
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+// three style directions on the same scene and the same mathematics (docs/03 "criterio di selezione estetica"); ?style=rigorosa|cinema|grafica
+const STYLES = {
+  rigorosa: { name: 'Rigorosa', bg: '#f4f1ea', fog: null, ground: ['#f4f1ea', 1, 0], persp: false, tilt: 0, hemi: ['#ffffff', '#e8e2d4', 1.6], key: 0.5, rim: 0, shadow: false, env: 0,
+    grid: ['#ddd6c8', 1, 0.010], axes: '#9c9486', mgrid: ['#7f97c4', 0.55, 0.010], tile: 'basic', front: '#bfe0d6', back: '#f6cf9c', opacity: 0.92, edge: '#1d2430', edgeW: 0.022,
+    e1: '#c8324e', e2: '#2f5fb8', marker: '#1d2430', walls: false, gshadow: false, tileZ: 0.02,
+    P: { ink: '#1d2430', cap: '#1d2430', capStroke: 'rgba(244,241,234,0.92)', bracket: '#4a5263', col1: '#a8283f', col2: '#244c97', pos: '#13866d', neg: '#c66a00', zero: '#1d2430',
+      panel: 'rgba(255,255,255,0.55)', panelStroke: 'rgba(29,36,48,0.14)', dim: '#5b6475', axis: 'rgba(29,36,48,0.4)', faint: '#7b8394', curve: '#1d2430', title: '#8a8f99', fade: '244,241,234', vig: 0, grain: 0,
+      sans: '"Avenir Next", "Helvetica Neue", sans-serif', serif: '"Iowan Old Style", Georgia, serif', bigFont: '"Iowan Old Style", Georgia, serif', bigWeight: 500 } },
+  cinema: { name: 'Cinematografica scientifica', bg: '#04060b', fog: ['#04060b', 10, 26], ground: ['#05070c', 0.6, 0.2], persp: true, fov: 30, tilt: 40, hemi: ['#9db8ff', '#05070c', 0.25], key: 3.4, rim: 1.8, shadow: true, env: 0.35,
+    grid: ['#1b2436', 0.9, 0.010], axes: '#2d3a55', mgrid: ['#3f74b8', 0.55, 0.012], tile: 'physical', front: '#16a385', back: '#d97b25', opacity: 1, edge: '#f2f6ff', edgeW: 0.018,
+    e1: '#ff5e7e', e2: '#69a0ff', marker: '#f5f8ff', walls: true, gshadow: false, tileZ: 0.10,
+    P: { ink: '#eef2f9', cap: '#f4f6fb', capStroke: 'rgba(3,5,10,0.85)', bracket: '#8e9bb5', col1: '#ffb3c2', col2: '#bcd0ff', pos: '#3fe0bb', neg: '#ffad45', zero: '#ffffff',
+      panel: 'rgba(10,15,26,0.72)', panelStroke: 'rgba(140,160,200,0.22)', dim: '#a3aec4', axis: 'rgba(160,175,205,0.45)', faint: '#7d8aa3', curve: '#d3dcee', title: '#8792a8', fade: '4,6,11', vig: 0.6, grain: 0.035,
+      sans: '"Avenir Next", "Helvetica Neue", sans-serif', serif: '"Iowan Old Style", Georgia, serif', bigFont: '"Avenir Next", sans-serif', bigWeight: 600 } },
+  grafica: { name: 'Motion design artistico', bg: '#1b1446', fog: null, ground: ['#1b1446', 1, 0], persp: false, tilt: 0, hemi: ['#ffffff', '#ffffff', 1.0], key: 0, rim: 0, shadow: false, env: 0,
+    grid: ['#2c2266', 1, 0.016], axes: '#463a92', mgrid: ['#8a7bff', 0.45, 0.018], tile: 'basic', front: '#21e6c1', back: '#ff5d73', opacity: 1, edge: '#ffffff', edgeW: 0.05,
+    e1: '#ffd23f', e2: '#3ec1ff', marker: '#1b1446', walls: false, gshadow: true, tileZ: 0.03,
+    P: { ink: '#ffffff', cap: '#ffffff', capStroke: 'rgba(20,14,56,0.92)', bracket: '#b9b0ff', col1: '#ffd23f', col2: '#3ec1ff', pos: '#21e6c1', neg: '#ff5d73', zero: '#ffffff',
+      panel: 'rgba(43,32,110,0.75)', panelStroke: 'rgba(185,176,255,0.28)', dim: '#c9c2ff', axis: 'rgba(185,176,255,0.6)', faint: '#9d94e6', curve: '#ffffff', title: '#b9b0ff', fade: '27,20,70', vig: 0.25, grain: 0.05,
+      sans: '"Avenir Next", "Helvetica Neue", sans-serif', serif: '"Iowan Old Style", Georgia, serif', bigFont: 'Futura, "Avenir Next", sans-serif', bigWeight: 700 } },
+};
+const STYLE = STYLES[new URLSearchParams(location.search).get('style')] ? new URLSearchParams(location.search).get('style') : 'cinema';
+const S = STYLES[STYLE], P = S.P;
+const W = 1280, H = 720, q = new URLSearchParams(location.search), CAPTURE = q.has('capture'), FPS = +(q.get('fps') || 30);
+// ?scale=1.5 renders 1920x1080 with the same 1280x720 layout; ?from=&to= (seconds) captures only that window (renderer comparison Q08)
+const SCALE = +(q.get('scale') || 1), FROM = +(q.get('from') || 0), TO = q.has('to') ? +q.get('to') : null;
+// ?layer=overlay: only the 2D layer on a transparent canvas (PNG with alpha) plus the camera of every frame, for compositing over a Blender render
+const OVERLAY_ONLY = q.get('layer') === 'overlay';
+const OUT = q.get('out') || 'build/b01/frames', SPEECH = q.get('speech') || 'build/b01/speech';
+const $log = document.getElementById('log'); const log = m => { $log.textContent += m + '\n'; };
+
+// ---------- narration and beat timeline (durations come from the real audio) ----------
+const NARR = await (await fetch('/slices/b01/narration.json')).json();
+const meta = {}; for (const n of NARR) meta[n.beat] = await (await fetch(`/${SPEECH}/${n.id}.json`)).json();
+// pauses are part of the direction: TAIL is the silence after each line (prediction and thinking time are protected)
+const TAILS = { hook: 1.5, question: 2.6, why: 1.0, exercise: 4.2, close: 2.2 }, MIN = { collapse: 5.5, flip: 6, answer: 9, rotation: 7 };
+const LEAD = 0.45; let T0 = 0.8; const beats = [];
+for (const n of NARR) { const d = Math.max(MIN[n.beat] || 0, LEAD + meta[n.beat].duration + (TAILS[n.beat] ?? 0.75)); beats.push({ ...n, t0: T0, t1: T0 + d, say: T0 + LEAD, meta: meta[n.beat] }); T0 += d; }
+const DUR = T0 + 0.8; const B = Object.fromEntries(beats.map(b => [b.beat, b]));
+// absolute time of a spoken word (first word starting with prefix) in a beat: visual cues follow the voice
+const cue = (beat, pre) => { const b = B[beat], w = b.meta.words.find(w => w.w.toLowerCase().replace(/[^a-zàèéìòù]/g, '').startsWith(pre)); return w ? b.say + w.t0 : b.say; };
+const CUE = { verso: cue('setup', 'antiorario'), orario: cue('flip', 'orario'), doppio: cue('meaning', 'doppio'), zero: cue('why', 'zero'), rotv: cue('rotation', 'antiorario') };
+
+const clamp01 = x => Math.min(1, Math.max(0, x));
+const ease = x => { x = clamp01(x); return x * x * x * (x * (6 * x - 15) + 10); }; // smootherstep, exact 0 and 1 at the ends
+const pulse = (s, c, len = 2.2) => { const u = (s - c) / len; return u < 0 || u > 1 ? 0 : Math.sin(Math.PI * u); };
+// state at time s. Maps: A = diag(1-2t, 1+t); R = rotation by theta; Q = (1-t) I + t B with B = [[1,2],[2,1]] (transfer exercise).
+// seg changes only at cuts, and every cut happens on a black frame (fade = 0)
+function stateAt(s) {
+  const b = beats.find(b => s < b.t1) || beats[beats.length - 1];
+  let map = 'A', t = 0, theta = 0, fade = 1, seg = 1, quiz = false;
+  const win = (bb, a0, a1) => ease((s - bb.t0 - a0) / (a1 - a0)); const fin = bb => clamp01((s - bb.t0) / 0.45), fout = bb => clamp01((bb.t1 - s) / 0.45);
+  switch (b.beat) {
+    case 'hook': seg = 0; t = 1; fade = Math.min(clamp01(s / 0.8), fout(b)); break;
+    case 'setup': fade = fin(b); break;
+    case 'model': break;
+    case 'squash': t = 0.42 * win(b, 0.6, b.t1 - b.t0 - 0.3); break;
+    case 'question': t = 0.42 + 0.065 * clamp01((s - b.t0) / (b.t1 - b.t0)); break;
+    case 'collapse': { const p = win(b, 0, 0.9); t = p >= 1 ? 0.5 : 0.485 + 0.015 * p; break; }
+    case 'flip': { const p = win(b, 0.9, b.t1 - b.t0 - 0.6); t = p <= 0 ? 0.5 : p >= 1 ? 1 : 0.5 + 0.5 * p; break; }
+    case 'meaning': t = 1; break;
+    case 'why': t = 1; fade = fout(b); break;
+    case 'rotation': { seg = 2; map = 'R'; theta = Math.PI * win(b, 1.0, b.t1 - b.t0 - 1.4); fade = Math.min(fin(b), fout(b)); break; }
+    case 'exercise': seg = 3; map = 'Q'; quiz = true; fade = fin(b); break;
+    case 'answer': { seg = 3; map = 'Q'; const p1 = win(b, 0.5, 3.3), p2 = win(b, 4.3, 8.3); /* reopening slowed: det = 1 - 4s² changes < 0.06 per frame, reaches -3 just before «meno tre» */ t = p2 > 0 ? (p2 >= 1 ? 1 : 0.5 + 0.5 * p2) : (p1 >= 1 ? 0.5 : 0.5 * p1); break; }
+    case 'close': seg = 3; map = 'Q'; t = 1; fade = clamp01((DUR - s) / 0.8 + 0.0); break;
+  }
+  return { beat: b.beat, map, t, theta, fade, seg, quiz };
+}
+const Amat = t => [[1 - 2 * t, 0], [0, 1 + t]];
+const Rmat = th => [[Math.cos(th), -Math.sin(th)], [Math.sin(th), Math.cos(th)]];
+const Qmat = t => [[1, 2 * t], [2 * t, 1]];
+const matOf = st => st.map === 'A' ? Amat(st.t) : st.map === 'R' ? Rmat(st.theta) : Qmat(st.t);
+const mul = (M, [x, y]) => [M[0][0] * x + M[0][1] * y, M[1][0] * x + M[1][1] * y];
+const det = M => M[0][0] * M[1][1] - M[0][1] * M[1][0];
+const rank = M => Math.abs(det(M)) > 1e-12 ? 2 : (M.flat().some(v => Math.abs(v) > 1e-12) ? 1 : 0);
+const SQUARE = [[0, 0], [1, 0], [1, 1], [0, 1]];
+
+// ---------- scene ----------
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(Math.round(W * SCALE), Math.round(H * SCALE), false);
+renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.05; renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(S.bg); if (S.fog) scene.fog = new THREE.Fog(...S.fog);
+if (S.env) { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = S.env; }
+renderer.shadowMap.enabled = S.shadow; if (S.tile === 'basic') renderer.toneMapping = THREE.NoToneMapping; // flat styles: exact palette colours
+const HALF = 2.35, CEN = new THREE.Vector3(1.05, 0.45, 0);
+const cam = S.persp ? new THREE.PerspectiveCamera(S.fov, W / H, 0.1, 80) : new THREE.OrthographicCamera(-HALF * W / H, HALF * W / H, HALF, -HALF, 0.1, 60);
+const TILT = THREE.MathUtils.degToRad(S.tilt); // view direction 66 deg above the plane: winding on screen = orientation in the plane
+// framing target from the current map (continuous in s, except at the fade cut to R): bounding box of the mapped square and the origin
+function subject(st, M) {
+  if (st.map === 'R') return { c: [0, 0], r: 1.55 };
+  const V = SQUARE.map(v => mul(M, v)), xs = V.map(v => v[0]).concat(0), ys = V.map(v => v[1]).concat(0);
+  const x0 = Math.min(...xs) - 0.2, x1 = Math.max(...xs) + 0.2, y0 = Math.min(...ys) - 0.2, y1 = Math.max(...ys) + 0.3;
+  return { c: [(x0 + x1) / 2, (y0 + y1) / 2], r: Math.max(0.95, Math.hypot(x1 - x0, y1 - y0) / 2) };
+}
+if (S.persp) cam.setViewOffset(W, H, Math.round(0.155 * W), 0, W, H); // subject sits left of centre, the glass card on the right
+function placeCamera(s, st, M) {
+  const zoom = 1 + 0.07 * s / DUR; const el = Math.PI / 2 - TILT;
+  if (S.tilt === 0) { cam.position.set(CEN.x, CEN.y, 20); cam.up.set(-Math.sin(THREE.MathUtils.degToRad(1.5 * Math.sin(2 * Math.PI * s / 46))), Math.cos(THREE.MathUtils.degToRad(1.5 * Math.sin(2 * Math.PI * s / 46))), 0); cam.lookAt(CEN); }
+  else { const az = THREE.MathUtils.degToRad(-90 + 3 * Math.sin(2 * Math.PI * s / 46)); const sb = S.persp ? subject(st, M) : { c: [CEN.x, CEN.y], r: 1 };
+    const D = S.persp ? sb.r * 1.62 / Math.tan(THREE.MathUtils.degToRad(S.fov / 2)) / zoom : 20; const C = new THREE.Vector3(sb.c[0], sb.c[1], 0);
+    cam.position.set(C.x + D * Math.cos(el) * Math.cos(az), C.y + D * Math.cos(el) * Math.sin(az), D * Math.sin(el)); cam.up.set(0, 0, 1); cam.lookAt(C); }
+  if (!S.persp) cam.zoom = zoom; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); return THREE.MathUtils.radToDeg(el);
+}
+scene.add(new THREE.HemisphereLight(...S.hemi));
+const key = new THREE.DirectionalLight('#fff1dc', S.key); key.position.set(-3, -4, 9); key.target.position.set(0.5, 0.6, 0);
+key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 30 });
+key.shadow.radius = 6; key.shadow.bias = -0.0004; scene.add(key, key.target);
+const rim = new THREE.DirectionalLight('#6fa8ff', S.rim); rim.position.set(6, 8, 3); scene.add(rim);
+
+// ground slab
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), S.tile === 'basic' ? new THREE.MeshBasicMaterial({ color: S.ground[0] }) : new THREE.MeshStandardMaterial({ color: S.ground[0], roughness: S.ground[1], metalness: S.ground[2] }));
+ground.receiveShadow = true; ground.position.z = -0.005; scene.add(ground);
+
+// flat ribbons for lines (WebGL lines are 1 px): segments [[a,b],...] in plane coords, width in world units
+function ribbonGeometry(maxSeg) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(maxSeg * 12), 3)); g.setIndex([...Array(maxSeg).keys()].flatMap(i => [4 * i, 4 * i + 1, 4 * i + 2, 4 * i, 4 * i + 2, 4 * i + 3])); return g; }
+function setRibbon(g, segs, w, z) {
+  const P = g.attributes.position.array; P.fill(0); let k = 0;
+  for (const [[ax, ay], [bx, by]] of segs) { let dx = bx - ax, dy = by - ay; const L = Math.hypot(dx, dy) || 1; const nx = -dy / L * w / 2, ny = dx / L * w / 2;
+    for (const [x, y] of [[ax + nx, ay + ny], [bx + nx, by + ny], [bx - nx, by - ny], [ax - nx, ay - ny]]) { P[k++] = x; P[k++] = y; P[k++] = z; } }
+  g.attributes.position.needsUpdate = true; g.computeBoundingSphere();
+}
+const lineMat = (c, o = 1) => new THREE.MeshBasicMaterial({ color: c, transparent: o < 1, opacity: o, side: THREE.DoubleSide, depthWrite: o >= 1, toneMapped: false });
+const N = 6, gridSeg = []; for (let k = -N; k <= N; k++) { gridSeg.push([[k, -N], [k, N]], [[-N, k], [N, k]]); }
+const refGrid = new THREE.Mesh(ribbonGeometry(gridSeg.length), lineMat(S.grid[0], S.grid[1])); setRibbon(refGrid.geometry, gridSeg, S.grid[2], 0.0); scene.add(refGrid);
+const axes = new THREE.Mesh(ribbonGeometry(2), lineMat(S.axes)); setRibbon(axes.geometry, [[[-N, 0], [N, 0]], [[0, -N], [0, N]]], S.grid[2] * 1.8, 0.001); scene.add(axes);
+const mGrid = new THREE.Mesh(ribbonGeometry(gridSeg.length), lineMat(S.mgrid[0], S.mgrid[1])); scene.add(mGrid);
+
+// the square: two faces, colour = which side faces the camera (front iff counter-clockwise iff det > 0)
+const tileGeo = new THREE.BufferGeometry(); tileGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3)); tileGeo.setIndex([0, 1, 2, 0, 2, 3]);
+const tileMat = (c, side) => S.tile === 'basic' ? new THREE.MeshBasicMaterial({ color: c, side, transparent: S.opacity < 1, opacity: S.opacity, toneMapped: false })
+  : new THREE.MeshPhysicalMaterial({ color: c, side, roughness: 0.32, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.18, emissive: c, emissiveIntensity: 0.12 });
+const front = new THREE.Mesh(tileGeo, tileMat(S.front, THREE.FrontSide)), back = new THREE.Mesh(tileGeo, tileMat(S.back, THREE.BackSide));
+front.castShadow = back.castShadow = true; scene.add(front, back);
+const TILE_Z = S.tileZ;
+// plate thickness (cinema): side walls between the ground and the plate, metallic edge
+const wallGeo = new THREE.BufferGeometry(); wallGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(48), 3)); wallGeo.setIndex([...Array(4).keys()].flatMap(i => [4 * i, 4 * i + 1, 4 * i + 2, 4 * i, 4 * i + 2, 4 * i + 3]));
+const walls = new THREE.Mesh(wallGeo, new THREE.MeshStandardMaterial({ color: '#c9d3e2', metalness: 0.85, roughness: 0.28, side: THREE.DoubleSide })); walls.visible = S.walls; walls.castShadow = true; scene.add(walls);
+// graphic drop shadow (grafica): the same mapped shape translated, clearly decorative
+const gsGeo = new THREE.BufferGeometry(); gsGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3)); gsGeo.setIndex([0, 1, 2, 0, 2, 3]);
+const gshadow = new THREE.Mesh(gsGeo, new THREE.MeshBasicMaterial({ color: '#0b0826', transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false, toneMapped: false })); gshadow.visible = S.gshadow; scene.add(gshadow);
+const edge = new THREE.Mesh(ribbonGeometry(4), lineMat(S.edge)); scene.add(edge);
+// basis arrows and orientation marker
+function arrow(color) { const shaft = new THREE.Mesh(ribbonGeometry(1), lineMat(color)); const head = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)), lineMat(color)); scene.add(shaft, head); return { shaft, head }; }
+function setArrow(a, [x, y], w, z, hl = 0.16) {
+  const L = Math.hypot(x, y); const vis = L > 1e-4; a.shaft.visible = a.head.visible = vis; if (!vis) return;
+  const ux = x / L, uy = y / L, h = Math.min(hl, L * 0.45); setRibbon(a.shaft.geometry, [[[0, 0], [x - ux * h * 0.8, y - uy * h * 0.8]]], w, z);
+  const P = a.head.geometry.attributes.position.array; const bx = x - ux * h, by = y - uy * h, nx = -uy * h * 0.55, ny = ux * h * 0.55;
+  P.set([x, y, z, bx + nx, by + ny, z, bx - nx, by - ny, z]); a.head.geometry.attributes.position.needsUpdate = true; a.head.geometry.computeBoundingSphere();
+}
+const E1C = S.e1, E2C = S.e2; const e1 = arrow(E1C), e2 = arrow(E2C);
+const ARC = []; for (let i = 0; i <= 40; i++) { const a = Math.PI * (0.25 + 1.45 * i / 40); ARC.push([0.5 + 0.26 * Math.cos(a), 0.5 + 0.26 * Math.sin(a)]); }
+const marker = new THREE.Mesh(ribbonGeometry(ARC.length - 1), lineMat(S.marker)); scene.add(marker);
+const mhead = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)), lineMat(S.marker)); scene.add(mhead);
+
+let MARK = 0; // orientation-marker emphasis 0..1, set per frame from the word cues
+function applyMap(M) {
+  const V = SQUARE.map(v => mul(M, v)); const P = tileGeo.attributes.position.array;
+  V.forEach(([x, y], i) => P.set([x, y, TILE_Z], 3 * i)); tileGeo.attributes.position.needsUpdate = true; tileGeo.computeVertexNormals(); tileGeo.computeBoundingSphere();
+  setRibbon(edge.geometry, V.map((v, i) => [v, V[(i + 1) % 4]]), S.edgeW, TILE_Z + 0.004);
+  if (S.walls) { const Q = wallGeo.attributes.position.array; V.forEach(([x, y], i) => { const [u, v] = V[(i + 1) % 4]; Q.set([x, y, 0.004, u, v, 0.004, u, v, TILE_Z, x, y, TILE_Z], 12 * i); }); wallGeo.attributes.position.needsUpdate = true; wallGeo.computeVertexNormals(); wallGeo.computeBoundingSphere(); }
+  if (S.gshadow) { const Q = gsGeo.attributes.position.array; V.forEach(([x, y], i) => Q.set([x + 0.09, y - 0.09, 0.008], 3 * i)); gsGeo.attributes.position.needsUpdate = true; gsGeo.computeBoundingSphere(); }
+  setRibbon(mGrid.geometry, gridSeg.map(([a, b]) => [mul(M, a), mul(M, b)]), S.mgrid[2], 0.012);
+  const c1 = mul(M, [1, 0]), c2 = mul(M, [0, 1]); setArrow(e1, c1, S.edgeW * 1.9, TILE_Z + 0.01); setArrow(e2, c2, S.edgeW * 1.9, TILE_Z + 0.012);
+  const arc = ARC.map(p => mul(M, p)); setRibbon(marker.geometry, arc.slice(0, -1).map((p, i) => [p, arc[i + 1]]), S.edgeW * 1.2 * (1 + 1.6 * MARK), TILE_Z + 0.008);
+  { const [x, y] = arc[arc.length - 1], [px, py] = arc[arc.length - 4]; let dx = x - px, dy = y - py; const L = Math.hypot(dx, dy); const Pm = mhead.geometry.attributes.position.array;
+    mhead.visible = L > 1e-4; if (L > 1e-4) { dx /= L; dy /= L; const h = 0.11; Pm.set([x + dx * h * 0.6, y + dy * h * 0.6, TILE_Z + 0.009, x - dy * h * 0.5, y + dx * h * 0.5, TILE_Z + 0.009, x + dy * h * 0.5, y - dx * h * 0.5, TILE_Z + 0.009]); mhead.geometry.attributes.position.needsUpdate = true; mhead.geometry.computeBoundingSphere(); } }
+  return { V, c1, c2 };
+}
+// orientation as seen on screen: signed area of the projected square (y up), +1 counter-clockwise
+function screenWinding(V) {
+  const p = V.map(([x, y]) => new THREE.Vector3(x, y, TILE_Z).project(cam)); let a = 0; for (let i = 0; i < 4; i++) { const u = p[i], v = p[(i + 1) % 4]; a += u.x * v.y - v.x * u.y; }
+  return Math.abs(a) < 1e-9 ? 0 : Math.sign(a);
+}
+const toScreen = ([x, y], z = TILE_Z) => { const v = new THREE.Vector3(x, y, z).project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
+
+// ---------- 2D overlay (typography, matrix, graph, captions) ----------
+const out = document.getElementById('out'), g2 = out.getContext('2d'); out.width = Math.round(W * SCALE); out.height = Math.round(H * SCALE);
+const SANS = P.sans, SERIF = P.serif;
+const fmt = x => (Math.abs(x) < 0.005 ? 0 : x).toFixed(2).replace('-', '−').replace('.', ',');
+function text(s, x, y, { size = 24, font = SANS, color = P.ink, align = 'left', weight = 500, italic = false, alpha = 1 } = {}) {
+  g2.globalAlpha = alpha; g2.font = `${italic ? 'italic ' : ''}${weight} ${size}px ${font}`; g2.fillStyle = color; g2.textAlign = align; g2.fillText(s, x, y); g2.globalAlpha = 1;
+}
+function matrix(M, x, y, labels, alpha) { // bracketed 2x2 with live entries
+  const cw = 96, rh = 38; g2.globalAlpha = alpha; g2.strokeStyle = P.bracket; g2.lineWidth = 2;
+  for (const s of [-1, 1]) { const bx = s < 0 ? x - 8 : x + 2 * cw + 8; g2.beginPath(); g2.moveTo(bx - s * 10, y - 30); g2.lineTo(bx, y - 30); g2.lineTo(bx, y + rh + 12); g2.lineTo(bx - s * 10, y + rh + 12); g2.stroke(); }
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) text(labels ? labels[r][c] : fmt(M[r][c]), x + cw * c + cw / 2, y + rh * r, { size: 24, font: SERIF, align: 'center', color: c === 0 ? P.col1 : P.col2, alpha });
+  g2.globalAlpha = 1;
+}
+const detCol = d => d > 0.005 ? P.pos : d < -0.005 ? P.neg : P.zero;
+function graph(st, d, alpha) { // det(t) = 1 - t - 2t^2 on [0,1]; for the rotation, det(theta) = 1
+  const X0 = 905, Y0 = 420, GW = 300, GH = 148, ymax = 1.3, ymin = -2.3; const px = u => X0 + u * GW, py = v => Y0 + (ymax - v) / (ymax - ymin) * GH;
+  g2.globalAlpha = alpha; g2.fillStyle = P.panel; g2.strokeStyle = P.panelStroke; g2.lineWidth = 1;
+  g2.beginPath(); g2.roundRect(X0 - 46, Y0 - 44, GW + 74, GH + 84, 14); g2.fill(); g2.stroke();
+  text(st.map === 'A' ? 'det A(t)' : 'det R(θ)', X0 - 28, Y0 - 16, { size: 18, font: SERIF, italic: true, color: P.dim, alpha });
+  g2.strokeStyle = P.axis; g2.beginPath(); g2.moveTo(px(0), py(0)); g2.lineTo(px(1), py(0)); g2.stroke();
+  text('0', X0 - 14, py(0) + 6, { size: 15, color: P.faint, align: 'right', alpha }); text('1', X0 - 14, py(1) + 6, { size: 15, color: P.faint, align: 'right', alpha }); text('−2', X0 - 14, py(-2) + 6, { size: 15, color: P.faint, align: 'right', alpha });
+  text(st.map === 'A' ? 't' : 'θ', px(1) + 16, py(0) + 6, { size: 17, font: SERIF, italic: true, color: P.faint, alpha });
+  text(st.map === 'A' ? '1' : 'π', px(1), py(0) + 24, { size: 14, color: P.faint, align: 'center', alpha });
+  g2.lineWidth = 3; g2.strokeStyle = st.map === 'A' ? P.curve : P.pos; g2.beginPath();
+  for (let i = 0; i <= 100; i++) { const u = i / 100, v = st.map === 'A' ? 1 - u - 2 * u * u : 1; i ? g2.lineTo(px(u), py(v)) : g2.moveTo(px(u), py(v)); } g2.stroke();
+  if (st.map === 'A') { g2.fillStyle = P.zero; g2.beginPath(); g2.arc(px(0.5), py(0), 4, 0, 7); g2.fill(); }
+  const u = st.map === 'A' ? st.t : st.theta / Math.PI; g2.fillStyle = detCol(d); g2.beginPath(); g2.arc(px(u), py(d), 8, 0, 7); g2.fill();
+  g2.globalAlpha = 1;
+}
+function captions(s) {
+  const b = beats.find(b => s >= b.say - 0.05 && s < b.say + b.meta.duration + 0.35); if (!b) return;
+  const words = b.meta.words.map(w => w.w); const lines = []; let cur = ''; g2.font = `500 27px ${SANS}`;
+  for (const w of b.text.split(' ')) { const nx = cur ? cur + ' ' + w : w; if (g2.measureText(nx).width > 1000 && cur) { lines.push(cur); cur = w; } else cur = nx; } lines.push(cur);
+  const y0 = H - 34 - 36 * (lines.length - 1);
+  lines.forEach((l, i) => { g2.lineWidth = 6; g2.strokeStyle = P.capStroke; g2.font = `500 27px ${SANS}`; g2.textAlign = 'center'; g2.strokeText(l, W / 2, y0 + 36 * i); text(l, W / 2, y0 + 36 * i, { size: 27, align: 'center', color: P.cap }); });
+  void words;
+}
+function overlay(s, st, M, geo) {
+  const d = det(M), a = st.fade;
+  if (!OVERLAY_ONLY) g2.drawImage(renderer.domElement, 0, 0, W, H); if (a < 1) { g2.fillStyle = `rgba(${P.fade},${1 - a})`; g2.fillRect(0, 0, W, H); }
+  // vignette
+  const vg = g2.createRadialGradient(W * 0.45, H * 0.5, H * 0.35, W * 0.5, H * 0.5, H * 0.95); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${P.vig})`); g2.fillStyle = vg; if (P.vig) g2.fillRect(0, 0, W, H);
+  text('DETERMINANTE NEGATIVO', 56, 64, { size: 15, weight: 600, color: P.title });
+  // matrix panel
+  const PX = 905; text(st.map === 'A' ? 'A(t) =' : 'R(θ) =', PX - 46, 150, { size: 26, font: SERIF, italic: true, color: P.ink, alpha: a });
+  matrix(M, PX + 64, 128, null, a);
+  text(st.map === 'A' ? `t = ${fmt(st.t)}` : `θ = ${Math.round(st.theta * 180 / Math.PI)}°`, PX - 46, 238, { size: 22, font: SERIF, italic: true, color: P.dim, alpha: a });
+  text('det =', PX - 46, 300, { size: 26, font: SERIF, italic: true, color: P.ink, alpha: a });
+  text(fmt(d), PX + 40, 302, { size: 46, weight: P.bigWeight, font: P.bigFont, color: detCol(d), alpha: a });
+  const rk = rank(M); text(rk === 1 ? 'rango 1' : (d < -0.005 ? 'orientamento invertito' : 'orientamento conservato'), PX - 46, 344, { size: 19, color: rk === 1 ? P.zero : detCol(d), alpha: a * (rk === 1 ? 1 : 0.85) });
+  graph(st, d, a);
+  // vector labels next to the arrow tips
+  const lab = (c, s1, col) => { if (Math.hypot(...c) < 0.05) return; const [x, y] = toScreen([c[0] * 1.08 + 0.02, c[1] * 1.08 + 0.02]); text(s1, x + 6, y - 6, { size: 22, font: SERIF, italic: true, color: col, alpha: a }); };
+  lab(geo.c1, st.map === 'A' && st.t === 0 || st.map === 'R' && st.theta === 0 ? 'e₁' : 'Ae₁', E1C); lab(geo.c2, st.map === 'A' && st.t === 0 || st.map === 'R' && st.theta === 0 ? 'e₂' : 'Ae₂', E2C);
+  if (s > B.close.t0 + 0.3) { const k = clamp01((s - B.close.t0 - 0.3) / 0.6); text('segno di det  →  orientamento', 56, 118, { size: 30, color: P.ink, alpha: k }); text('|det|  →  fattore di area', 56, 162, { size: 30, color: P.ink, alpha: k }); }
+  captions(s);
+  if (P.grain && !OVERLAY_ONLY) grain(s);
+}
+// cinema layout: one glass card (chapter, live matrix, det, graph), soft lower band for subtitles, end card
+const CHAPTER = { hook: 'La domanda', setup: 'Il verso', model: 'Che cosa misura', squash: 'Deformazione', question: 'Previsione', collapse: 'Collasso', flip: 'Ribaltamento', meaning: 'Meno due', why: 'Perché lo zero', rotation: 'Capovolgere o ruotare', exercise: 'Prova tu', answer: 'Soluzione', close: 'Sintesi' };
+const MNAME = { A: ['A(t)', 't', 'det A(t) = 1 − t − 2t²', v => 1 - v - 2 * v * v, -2.3], R: ['R(θ)', 'θ', 'det R(θ) = 1', () => 1, -2.3], Q: ['M(s)', 's', 'det M(s) = 1 − 4s²', v => 1 - 4 * v * v, -3.3] };
+function tracked(str, x, y, size, color, alpha, sp = 2.2, weight = 600) { g2.globalAlpha = alpha; g2.font = `${weight} ${size}px ${SANS}`; g2.fillStyle = color; g2.textAlign = 'left'; g2.letterSpacing = `${sp}px`; g2.fillText(str, x, y); g2.letterSpacing = '0px'; g2.globalAlpha = 1; }
+const SUBS = (() => { const out = []; g2.font = `500 25px ${SANS}`; const MAXW = 900;
+  const wrap = toks => { const lines = []; let cur = ''; for (const w of toks) { const nx = cur ? cur + ' ' + w : w; if (g2.measureText(nx).width > MAXW && cur) { lines.push(cur); cur = w; } else cur = nx; } lines.push(cur); return lines; };
+  for (const b of beats) { const toks = b.text.split(' '), W8 = b.meta.words; if (W8.length !== toks.length) throw new Error('subtitle/word mismatch ' + b.id);
+    let start = 0; const chunks = [];
+    for (let i = 0; i < toks.length; i++) { const end = /[.?!]$/.test(toks[i]) || i === toks.length - 1; if (end) { chunks.push([start, i]); start = i + 1; } }
+    const fin = []; for (const [i0, i1] of chunks) { if (wrap(toks.slice(i0, i1 + 1)).length <= 2) { fin.push([i0, i1]); continue; }
+      let cut = -1; for (let j = i0 + 2; j < i1 - 1; j++) if (/[,:;]$/.test(toks[j]) && (cut < 0 || Math.abs(j - (i0 + i1) / 2) < Math.abs(cut - (i0 + i1) / 2))) cut = j;
+      if (cut < 0) cut = Math.floor((i0 + i1) / 2); fin.push([i0, cut], [cut + 1, i1]); }
+    fin.forEach(([i0, i1], k) => out.push({ a: b.say + W8[i0].t0 - 0.12, b: k + 1 < fin.length ? b.say + W8[fin[k + 1][0]].t0 - 0.12 : b.say + b.meta.duration + 0.4, lines: wrap(toks.slice(i0, i1 + 1)) })); }
+  return out; })();
+function overlayCinema(s, st, M, geo) {
+  const d = det(M), a = st.fade, CX = 872, CW = 364, CY = 52, CH = st.beat === 'hook' || st.quiz ? 400 : 548;
+  if (!OVERLAY_ONLY) g2.drawImage(renderer.domElement, 0, 0, W, H); if (a < 1) { g2.fillStyle = `rgba(${P.fade},${1 - a})`; g2.fillRect(0, 0, W, H); }
+  const vg = g2.createRadialGradient(W * 0.36, H * 0.5, H * 0.3, W * 0.45, H * 0.5, H * 1.0); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${P.vig})`); g2.fillStyle = vg; g2.fillRect(0, 0, W, H);
+  // end card: the scene recedes, the two rules come forward
+  const kEnd = clamp01((s - B.close.t0 - 0.2) / 0.9);
+  if (kEnd > 0) { g2.fillStyle = `rgba(4,6,11,${0.84 * kEnd})`; g2.fillRect(0, 0, W, H); }
+  // title block
+  tracked('NEUROCINEMA · B01', 56, 58, 12, P.faint, 0.9, 3);
+  text('Determinante negativo', 56, 88, { size: 24, font: SERIF, color: P.ink, alpha: 0.92 });
+  // glass card
+  g2.save(); g2.globalAlpha = a; g2.fillStyle = 'rgba(9,13,23,0.66)'; g2.strokeStyle = 'rgba(150,170,210,0.18)'; g2.lineWidth = 1;
+  g2.beginPath(); g2.roundRect(CX, CY, CW, CH, 18); g2.fill(); g2.stroke();
+  const hl = g2.createLinearGradient(CX, CY, CX + CW, CY); hl.addColorStop(0, 'rgba(255,255,255,0)'); hl.addColorStop(0.5, 'rgba(255,255,255,0.22)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
+  g2.strokeStyle = hl; g2.beginPath(); g2.moveTo(CX + 24, CY + 0.5); g2.lineTo(CX + CW - 24, CY + 0.5); g2.stroke(); g2.restore();
+  const L = CX + 30, idx = beats.findIndex(b => b.beat === st.beat);
+  tracked(`${String(idx + 1).padStart(2, '0')} — ${CHAPTER[st.beat].toUpperCase()}`, L, CY + 40, 12, P.dim, a, 2.6);
+  // live matrix
+  const MN = MNAME[st.map]; text(st.quiz ? 'B' : MN[0], L, CY + 112, { size: 26, font: SERIF, italic: true, color: P.ink, alpha: a });
+  text('=', L + 70, CY + 112, { size: 24, font: SERIF, color: P.dim, alpha: a });
+  { const x = L + 104, y = CY + 94, cw = 100, rh = 38; g2.globalAlpha = a; g2.strokeStyle = P.bracket; g2.lineWidth = 1.6;
+    for (const sg of [-1, 1]) { const bx = sg < 0 ? x : x + 2 * cw + 16; g2.beginPath(); g2.moveTo(bx - sg * 8, y - 26); g2.lineTo(bx, y - 26); g2.lineTo(bx, y + rh + 12); g2.lineTo(bx - sg * 8, y + rh + 12); g2.stroke(); }
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) text(st.quiz ? ['1', '2', '2', '1'][2 * r + c] : fmt(M[r][c]), x + 8 + cw * c + cw / 2, y + rh * r, { size: 24, font: SERIF, align: 'center', color: c === 0 ? P.col1 : P.col2, alpha: a }); g2.globalAlpha = 1; }
+  text(st.quiz ? 'segno? area?' : st.map === 'R' ? `θ = ${Math.round(st.theta * 180 / Math.PI)}°` : st.map === 'Q' ? `s = ${fmt(st.t)}  ·  da I a B` : `t = ${fmt(st.t)}`, L, CY + 196, { size: 20, font: SERIF, italic: true, color: P.dim, alpha: a });
+  g2.globalAlpha = a; g2.fillStyle = 'rgba(150,170,210,0.16)'; g2.fillRect(L, CY + 220, CW - 60, 1); g2.globalAlpha = 1;
+  // determinant
+  tracked('DETERMINANTE', L, CY + 256, 12, P.dim, a, 2.6);
+  text(st.quiz ? '?' : fmt(d), CX + CW - 30, CY + 318, { size: 60, weight: 600, font: P.bigFont, color: st.quiz ? P.ink : detCol(d), align: 'right', alpha: a });
+  const rk = rank(M), HOOK = st.beat === 'hook', SOLVED = st.map === 'Q' && st.t === 1 && !st.quiz; if (!st.quiz && !HOOK) text(SOLVED ? '1·1 − 2·2 = −3  ·  verso invertito' : rk === 1 ? 'rango 1 · area nulla' : (d < -0.005 ? 'orientamento invertito' : 'orientamento conservato'), L, CY + 356, { size: 18, color: rk === 1 ? P.zero : detCol(d), alpha: a * 0.9 });
+  // graph inside the card
+  if (!st.quiz && !HOOK) { const X0 = L + 26, Y0 = CY + 410, GW = CW - 96, GH = 108, ymax = 1.3, ymin = MN[4]; const px = u => X0 + u * GW, py = v => Y0 + (ymax - v) / (ymax - ymin) * GH;
+    text(MN[2], L, CY + 398, { size: 16, font: SERIF, italic: true, color: P.faint, alpha: a });
+    g2.globalAlpha = a; g2.strokeStyle = P.axis; g2.lineWidth = 1; g2.beginPath(); g2.moveTo(px(0), py(0)); g2.lineTo(px(1), py(0)); g2.stroke();
+    g2.setLineDash([2, 4]); g2.beginPath(); g2.moveTo(px(0), py(1)); g2.lineTo(px(1), py(1)); g2.moveTo(px(0), py(MN[4] + 0.3)); g2.lineTo(px(1), py(MN[4] + 0.3)); g2.stroke(); g2.setLineDash([]); g2.globalAlpha = 1;
+    for (const [v, l] of st.map === 'Q' ? [[1, '1'], [0, '0'], [-3, '−3']] : [[1, '1'], [0, '0'], [-2, '−2']]) text(l, X0 - 10, py(v) + 5, { size: 13, color: P.faint, align: 'right', alpha: a });
+    text(MN[1], px(1) + 10, py(0) + 5, { size: 15, font: SERIF, italic: true, color: P.faint, alpha: a });
+    text(st.map === 'R' ? 'π' : '1', px(1), py(0) + 20, { size: 12, color: P.faint, align: 'center', alpha: a });
+    const u = st.map === 'R' ? st.theta / Math.PI : st.t, f = MN[3];
+    g2.globalAlpha = a * 0.35; g2.lineWidth = 2; g2.strokeStyle = P.curve; g2.beginPath(); for (let i = 0; i <= 100; i++) { const v = i / 100; i ? g2.lineTo(px(v), py(f(v))) : g2.moveTo(px(v), py(f(v))); } g2.stroke();
+    g2.globalAlpha = a; g2.lineWidth = 3; g2.strokeStyle = st.map === 'R' ? P.pos : P.curve; g2.beginPath(); for (let i = 0; i <= 100; i++) { const v = u * i / 100; i ? g2.lineTo(px(v), py(f(v))) : g2.moveTo(px(v), py(f(v))); } g2.stroke();
+    if (st.map !== 'R') { const k = pulse(s, CUE.zero, 2.4); g2.strokeStyle = P.zero; g2.lineWidth = 1.5 + 1.5 * k; g2.beginPath(); g2.arc(px(0.5), py(0), 5 + 9 * k, 0, 7); g2.stroke(); }
+    g2.shadowColor = detCol(d); g2.shadowBlur = 14; g2.fillStyle = detCol(d); g2.beginPath(); g2.arc(px(u), py(d), 7, 0, 7); g2.fill(); g2.shadowBlur = 0; g2.globalAlpha = 1; }
+  // vector labels
+  const lab = (c, s1, col) => { if (Math.hypot(...c) < 0.05) return; const [x, y] = toScreen([c[0] * 1.08 + 0.02, c[1] * 1.08 + 0.02]); text(s1, x + 6, y - 6, { size: 22, font: SERIF, italic: true, color: col, alpha: a * (1 - kEnd) }); };
+  const id0 = st.map === 'R' ? st.theta === 0 : st.t === 0, pre = { A: 'A', R: 'R', Q: 'M' }[st.map];
+  lab(geo.c1, id0 ? 'e₁' : pre + 'e₁', E1C); lab(geo.c2, id0 ? 'e₂' : pre + 'e₂', E2C);
+  // area comparison: the original unit square as a dashed ghost, the image labelled with its area
+  { const k = clamp01((s - CUE.doppio + 0.4) / 0.5) * clamp01((B.meaning.t1 - s) / 0.5); if (k > 0 && st.map === 'A') { g2.save(); g2.globalAlpha = k * a; g2.setLineDash([7, 7]); g2.strokeStyle = P.dim; g2.lineWidth = 2; g2.beginPath();
+    SQUARE.forEach((v, i) => { const [x, y] = toScreen(v, 0.01); i ? g2.lineTo(x, y) : g2.moveTo(x, y); }); g2.closePath(); g2.stroke(); g2.restore();
+    const [gx, gy] = toScreen([0.5, 0.5], 0.01), [ix, iy] = toScreen([-0.5, 1.0]); text('area 1', gx, gy + 8, { size: 22, font: SERIF, italic: true, color: P.dim, align: 'center', alpha: k * a }); text('area 2', ix, iy + 8, { size: 26, font: SERIF, italic: true, color: P.ink, align: 'center', alpha: k * a }); } }
+  if (kEnd > 0) { const y = 300, e = 1 - Math.pow(1 - kEnd, 3);
+    text('segno di det', 96, y - 8 * (1 - e), { size: 40, font: SERIF, color: P.ink, alpha: kEnd }); text('→  orientamento', 360, y - 8 * (1 - e), { size: 40, font: SERIF, color: P.neg, alpha: kEnd });
+    text('|det|', 96, y + 64 - 8 * (1 - e), { size: 40, font: SERIF, color: P.ink, alpha: kEnd }); text('→  fattore di area', 360, y + 64 - 8 * (1 - e), { size: 40, font: SERIF, color: P.pos, alpha: kEnd }); }
+  // subtitles: soft lower band, no outline
+  const lb = g2.createLinearGradient(0, H - 150, 0, H); lb.addColorStop(0, 'rgba(2,3,7,0)'); lb.addColorStop(1, 'rgba(2,3,7,0.78)'); g2.fillStyle = lb; g2.fillRect(0, H - 150, W, 150);
+  const ch = SUBS.find(c => s >= c.a && s < c.b);
+  if (ch) { const k = clamp01((s - ch.a) / 0.18) * clamp01((ch.b - s) / 0.18), y0 = H - 40 - 34 * (ch.lines.length - 1);
+    g2.shadowColor = 'rgba(0,0,0,0.9)'; g2.shadowBlur = 8; ch.lines.forEach((l, i) => text(l, W / 2, y0 + 34 * i, { size: 25, align: 'center', color: P.cap, alpha: k })); g2.shadowBlur = 0; }
+  if (P.grain && !OVERLAY_ONLY) grain(s);
+}
+// film grain: deterministic per frame (seeded), very low amplitude
+const GR = document.createElement('canvas'); GR.width = 320; GR.height = 180; const gctx = GR.getContext('2d'); const gimg = gctx.createImageData(320, 180);
+function grain(s) { let seed = (Math.round(s * 30) * 2654435761) >>> 0; const r = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  for (let i = 0; i < gimg.data.length; i += 4) { const v = r() * 255; gimg.data[i] = gimg.data[i + 1] = gimg.data[i + 2] = v; gimg.data[i + 3] = 255; } gctx.putImageData(gimg, 0, 0);
+  g2.globalAlpha = P.grain; g2.globalCompositeOperation = 'overlay'; g2.imageSmoothingEnabled = false; g2.drawImage(GR, 0, 0, W, H); g2.globalCompositeOperation = 'source-over'; g2.globalAlpha = 1; g2.imageSmoothingEnabled = true; }
+
+// ---------- frame ----------
+function frame(s) {
+  const st = stateAt(s); const M = matOf(st); const el = placeCamera(s, st, M); MARK = Math.max(pulse(s, CUE.verso - 0.2, 2.6), pulse(s, CUE.orario - 0.2, 2.6), pulse(s, CUE.rotv - 0.2, 2.6)); const geo = applyMap(M);
+  if (OVERLAY_ONLY) { g2.setTransform(1, 0, 0, 1, 0, 0); g2.clearRect(0, 0, out.width, out.height); } else renderer.render(scene, cam); g2.setTransform(SCALE, 0, 0, SCALE, 0, 0); (S.persp ? overlayCinema : overlay)(s, st, M, geo); return { st, M, geo, el };
+}
+window.__b01 = { beats, DUR, stateAt, frame };
+log(`durata ${DUR.toFixed(2)} s; battute ${beats.map(b => b.beat + '@' + b.t0.toFixed(2)).join(' ')}`);
+
+if (q.has('stills')) { for (const sv of q.get('stills').split(',').map(Number)) { frame(sv); const blob = await new Promise(r => out.toBlob(r, 'image/jpeg', 0.95)); await fetch(`/save?path=${OUT}/${STYLE}_${String(sv).replace('.', '_')}.jpg`, { method: 'POST', body: blob }); } document.title = 'STILLS DONE'; log('stills ' + STYLE); }
+else if (!CAPTURE) { const t0 = performance.now(); const loop = () => { const s = ((performance.now() - t0) / 1000) % DUR; frame(s); requestAnimationFrame(loop); }; loop(); }
+else {
+  const samples = [0, 0.25, 0.5, 0.75, 1].map(t => { const M = Amat(t); return { t, vertices: SQUARE.map(v => mul(M, v)), det: det(M), rank: rank(M) }; });
+  const i0 = Math.round(FROM * FPS), n = Math.ceil((TO ?? DUR) * FPS), frames = []; let prevSeg = null;
+  for (let i = i0; i < n; i++) {
+    const s = i / FPS, { st, M, geo, el } = frame(s);
+    frames.push({ i, s: +s.toFixed(4), beat: st.beat, map: st.map, t: st.t, theta: st.theta, vertices: geo.V, e1: geo.c1, e2: geo.c2,
+      det_label: +((Math.abs(det(M)) < 0.005 ? 0 : det(M)).toFixed(2)), screen_winding: screenWinding(geo.V), cam_elevation_deg: +el.toFixed(3), seg: st.seg, quiz: st.quiz, cut: prevSeg !== null && st.seg !== prevSeg, fade: st.fade });
+    prevSeg = st.seg;
+    const blob = await new Promise(r => OVERLAY_ONLY ? out.toBlob(r, 'image/png') : out.toBlob(r, 'image/jpeg', 0.95));
+    frames[frames.length - 1].screen_px = geo.V.map(v => toScreen(v).map(x => +(x * SCALE).toFixed(2)));
+    Object.assign(frames[frames.length - 1], { mark: +MARK.toFixed(4), cam: { matrixWorld: cam.matrixWorld.elements.map(x => +x.toFixed(7)), fov: cam.fov, aspect: cam.aspect, viewOffsetX: cam.view ? cam.view.offsetX / cam.view.fullWidth : 0, near: cam.near, far: cam.far } });
+    await fetch(`/save?path=${OUT}/f${String(i - i0).padStart(5, '0')}.${OVERLAY_ONLY ? 'png' : 'jpg'}`, { method: 'POST', body: blob });
+    if (i % 60 === 0) document.title = `B01 ${i}/${n}`;
+  }
+  const audio = beats.map(b => ({ id: b.id, beat: b.beat, at: +b.say.toFixed(4), dur: b.meta.duration, file: `${SPEECH}/${b.id}.wav` }));
+  const collapse = frames.find(f => f.map === 'A' && f.t === 0.5)?.s ?? null; const singular = [collapse, frames.find(f => f.map === 'Q' && f.t === 0.5)?.s ?? null];
+  await fetch(`/save?path=${OUT}/log.json`, { method: 'POST', body: JSON.stringify({ scene: 'b01-negative-determinant', fps: FPS, duration: DUR, beats: beats.map(({ meta, ...b }) => b), audio, collapse_s: collapse, singular_s: singular, samples, frames, width: out.width, height: out.height, window: [FROM, TO ?? DUR], front_face: S.front, back_face: S.back }) });
+  document.title = 'B01 DONE'; log(`catturati ${n} fotogrammi`);
+}
+</script>
+</body>
+</html>

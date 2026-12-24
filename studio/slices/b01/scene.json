@@ -1,0 +1,137 @@
+{
+  "version": "0.1",
+  "scene_id": "b01-negative-determinant",
+  "duration_seconds": 162.55,
+  "objective": "Answer an honest hook ('how can an area be negative?'): orientation reversal under A(t)=diag(1-2t,1+t), the mandatory singular frame on any continuous path, camera never below the plane, contrast with a 180-degree rotation (det +1), and a transfer exercise B=[[1,2],[2,1]] (det -3)",
+  "claims": [
+    "B01: det A(t) = 1 - t - 2t^2 is continuous in t",
+    "B01: signed area of A(square) equals det A",
+    "B01: rank A(1/2) = 1",
+    "B01: R(theta) keeps det = 1 and orientation",
+    "B01: det((1-s)I + sB) = 1 - 4s^2 vanishes at s = 1/2; det B = -3"
+  ],
+  "entities": [
+    "reference_grid",
+    "mapped_grid",
+    "unit_square",
+    "basis_e1",
+    "basis_e2",
+    "orientation_marker",
+    "det_label",
+    "matrix_panel",
+    "det_graph",
+    "captions",
+    "ghost_unit_square",
+    "end_card",
+    "transfer_matrix"
+  ],
+  "renderer": "other",
+  "protected_intervals": [
+    [
+      47.27,
+      66.88
+    ],
+    [
+      125.25,
+      138.94
+    ]
+  ],
+  "math": {
+    "matrix_path": "hook A(1); A(t)=diag(1-2t,1+t), t 0->1; cut; R(theta), theta 0->pi; cut; M(s)=(1-s)I+sB, s 0->1",
+    "parameter_domain": [
+      0,
+      1
+    ],
+    "reference_vertices": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ]
+  },
+  "cues": [
+    {
+      "t_seconds": 0.8,
+      "event": "hook: Questa figura ha un'area di meno due. Non due: meno due. Ma come può u"
+    },
+    {
+      "t_seconds": 10.39,
+      "event": "setup: Riavvolgiamo. Un quadrato di lato uno, costruito su due vettori: e uno"
+    },
+    {
+      "t_seconds": 24.47,
+      "event": "model: Il determinante misura due cose insieme: di quanto la matrice stira le"
+    },
+    {
+      "t_seconds": 37.35,
+      "event": "squash: Applichiamo A di t. Al crescere di t, la prima colonna si accorcia: e "
+    },
+    {
+      "t_seconds": 47.27,
+      "event": "question: Fermiamoci un attimo. Se e uno arriva fino a zero, che fine fa il quad"
+    },
+    {
+      "t_seconds": 55.84,
+      "event": "collapse: Si schiaccia su un segmento. Area zero, determinante zero. In questo i"
+    },
+    {
+      "t_seconds": 66.88,
+      "event": "flip: Poi e uno riemerge, ma dall'altra parte. Il quadrato si riapre, e ci m"
+    },
+    {
+      "t_seconds": 77.68,
+      "event": "meaning: Ecco cosa vuol dire meno due. Due è il fattore di area: la figura è gr"
+    },
+    {
+      "t_seconds": 94.12,
+      "event": "why: Si poteva evitare lo schiacciamento? No. Il determinante varia con con"
+    },
+    {
+      "t_seconds": 111.37,
+      "event": "rotation: Attenzione, però: capovolgere non è ruotare. Una rotazione di mezzo gi"
+    },
+    {
+      "t_seconds": 125.25,
+      "event": "exercise: Ora prova tu. Questa matrice ha uno e due nella prima riga, due e uno "
+    },
+    {
+      "t_seconds": 138.94,
+      "event": "answer: Guardiamo. Lungo la strada il piano si schiaccia di nuovo, poi si riap"
+    },
+    {
+      "t_seconds": 151.9,
+      "event": "close: Il valore assoluto del determinante dice quanto cambia l'area. Il segn"
+    }
+  ],
+  "checks": [
+    "samples_t",
+    "sample_vertices",
+    "sample_det",
+    "signed_area_equals_det",
+    "rank_at_half_is_one",
+    "det_endpoints",
+    "frames_vertices_equal_A_v",
+    "det_label_matches",
+    "orientation_shown_equals_sign_det",
+    "rotation_preserves_orientation",
+    "continuous_path",
+    "pause_at_singularity",
+    "no_skip_over_zero",
+    "transfer_exercise",
+    "cuts_on_black",
+    "prediction_pauses",
+    "origin_preserved"
+  ]
+}

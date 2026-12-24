@@ -1,0 +1,2 @@
+# Asset autorizzato per il progetto
+`gabriele_avatar_reference.png` — riferimento CGI definitivo fornito e approvato dal committente nella conversazione. SHA-256 `640b7feafadbd5ef05f094269555232cf659dfbe920215612a44af25e23c5308`. Usare esclusivamente per il companion di progetto e la relativa configurazione esplicitamente autorizzata. Non è un file GLB, una registrazione audio o un rig. La fotografia personale originale non è inclusa. Non pubblicare né inviare a fornitori esterni senza autorizzazione specifica.

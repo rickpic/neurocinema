@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>Gabriele · avatar AI — rig test (A12)</title>
+<style>html,body{margin:0;background:#111;color:#cde;font:12px monospace} #log{white-space:pre;padding:8px} canvas{display:none}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body><canvas id="c"></canvas><div id="log"></div>
+<script type="module">
+// A12: facial-rig sheet (independent L/R blink and brows, gaze on bones with lids following, jaw, visemes, cheeks,
+// tongue/teeth) and a numeric clipping test: eyelid skin vs the (gaze-rotated) eyeball surface, and inner-lip gaps,
+// over every frame of the three speech tracks plus a gaze × lid grid.
+import * as THREE from 'three';
+import { loadCharacter } from '/web/js/avatar/character.js';
+import { makeStage } from '/web/js/avatar/stage.js';
+import { lipModel, buildTrack, sampleTrack, CHANNELS } from '/web/js/avatar/visemes.js';
+import { REGION } from '/web/js/avatar/head.js';
+const log = t => { document.getElementById('log').textContent += t + '\n'; };
+const save = async (path, body) => (await fetch(`/save?path=${path}`, { method: 'POST', body })).text();
+try {
+  const ch = await loadCharacter(); const H = ch.head, ict = ch.ict, N = ict.N, rest = H.rest, names = ict.manifest.expressions;
+  const ix = Object.fromEntries(names.map((n, i) => [n, i])), mi = H.mesh.morphTargetInfluences;
+  const cv = document.getElementById('c'), st = makeStage(cv, { pixelRatio: 1 }); st.scene.add(ch.root);
+  const TW = 300, TH = 340; st.renderer.setSize(TW, TH, false); st.camera.aspect = TW / TH; st.camera.fov = 22; st.camera.updateProjectionMatrix();
+  const restQ = { L: H.bones.eyeL.quaternion.clone(), R: H.bones.eyeR.quaternion.clone() };
+  const BASE = { eyeBlink_L: 0.17, eyeBlink_R: 0.17, eyeSquint_L: 0.12, eyeSquint_R: 0.12 };
+  const lidsFollow = (w, y, p) => { const ly = y / 0.42, lp = p / 0.3; w.eyeLookUp_L = w.eyeLookUp_R = Math.max(0, -lp) * 0.35; w.eyeLookDown_L = w.eyeLookDown_R = Math.max(0, lp) * 0.35;
+    w.eyeLookOut_L = Math.max(0, ly) * 0.25; w.eyeLookIn_R = Math.max(0, ly) * 0.25; w.eyeLookIn_L = Math.max(0, -ly) * 0.25; w.eyeLookOut_R = Math.max(0, -ly) * 0.25; return w; };
+  const pose = (w, gy = 0, gp = 0) => { mi.fill(0); for (const [k, v] of Object.entries(w)) if (k in ix) mi[ix[k]] = Math.min(1, v);
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(gp, gy, 0, 'YXZ')); H.bones.eyeL.quaternion.copy(restQ.L).multiply(q); H.bones.eyeR.quaternion.copy(restQ.R).multiply(q); };
+  const lips = lipModel(ict, rest);
+  const tracks = {}; for (const u of ['test_ai', 'test_phon', 'intro']) { const m = await (await fetch(`/build/speech/${u}.json`)).json(); tracks[u] = { meta: m, tr: buildTrack(m, lips) }; }
+  const at = (u, ph, k = 0) => { const T = tracks[u].tr; const s = T.segs.filter(s => s.ph === ph)[k]; const w = sampleTrack(T, 0.5 * (s.t0 + s.t1) - T.lead, {}); return w; };
+  // ---------------- sheet ----------------
+  const E = [
+    ['neutro (riposo)', { ...BASE, mouthSmile_L: 0.10, mouthSmile_R: 0.13 }],
+    ['blink sinistro', { ...BASE, eyeBlink_L: 1 }], ['blink destro', { ...BASE, eyeBlink_R: 1 }],
+    ['sopracciglia interne su', { ...BASE, browInnerUp_L: 0.8, browInnerUp_R: 0.8 }], ['solo sopracciglio sx su', { ...BASE, browOuterUp_L: 0.9, browInnerUp_L: 0.5 }],
+    ['sopracciglia aggrottate', { ...BASE, browDown_L: 0.8, browDown_R: 0.8 }], ['solo sopracciglio dx giù', { ...BASE, browDown_R: 0.9 }],
+    ['sguardo a sinistra', lidsFollow({ ...BASE }, 0.38, 0), 0.38, 0], ['sguardo a destra', lidsFollow({ ...BASE }, -0.38, 0), -0.38, 0],
+    ['sguardo in alto', lidsFollow({ ...BASE }, 0, -0.27), 0, -0.27], ['sguardo in basso', lidsFollow({ ...BASE }, 0, 0.27), 0, 0.27],
+    ['mandibola aperta', { ...BASE, jawOpen: 0.55, mouthLowerDown_L: 0.3, mouthLowerDown_R: 0.3 }],
+    ['/m/ «mamma»', { ...BASE, ...at('test_phon', 'm') }], ['/f/ «Fabio»', { ...BASE, ...at('test_phon', 'f') }],
+    ['/a/ «papà»', { ...BASE, ...at('test_phon', 'a', 3) }], ['/ɔ/ «prova»', { ...BASE, ...at('test_phon', 'ɔ', 1) }],
+    ['/i/ «Fabio»', { ...BASE, ...at('test_phon', 'i') }], ['sorriso', { ...BASE, mouthSmile_L: 0.7, mouthSmile_R: 0.7, cheekSquint_L: 0.4, cheekSquint_R: 0.4, eyeSquint_L: 0.3, eyeSquint_R: 0.3 }],
+    ['guance gonfie', { ...BASE, cheekPuff: 0.8, mouthClose: 0.2 }], ['lingua e denti', { ...BASE, jawOpen: 0.45, ...(ix.tongueOut !== undefined ? { tongueOut: 0.6 } : {}), mouthUpperUp_L: 0.3, mouthUpperUp_R: 0.3 }],
+    ['disaccordo', { ...BASE, browDown_L: 0.42, browDown_R: 0.36, mouthFrown_L: 0.22, mouthFrown_R: 0.18, mouthPress_L: 0.28, mouthPress_R: 0.25, mouthShrugLower: 0.22 }],
+    ['scoperta', { browInnerUp_L: 0.6, browInnerUp_R: 0.64, browOuterUp_L: 0.62, browOuterUp_R: 0.55, eyeWide_L: 0.4, eyeWide_R: 0.38, mouthSmile_L: 0.3, mouthSmile_R: 0.34, jawOpen: 0.08, eyeSquint_L: 0.12, eyeSquint_R: 0.12 }],
+    ['riflessione', { ...BASE, browDown_L: 0.32, browDown_R: 0.10, browInnerUp_R: 0.22, mouthPress_L: 0.22, mouthPress_R: 0.16, mouthLeft: 0.10, eyeSquint_L: 0.32, eyeSquint_R: 0.24 }, 0.2, -0.22],
+    ['ghigno sx (noseSneer)', { ...BASE, noseSneer_L: 0.7, mouthUpperUp_L: 0.3 }],
+  ];
+  const cols = 6, rows = Math.ceil(E.length / cols), sheet = document.createElement('canvas'); sheet.width = cols * TW; sheet.height = rows * (TH + 24) + 34;
+  const g = sheet.getContext('2d'); g.fillStyle = '#0d0f1c'; g.fillRect(0, 0, sheet.width, sheet.height); g.font = '15px system-ui'; g.fillStyle = '#e9ecf4';
+  g.fillText('Gabriele · avatar AI — rig facciale (A12): blink e sopracciglia indipendenti L/R, sguardo con le ossa, mandibola, visemi, guance, lingua e denti', 10, 22);
+  const face = new THREE.Vector3(0, 1.0, 9), cam = st.camera;
+  E.forEach(([label, w, gy = 0, gp = 0], k) => {
+    pose(w, gy, gp); cam.position.set(face.x, face.y + 0.5, face.z + 52); cam.lookAt(face.x, face.y - 1.2, face.z - 9); st.renderer.render(st.scene, cam);
+    const x = (k % cols) * TW, y = 34 + Math.floor(k / cols) * (TH + 24); g.drawImage(cv, x, y + 24); g.fillStyle = '#cfd6e6'; g.fillText(`${k + 1}. ${label}`, x + 8, y + 17);
+  });
+  log(await save('evidence/rig/rig_sheet.png', await new Promise(r => sheet.toBlob(r, 'image/png'))));
+  // ---------------- clipping test ----------------
+  const reg = REGION(ict), R = ict.manifest.ranges, deform = (w, v) => { let x = rest[3 * v], y = rest[3 * v + 1], z = rest[3 * v + 2]; for (const [k, a] of Object.entries(w)) { const e = ix[k]; if (e === undefined || !a) continue; const o = e * N * 3 + 3 * v; x += a * ict.expr[o]; y += a * ict.expr[o + 1]; z += a * ict.expr[o + 2]; } return [x, y, z]; };
+  const eyes = ['L', 'R'].map(s => {
+    const c0 = H.eyeC[s], r = H.eyeR[s], range = R['eyeball' + s], c = [c0[0], c0[1], c0[2] - (H.eyeBack || 0)]; // eye bones sit eyeBack deeper than the ICT bind
+    const ball = []; for (let v = range[0]; v <= range[1]; v++) { const p = [rest[3 * v] - c0[0], rest[3 * v + 1] - c0[1], rest[3 * v + 2] - c0[2]]; if (p[2] > -0.2 * r) ball.push(p); }
+    const lid = []; for (let v = 0; v <= R.headNeck[1]; v++) { const d = Math.hypot(rest[3 * v] - c0[0], rest[3 * v + 1] - c0[1], rest[3 * v + 2] - c0[2]); if (d < r + 0.9 && rest[3 * v + 2] > c0[2]) lid.push(v); }
+    return { s, c, c0, r, ball, lid };
+  });
+  const rot = (p, gy, gp) => { const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(gp, gy, 0, 'YXZ')); return new THREE.Vector3(...p).applyQuaternion(q); };
+  // signed clearance of a lid vertex above the eyeball surface: distance to the nearest eyeball vertex, negative if inside (dot with its outward normal)
+  function clearAll(E, w, gy, gp) { // per lid vertex: distance to the nearest gaze-rotated eyeball vertex, negative if inside
+    const B = E.ball.map(p => rot(p, gy, gp)), out = new Float32Array(E.lid.length);
+    E.lid.forEach((v, j) => { const q = deform(w, v); const x = q[0] - E.c[0], y = q[1] - E.c[1], z = q[2] - E.c[2]; let best = Infinity, bi = 0;
+      for (let i = 0; i < B.length; i++) { const b = B[i], d = (x - b.x) ** 2 + (y - b.y) ** 2 + (z - b.z) ** 2; if (d < best) { best = d; bi = i; } }
+      const b = B[bi], n = b.clone().normalize(), sd = (x - b.x) * n.x + (y - b.y) * n.y + (z - b.z) * n.z; out[j] = Math.sqrt(best) * Math.sign(sd || 1); });
+    return out;
+  }
+  // ICT tucks the inner lid margin against the sclera by design (already inside at the neutral pose): those vertices are
+  // tested for additional sinking; the outer lid surface (outside at neutral) must never go below the eyeball surface
+  // classification on the ICT topology: margin = vertices ICT itself places inside the eyeball at the fitted eye position
+  for (const E of eyes) { const keep = E.c; E.c = E.c0; const topo = clearAll(E, {}, 0, 0); E.c = keep; E.base = clearAll(E, {}, 0, 0); E.topo = topo; E.outer = [...E.topo].map((d, j) => d >= -0.01 ? j : -1).filter(j => j >= 0); E.inner = [...E.topo].map((d, j) => d < -0.01 ? j : -1).filter(j => j >= 0); }
+  window.__rig = { clearAll, eyes, lidsFollow, pose, st, BASE, rest, H };
+  const lidRes = []; const t0 = performance.now();
+  for (const blink of [0, 0.17, 0.5, 0.85, 1]) for (const wide of [0, 0.4]) for (const [gy, gp] of [[0, 0], [0.34, 0], [-0.34, 0], [0, -0.3], [0, 0.3], [0.3, 0.2], [-0.3, -0.2]]) {
+    const w = lidsFollow({ eyeBlink_L: blink, eyeBlink_R: blink, eyeSquint_L: 0.12, eyeSquint_R: 0.12, eyeWide_L: wide, eyeWide_R: wide }, gy, gp);
+    for (const E of eyes) { const c = clearAll(E, w, gy, gp); let o = Infinity, ov = -1, sink = 0, sv = -1;
+      for (const j of E.outer) if (c[j] < o) { o = c[j]; ov = E.lid[j]; }
+      for (const j of E.inner) { const ds = E.base[j] - c[j]; if (ds > sink) { sink = ds; sv = E.lid[j]; } }
+      lidRes.push({ eye: E.s, blink, wide, gy, gp, outer_min_clearance_cm: +o.toFixed(3), outer_vertex: ov, margin_extra_sink_cm: +sink.toFixed(3), margin_vertex: sv }); }
+  }
+  const lidMin = lidRes.reduce((a, b) => a.outer_min_clearance_cm < b.outer_min_clearance_cm ? a : b), sinkMax = lidRes.reduce((a, b) => a.margin_extra_sink_cm > b.margin_extra_sink_cm ? a : b);
+  const lidInfo = eyes.map(E => ({ eye: E.s, lid_vertices: E.lid.length, outer: E.outer.length, margin: E.inner.length, margin_rest_min_cm: +Math.min(...E.inner.map(j => E.base[j])).toFixed(3) }));
+  log(`lid × eyeball: ${lidRes.length} cases in ${Math.round(performance.now() - t0)} ms ${JSON.stringify(lidInfo)}; outer min clearance ${lidMin.outer_min_clearance_cm} cm; margin extra sink max ${sinkMax.margin_extra_sink_cm} cm`);
+  const lipRes = {}; let lipMin = { gap: Infinity };
+  for (const [u, { tr }] of Object.entries(tracks)) { let mn = Infinity, mnT = 0, closed = 0; const w = {};
+    for (let f = 0; f < tr.n; f++) { sampleTrack(tr, f / tr.fps, w); const gmin = Math.min(...lips.gaps(w)); if (gmin < mn) { mn = gmin; mnT = f / tr.fps; } if (gmin < 0.02) closed++; }
+    lipRes[u] = { frames: tr.n, min_gap_cm: +mn.toFixed(3), at_s: +mnT.toFixed(2), frames_closed: closed }; if (mn < lipMin.gap) lipMin = { gap: mn, u, t: mnT }; }
+  const LID_TOL = -0.05, SINK_TOL = 0.08, LIP_TOL = -0.12;
+  const report = { date: new Date().toISOString(), expressions: E.map(e => e[0]), tongueOut: ix.tongueOut !== undefined,
+    eyelid_vs_eyeball: { method: 'lid skin vertices within r+0.9 cm of each eye centre, front hemisphere; clearance = distance to the nearest gaze-rotated eyeball vertex, signed by its outward normal. Outer lid surface (outside at the neutral pose) must stay >= tolerance; the inner lid margin, tucked against the sclera by the ICT topology, must not sink further than sink_tolerance', tolerance_cm: LID_TOL, sink_tolerance_cm: SINK_TOL, lids: lidInfo, cases: lidRes.length, outer_min: lidMin, margin_sink_max: sinkMax, pass: lidMin.outer_min_clearance_cm >= LID_TOL && sinkMax.margin_extra_sink_cm <= SINK_TOL, all: lidRes },
+    inner_lips: { method: 'ICT inner-lip vertex pairs (ICT68 61/67, 62/66, 63/65); gap upper−lower in cm, exact for linear morphs; bilabial target is −0.03 (light contact)', tolerance_cm: LIP_TOL, per_utterance: lipRes, pass: lipMin.gap >= LIP_TOL } };
+  log(`inner lips: ${JSON.stringify(lipRes)}`);
+  log(await save('evidence/rig/rig_clipping.json', JSON.stringify(report, null, 1)));
+  document.title = 'RIG DONE'; log('done');
+} catch (e) { log('ERROR ' + e.message + '\n' + e.stack); document.title = 'RIG ERROR'; }
+</script></body></html>

@@ -1,0 +1,119 @@
+[
+ {
+  "id": "b01_01",
+  "beat": "hook",
+  "voice": "im_nicola",
+  "speed": 1.2,
+  "lang": "it",
+  "kind": "ai_inference",
+  "text": "Questa figura ha un'area di meno due. Non due: meno due. Ma come può un'area essere negativa?"
+ },
+ {
+  "id": "b01_02",
+  "beat": "setup",
+  "voice": "im_nicola",
+  "speed": 1.2,
+  "lang": "it",
+  "kind": "ai_inference",
+  "text": "Riavvolgiamo. Un quadrato di lato uno, costruito su due vettori: e uno, in rosso, ed e due, in blu. Da e uno a e due si gira in senso antiorario. Tenete d'occhio questo verso."
+ },
+ {
+  "id": "b01_03",
+  "beat": "model",
+  "voice": "im_nicola",
+  "speed": 1.2,
+  "lang": "it",
+  "kind": "ai_inference",
+  "text": "Il determinante misura due cose insieme: di quanto la matrice stira le aree, e se conserva questo verso. Per ora non cambia niente. Determinante: uno."
+ },
+ {
+  "id": "b01_04",
+  "beat": "squash",
+  "voice": "im_nicola",
+  "speed": 1.2,
+  "lang": "it",
+  "kind": "ai_inference",
+  "text": "Applichiamo A di t. Al crescere di t, la prima colonna si accorcia: e uno si ritira verso l'origine, e l'area cala con lui."
+ },
+ {
+  "id": "b01_05",
+  "beat": "question",
+  "voice": "im_nicola",
+  "speed": 1.2,
+  "lang": "it",
+  "kind": "ai_inference",
+  "text": "Fermiamoci un attimo. Se e uno arriva fino a zero, che fine fa il quadrato?"
+ },
+ {
+  "id": "b01_06",
+  "beat": "collapse",
+  "voice": "im_nicola",
+  "speed": 1.2,
+  "lang": "it",
+  "kind": "ai_inference",
+  "text": "Si schiaccia su un segmento. Area zero, determinante zero. In questo istante la matrice ha perso una dimensione: ha rango uno."
+ },
+ {
+  "id": "b01_07",
+  "beat": "flip",
+  "voice": "im_nicola",
+  "speed": 1.2,
+  "lang": "it",
+  "kind": "ai_inference",
+  "text": "Poi e uno riemerge, ma dall'altra parte. Il quadrato si riapre, e ci mostra il suo rovescio: adesso, da e uno a e due, si gira in senso orario."
+ },
+ {
+  "id": "b01_08",
+  "beat": "meaning",
+  "voice": "im_nicola",
+  "speed": 1.2,
+  "lang": "it",
+  "kind": "ai_inference",
+  "text": "Ecco cosa vuol dire meno due. Due è il fattore di area: la figura è grande il doppio. Il segno meno dice che il verso si è invertito. E non è un trucco di ripresa: la camera è sempre rimasta sopra il piano."
+ },
+ {
+  "id": "b01_09",
+  "beat": "why",
+  "voice": "im_nicola",
+  "speed": 1.2,
+  "lang": "it",
+  "kind": "ai_inference",
+  "text": "Si poteva evitare lo schiacciamento? No. Il determinante varia con continuità: per andare da più uno a meno due, deve passare per lo zero. Qualunque percorso continuo, non solo questo, attraversa una matrice che schiaccia il piano."
+ },
+ {
+  "id": "b01_10",
+  "beat": "rotation",
+  "voice": "im_nicola",
+  "speed": 1.2,
+  "lang": "it",
+  "kind": "ai_inference",
+  "text": "Attenzione, però: capovolgere non è ruotare. Una rotazione di mezzo giro sembra mettere il quadrato sottosopra, ma il verso resta antiorario. Determinante: più uno."
+ },
+ {
+  "id": "b01_11",
+  "beat": "exercise",
+  "voice": "im_nicola",
+  "speed": 1.2,
+  "lang": "it",
+  "kind": "ai_inference",
+  "text": "Ora prova tu. Questa matrice ha uno e due nella prima riga, due e uno nella seconda. Che segno ha il determinante? E l'area?"
+ },
+ {
+  "id": "b01_12",
+  "beat": "answer",
+  "voice": "im_nicola",
+  "speed": 1.2,
+  "lang": "it",
+  "kind": "ai_inference",
+  "text": "Guardiamo. Lungo la strada il piano si schiaccia di nuovo, poi si riapre rovesciato. Uno per uno, meno due per due: meno tre. L'area triplica, e il verso si inverte."
+ },
+ {
+  "id": "b01_13",
+  "beat": "close",
+  "voice": "im_nicola",
+  "speed": 1.2,
+  "lang": "it",
+  "kind": "ai_inference",
+  "text": "Il valore assoluto del determinante dice quanto cambia l'area. Il segno dice se il piano è stato rovesciato."
+ }
+]

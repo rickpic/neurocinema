@@ -1,0 +1,61 @@
+> **v1.6 — precedenza:** leggere `docs/08_DIGITAL_HUMAN_QUALITY.md` insieme ai documenti 05–07 e a `benchmarks/AVATAR_ACCEPTANCE.md` prima di ogni lavoro. Il digital human deve essere realmente 3D, dettagliato e fedele alla sola reference CGI inclusa. Nessun prototipo procedurale precedente. Un fallback 2D non supera la Fase 0. La posizione inline e preferita; in alto a sinistra dello stesso messaggio e un'alternativa se supportata.
+
+> v1.5: leggere `docs/07_INLINE_AVATAR_UX.md` come requisito prioritario. Nessun prototipo procedurale precedente; avatar nel flusso della conversazione, non sidebar.
+
+# Stato al trasferimento — 23 dicembre 2026
+
+Handoff documentale completo per avviare Claude, maturità progettuale indicativa circa 35% (non prodotto finito). Discovery del prodotto consolidata, dossier 01 parziale, mappa tecnica preliminare; research backlog esplicito. Non sono stati verificati hardware utente, ambiente Claude, licenze transitive, compatibilità, né eseguiti i nuovi repository. Le verifiche di documentazione del registry sono parziali e non equivalgono a smoke test. Nessun prodotto NeuroCinema costruito in questa consegna.
+
+Prossima azione: audit Q01–Q05, Q06–Q11 e Q32; compilare capability manifest, ADR, verifica iniziale e primo slice. Leggere la sezione stop rule del backlog. Non aspettare di completare ricerca avanzata TRIBE o startup per iniziare slice. Aggiornare questo file con milestone, decisioni, file modificati, comandi effettivi, test, blocchi, prossima azione e date. Non inventare progresso.
+
+## Revisione handoff 1.1
+Aggiunto il protocollo portabile del committente e di ricerca trasversale. Collegato a istruzioni permanenti, master prompt, indice, backlog e skill. Nessuna modifica ai requisiti o allo stato di maturità del prodotto (~35%); nessun nuovo repository installato o benchmark eseguito.
+
+## Revisione handoff 1.2
+Aggiunto il profilo metodologico portabile di Gabriele con attribuzioni esplicite, destinatario Riccardo, distinzione tra decisioni e inferenze, separazione dei profili e test conversazionali. Nessuna variazione alla maturita' tecnica (~35%); nessun nuovo test di produzione o test in Claude eseguito.
+
+## Revisione handoff 1.3
+Aggiunta Fase 0 avatar prioritario, reference CGI, specifica tecnica, test, skill e istruzione globale opzionale. Stato: documentazione consegnata; modello/rig/TTS/lip-sync/MCP/attivazione globale NON implementati o verificati in questa consegna. Prima azione: A0-A5 della nuova Fase 0. Maturità tecnica complessiva non aumentata; nuovo requisito da implementare. Nessuna modifica account Riccardo effettuata.
+
+
+## v1.4 priority refinement
+Read `docs/06_FULL_HEAD_3D_GATE.md` before Phase 0 implementation. Use `assets/gabriele_avatar_reference.png` as the definitive visual target. The rejected procedural avatar and all its assets have been removed. Reconstruct from the approved CGI reference only. Verify 360 geometry, natural motion and actual speech before claiming success.
+
+
+# v1.5 — Intervento di Gabriele nel flusso della chat (prioritario)
+
+Gabriele ha rifiutato il precedente modello procedurale: eliminato insieme a codice, video e immagini dimostrative. Non recuperarlo da versioni precedenti. Costruire un nuovo personaggio tridimensionale fedele esclusivamente alla reference CGI approvata. Tutti i requisiti di animazione e qualità dei documenti 05 e 06 rimangono obbligatori.
+
+UX desiderata: quando Claude formula un contributo ispirato a Gabriele, l'avatar appare come interlocutore visivo dentro la conversazione, vicino al testo specifico che pronuncia, preferibilmente a sinistra del blocco testuale (su mobile sopra o integrato nel blocco). Non è una sidebar fissa, né un pannello separato, né un video decorativo sopra tutta la risposta. Il blocco si inserisce tra i paragrafi di Claude; l'avatar parla con lip-sync, espressioni, cenni e movimenti naturali della testa. Etichetta sempre Gabriele · avatar AI e distingui dichiarazioni documentate da inferenze. Controlli audio, replay, stop e sottotitoli. Riproduzione vocale automatica solo con opt-in e nel rispetto delle policy autoplay del client.
+
+Verifica per prima cosa i meccanismi ufficiali del client Claude effettivamente disponibile. Usa MCP App inline nel flusso se supportato. Non promettere posizionamento arbitrario tra paragrafi o accanto al testo nativo: il client decide dove renderizzare le risorse. Se non supporta l'esatta composizione, realizzare una scheda inline autocontenuta con avatar e suo testo affiancati; se nemmeno quella è disponibile, fornire fallback esplicitamente marcato e NON dichiarare superato il requisito di integrazione. Non sostituire la UX con una sidebar senza approvazione. Configurazione globale solo con consenso di Riccardo, senza DOM injection o bypass. Testare una chat nuova, desktop e mobile se disponibili. La Fase 0 precede la discovery generale; verificare il vero risultato, non un mockup.
+
+## Revisione v1.6
+Specifica artistica completa docs/08, test A10–A15, avvio consolidato e front matter skill corretto. La reference CGI e identica byte per byte alla versione approvata. Nessun asset procedurale o foto originale incluso. Prima azione Fase 0, non discovery generale. Avatar definitivo, audio, runtime e integrazione non implementati ne verificati. Handoff documentale completo; maturita progettuale indicativa precedente 35%, non progresso di build.
+
+## Fase 0 — avanzamento 23 dicembre 2026 (sessione Claude Code, Riccardo)
+Costruiti e verificati in locale:
+- il digital human 3D (ICT-FaceKit adattato alla reference, texture proiettata, ricci, camicia, orecchini);
+- la voce italiana sintetica originale (Kokoro-82M) con tempi fonemici del modello;
+- i visemi con chiusure bilabiali verificate sulla mesh: scarto A/V mediano 31–59 ms contro un oracolo acustico indipendente;
+- la macchina a stati e il visore con controlli, etichetta e orbita;
+- le evidenze di confronto, turnaround e primi piani;
+- il benchmark LivePortrait in locale, non adottato.
+
+Gate locale non superato: A01 e A14 sono FAIL provvisori per fedeltà artistica; A02, A04, A12 e A13 sono NOT RUN; A07, A08 e A15 riguardano l'host. Dettaglio, comandi e prossime azioni: `avatar/PHASE_ZERO_STATUS.md`. Nessuna configurazione globale, spesa o upload effettuati. Prossima azione: correggere volto, tempie e colletto, poi GLB, MP4 e scheda inline.
+- 23/12 sera: corretti volto (smoothing mascherato, palpebre, sopracciglia nell'atlante, occhiaie della texture), tempie e nuca, colletto ricostruito sulle misure della reference. A01 e A14 restano FAIL provvisori ma con difetti ridotti. Dettagli in `avatar/PHASE_ZERO_STATUS.md`.
+- 24/12 notte, richiesta «migliora il modello 3D»: valutato TRELLIS.2/ComfyUI (non eseguibile con 8 GB, D41). Installato Blender portatile verificato (D40). Camicia e busto rifatti in Blender; capelli v3 a fili (sagoma IoU 0,73); delighting SH della pelle; correzioni di proporzione con landmark (RMS 5,11 px); luci allineate alla reference; 30,6 fps a pixel ratio 1,25 sull'M1. A01 e A14 restano FAIL provvisori in attesa della revisione umana. Dettagli in `avatar/PHASE_ZERO_STATUS.md`.
+- 24/12 mattina, richiesta «fai gli altri step che ti avevo dato all'inizio»: completati gli step tecnici aperti della Fase 0. GLB completo validato (0 errori Khronos) e reimportato da Blender e da un visore standard (A02 PASS tecnico). Video MP4 del parlato, di tutti gli stati e dell'orbita, con analisi del movimento (A04, A10, A13 PASS tecnici). Test del rig con correzioni di occhi e labbra (A12 parziale). Server MCP con scheda inline: 23/23 controlli di protocollo e host simulato, tre messaggi di attribuzione (A06 PASS tecnico). Non ancora provato nel vero client Claude: serve il consenso di Riccardo alla registrazione del connettore (A08). Restano FAIL provvisori A01 e A14, in attesa della revisione umana. Dettagli in `avatar/PHASE_ZERO_STATUS.md`, decisioni D44–D48.
+- 24/12, richiesta «usa VoiceStudio per la voce»: adottato il motore di VoiceStudio, OmniVoice su MLX, e non l'app, su scelta di Riccardo (D49). Voce sintetica progettata, non clonata, pesi non commerciali. Tempi del lip-sync da Kokoro mappati con DTW: sincronia mediana 54 ms, entro l'obiettivo. Predefinita nel visore e nel server MCP, con ripiego su Kokoro; il timbro va giudicato all'ascolto (`avatar/evidence/voice/`).
+- 24/12, consenso di Riccardo alla registrazione: connettore aggiunto a Claude Desktop con backup e rollback (D50); progetto spostato in `~/NeuroCinema`. Prossimo passo: riavviare Claude Desktop e provare la scheda in una chat nuova (A07/A08/A15).
+- 24/12 15:05: prima prova nel client reale. Scheda di Gabriele (G11, documentata) mostrata in Claude Desktop, scheda Code; voce OmniVoice udita da Riccardo dopo circa 90 s di sintesi. A07 e A15 parziali; da provare nella scheda Chat.
+- 24/12 pomeriggio, richiesta «migliora la bocca e metti un ritmo normale»: voce a circa 6 sillabe/s (D51); visemi v2 con vocali più aperte, mandibola libera vicino alle bilabiali e apertura che segue il volume (D52). Sincronia mediana 32–73 ms su sei frasi, compenetrazione delle labbra massima 0,9 mm. Video del parlato OmniVoice e degli stati rifatti.
+- 24/12 pomeriggio, «fai anche le altre fasi»: avvio dopo la Fase 0 scritto in `research/04_PHASE1_KICKOFF.md`. Audit misurato: M1, 8 GB, 9,2 GB di disco liberi (vincolo principale). Piano ordinato per dipendenze; prima azione: spike B01 (determinante negativo) con three.js, oracolo numpy, narrazione OmniVoice. Non ancora eseguito.
+- 24/12 sera: spike B01 fatto (`studio/evidence/b01/`). Video di 60 s in italiano con sottotitoli, sonificazione e −16 LUFS; oracolo matematico 14/14 PASS su 1800 fotogrammi (D53). Limiti: niente musica, inglese, 9:16 né LaTeX; non provato su iPad; manca la revisione artistica umana.
+- 24/12 sera, Riccardo: lo stile di B01 non convince. Renderer parametrizzato con tre direzioni (rigorosa, cinematografica scientifica, motion design artistico) sugli stessi istanti: `studio/evidence/b01/styles/confronto_stili.jpg`. In attesa della scelta; la matematica e la pipeline non cambiano.
+- 24/12 sera, Riccardo: «Cinematografica», poi «fa schifo il modo in cui viene raccontato». B01 v2 (D54): racconto riscritto (hook, previsione, perché, esercizio); stile cinema rifinito; oracolo 17/17 PASS; video di 162,6 s in `studio/evidence/b01/`. Prossimo: revisione di Riccardo; animare la battuta 3; musica ed EN/9:16 in seguito.
+- 24/12 sera, Riccardo: voce e qualità video di B01 v2 «fanno schifo», «per ora va bene così, ci pensiamo dopo». Restano punti aperti. Proseguito con Q07 (validatore di schema, D55), Q32 (modello di minaccia) e Q04/Q05 (app locale con due account isolati, test B05 35/35 PASS, D56). Prossimi: Q08 confronto dei renderer (richiede di scaricare Manim e/o Blender, con consenso), Q06 ingestion di PDF, Q27 tutor, poi di nuovo voce e qualità di B01.
+- 24/12 sera: Q08 fatto (D57). I tre renderer superano l'oracolo comune; Blender dà la qualità migliore ma è circa 43 volte più lento. Proposta: three.js per anteprima e interattivo, Blender per il master. Riccardo ha autorizzato l'invio a Higgsfield di B01 e dei render del companion per una revisione (login in corso).
+- 24/12 sera: Higgsfield provato su richiesta e con autorizzazione all'invio (D58). Il piano gratuito non permette nessuno dei lavori; nessun credito consumato dal progetto (saldo 8,5 per un lavoro d'esempio non nostro); sei file caricati restano sul loro CDN (cancellazione solo dal web). Revisione del companion fatta a mano: elenco dei difetti in D58.
+- 24/12 sera, Riccardo: «procedi in locale». Companion v2.1 (D59): RMS sui landmark da 5,13 a 4,46 px, zigomi e mandibola più vicini alla reference, sopracciglia più nette, catchlight. Capelli e camicia restano da rifare. B01 master in Blender (compositing: livello 2D three.js + 3D Blender con la stessa camera, scarto 0,0 px): render 1080p di 4877 fotogrammi in corso (circa 3,4 h).
+- 24/12 sera: B02 fatto (D65, `studio/evidence/b02/`). Fatti inoltre: fonti nell'app (D63), modello di apprendimento con esercizi (D64), tutor MCP (D62), ingestion Q06 (D61), B01 interattivo verificato contro numpy (`studio/evidence/b01_interactive/check.json`). B01 master Blender ancora in render.

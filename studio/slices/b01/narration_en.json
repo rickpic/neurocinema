@@ -1,0 +1,119 @@
+[
+ {
+  "id": "b01en_01",
+  "beat": "hook",
+  "voice": "am_michael",
+  "speed": 1.2,
+  "lang": "en-us",
+  "kind": "ai_inference",
+  "text": "This shape has an area of minus two. Not two: minus two. But how can an area be negative?"
+ },
+ {
+  "id": "b01en_02",
+  "beat": "setup",
+  "voice": "am_michael",
+  "speed": 1.2,
+  "lang": "en-us",
+  "kind": "ai_inference",
+  "text": "Let's rewind. A square of side one, built on two vectors: e one, in red, and e two, in blue. Going from e one to e two, we turn counterclockwise. Keep an eye on that direction."
+ },
+ {
+  "id": "b01en_03",
+  "beat": "model",
+  "voice": "am_michael",
+  "speed": 1.2,
+  "lang": "en-us",
+  "kind": "ai_inference",
+  "text": "The determinant measures two things at once: how much the matrix stretches areas, and whether it keeps this direction. For now nothing changes. Determinant: one."
+ },
+ {
+  "id": "b01en_04",
+  "beat": "squash",
+  "voice": "am_michael",
+  "speed": 1.2,
+  "lang": "en-us",
+  "kind": "ai_inference",
+  "text": "Now apply A of t. As t grows, the first column shrinks: e one pulls back toward the origin, and the area shrinks with it."
+ },
+ {
+  "id": "b01en_05",
+  "beat": "question",
+  "voice": "am_michael",
+  "speed": 1.2,
+  "lang": "en-us",
+  "kind": "ai_inference",
+  "text": "Let's pause for a moment. If e one goes all the way to zero, what happens to the square?"
+ },
+ {
+  "id": "b01en_06",
+  "beat": "collapse",
+  "voice": "am_michael",
+  "speed": 1.2,
+  "lang": "en-us",
+  "kind": "ai_inference",
+  "text": "It flattens into a segment. Zero area, zero determinant. At this instant the matrix has lost a dimension: its rank is one."
+ },
+ {
+  "id": "b01en_07",
+  "beat": "flip",
+  "voice": "am_michael",
+  "speed": 1.2,
+  "lang": "en-us",
+  "kind": "ai_inference",
+  "text": "Then e one comes back, but on the other side. The square opens up again and shows us its back: now, from e one to e two, we turn clockwise."
+ },
+ {
+  "id": "b01en_08",
+  "beat": "meaning",
+  "voice": "am_michael",
+  "speed": 1.2,
+  "lang": "en-us",
+  "kind": "ai_inference",
+  "text": "That is what minus two means. Two is the area factor: the shape is twice as large. The minus sign says the direction has been reversed. And it is not a camera trick: the camera always stayed above the plane."
+ },
+ {
+  "id": "b01en_09",
+  "beat": "why",
+  "voice": "am_michael",
+  "speed": 1.2,
+  "lang": "en-us",
+  "kind": "ai_inference",
+  "text": "Could we have avoided the flattening? No. The determinant varies continuously: to go from plus one to minus two, it must pass through zero. Any continuous path, not just this one, goes through a matrix that flattens the plane."
+ },
+ {
+  "id": "b01en_10",
+  "beat": "rotation",
+  "voice": "am_michael",
+  "speed": 1.2,
+  "lang": "en-us",
+  "kind": "ai_inference",
+  "text": "Careful, though: flipping is not rotating. A half turn seems to put the square upside down, but the direction stays counterclockwise. Determinant: plus one."
+ },
+ {
+  "id": "b01en_11",
+  "beat": "exercise",
+  "voice": "am_michael",
+  "speed": 1.2,
+  "lang": "en-us",
+  "kind": "ai_inference",
+  "text": "Now you try. This matrix has one and two in the first row, two and one in the second. What is the sign of its determinant? And the area?"
+ },
+ {
+  "id": "b01en_12",
+  "beat": "answer",
+  "voice": "am_michael",
+  "speed": 1.2,
+  "lang": "en-us",
+  "kind": "ai_inference",
+  "text": "Let's watch. Along the way the plane flattens again, then opens up reversed. One times one, minus two times two: minus three. The area triples, and the direction is reversed."
+ },
+ {
+  "id": "b01en_13",
+  "beat": "close",
+  "voice": "am_michael",
+  "speed": 1.2,
+  "lang": "en-us",
+  "kind": "ai_inference",
+  "text": "The absolute value of the determinant tells how much the area changes. The sign tells whether the plane has been flipped."
+ }
+]

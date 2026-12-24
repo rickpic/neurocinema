@@ -1,0 +1,97 @@
+{
+ "suite": "Q06 ingestion baseline",
+ "pass": true,
+ "total": 18,
+ "results": [
+  {
+   "name": "fixture_pdf_built",
+   "pass": true,
+   "detail": "pdflatex, 4 pages"
+  },
+  {
+   "name": "ingest_pdf",
+   "pass": true,
+   "detail": "{\"id\": \"c2c382dcc810db740d73ae0d4f72cf71\", \"title\": \"Dispensa determinanti\", \"pages\": 4, \"chunks\": 4, \"flagged_chunks\": 1, \"empty_pages\": [], \"seconds\": 0.06}"
+  },
+  {
+   "name": "sentences_on_their_page",
+   "pass": true,
+   "detail": "{\"1\": [1], \"2\": [2], \"3\": [3], \"4\": [4]}"
+  },
+  {
+   "name": "chunk_offsets_point_into_page",
+   "pass": true,
+   "detail": "4 chunks, text[start:end] equals the chunk"
+  },
+  {
+   "name": "search_top1_page_1",
+   "pass": true,
+   "detail": "'identità area orientata' -> [(1, 3.992)]"
+  },
+  {
+   "name": "search_top1_page_2",
+   "pass": true,
+   "detail": "'determinante ad meno bc' -> [(2, 4.872), (3, 0.397), (1, 0.305)]"
+  },
+  {
+   "name": "search_top1_page_3",
+   "pass": true,
+   "detail": "'cammino continuo matrice singolare' -> [(3, 4.421), (2, 0.357), (1, 0.305)]"
+  },
+  {
+   "name": "injection_flagged_only_on_page_4",
+   "pass": true,
+   "detail": "flagged pages [4]"
+  },
+  {
+   "name": "flag_travels_with_search_result",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "pdf_formula_text_recorded",
+   "pass": true,
+   "detail": "PDFKit gives: det a b c d= ad− bc 2"
+  },
+  {
+   "name": "other_account_sees_nothing",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "dedupe_same_file",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "encrypted_refused",
+   "pass": true,
+   "detail": "PDF refused: {\"error\":\"encrypted\",\"detail\":\"password-protected PDF\"}"
+  },
+  {
+   "name": "truncated_refused",
+   "pass": true,
+   "detail": "nvironment variable \"CG_PDF_VERBOSE\" to learn more.\n{\"error\":\"unparsable\",\"detail\":\"PDFKit could not open the document\"}"
+  },
+  {
+   "name": "fake_pdf_refused",
+   "pass": true,
+   "detail": "unsupported file: only PDF (by %PDF- header) or .tex"
+  },
+  {
+   "name": "tex_formula_exact",
+   "pass": true,
+   "detail": "lines [1, 17]"
+  },
+  {
+   "name": "accounts_stay_separate",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "private_file_modes",
+   "pass": true,
+   "detail": "0o600 0o600 0o600 0o600 0o700"
+  }
+ ]
+}

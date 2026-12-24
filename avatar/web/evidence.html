@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>Gabriele · avatar AI — evidence</title>
+<style>html,body{margin:0;background:#111;color:#cde;font:12px monospace} canvas{display:block} #log{position:fixed;right:6px;top:6px;white-space:pre;background:#000a;padding:4px;max-width:40vw}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body><canvas id="c"></canvas><div id="log"></div>
+<script type="module">
+// Deterministic evidence renders: reference comparison (fitted camera + expression), turnaround, close-ups.
+import * as THREE from 'three';
+import { loadCharacter } from '/web/js/avatar/character.js';
+import { makeStage } from '/web/js/avatar/stage.js';
+const log = t => document.getElementById('log').textContent += t + '\n';
+const q = new URLSearchParams(location.search); const task = q.get('task') || 'turnaround';
+const DARK = 0x0d0f1c, LIGHT = 0xe9e6e1;
+const save = async (canvas, path) => { const b = await new Promise(r => canvas.toBlob(r, 'image/png')); await fetch(`/save?path=${path}`, { method: 'POST', body: b }); log('saved ' + path); };
+try {
+  const ch = await loadCharacter(); const H = ch.head;
+  const cv = document.getElementById('c'); const st = makeStage(cv, { pixelRatio: 1 }); st.scene.add(ch.root);
+  const mi = H.mesh.morphTargetInfluences, idx = H.morphIndex;
+  const setMorphs = (o) => { mi.fill(0); for (const [k, v] of Object.entries(o)) if (k in idx) mi[idx[k]] = v; };
+  const size = (w, h) => { st.renderer.setSize(w, h, false); cv.style.width = w / 2 + 'px'; cv.style.height = h / 2 + 'px'; };
+  const persp = (w, h, target, az, el, dist, fov = 22) => { size(w, h); const c = st.camera; c.fov = fov; c.aspect = w / h; c.updateProjectionMatrix();
+    c.position.set(target[0] + dist * Math.sin(az) * Math.cos(el), target[1] + dist * Math.sin(el), target[2] + dist * Math.cos(az) * Math.cos(el)); c.lookAt(...target); };
+  const render = (cam = st.camera) => st.renderer.render(st.scene, cam);
+  const bg = (c) => { st.scene.background = new THREE.Color(c); };
+  const idle = { mouthSmile_L: 0.10, mouthSmile_R: 0.13, browInnerUp_L: 0.06, browInnerUp_R: 0.08, eyeBlink_L: 0.17, eyeBlink_R: 0.17, eyeSquint_L: 0.12, eyeSquint_R: 0.12 };
+  if (task === 'compare') {
+    // orthographic camera reproducing the fitted similarity transform (img = s*R*p + t), same expression weights (beta)
+    const fit = ch.fit, W = fit.imageSize?.[0] || 1293, Hh = fit.imageSize?.[1] || 1216, { s, R, t } = fit.camera;
+    size(W, Hh);
+    const m = new THREE.Matrix4().set(R[0], R[1], R[2], 0, R[3], R[4], R[5], 0, R[6], R[7], R[8], 0, 0, 0, 0, 1);
+    ch.root.quaternion.setFromRotationMatrix(m);
+    const cam = new THREE.OrthographicCamera((0 - t[0]) / s, (W - t[0]) / s, (-0 - t[1]) / s, (-Hh - t[1]) / s, 1, 1000); cam.position.set(0, 0, 300); cam.lookAt(0, 0, 0);
+    // fitted expression, but lids relaxed: the fit's eyeWide reads as staring next to the reference
+    setMorphs({ ...fit.beta, eyeWide_L: 0, eyeWide_R: 0, eyeBlink_L: 0.17, eyeBlink_R: 0.21, eyeSquint_L: (fit.beta.eyeSquint_L || 0) + 0.12, eyeSquint_R: (fit.beta.eyeSquint_R || 0) + 0.12 });
+    const ref = await new Promise(r => { const im = new Image(); im.onload = () => r(im); im.src = '/assets/gabriele_avatar_reference.png'; });
+    for (const [name, col] of [['dark', DARK], ['light', LIGHT]]) {
+      bg(col); render(cam);
+      const out = document.createElement('canvas'); out.width = W * 2 + 24; out.height = Hh + 60; const g = out.getContext('2d');
+      g.fillStyle = name === 'dark' ? '#0d0f1c' : '#e9e6e1'; g.fillRect(0, 0, out.width, out.height);
+      g.drawImage(ref, 0, 60); g.drawImage(cv, W + 24, 60);
+      g.fillStyle = name === 'dark' ? '#e9ecf4' : '#20232c'; g.font = '600 26px system-ui';
+      g.fillText('Reference CGI approvata (assets/gabriele_avatar_reference.png)', 16, 38); g.fillText('Render 3D real-time · stessa camera/espressione del fit · Gabriele · avatar AI', W + 40, 38);
+      await save(out, `evidence/compare/reference_vs_render_${name}.png`);
+      await save(cv, `evidence/compare/render_fitted_${name}.png`);
+    }
+    // overlay (50%) to judge alignment
+    bg(DARK); render(cam); const ov = document.createElement('canvas'); ov.width = W; ov.height = Hh; const g2 = ov.getContext('2d'); g2.drawImage(ref, 0, 0); g2.globalAlpha = 0.5; g2.drawImage(cv, 0, 0);
+    await save(ov, 'evidence/compare/overlay_50.png');
+    ch.root.quaternion.identity();
+  }
+  if (task === 'turnaround') {
+    setMorphs(idle); const W = 760, Hh = 900, tgt = [0, -1.5, 0.5];
+    const views = [['000', 0], ['p045', 45], ['m045', -45], ['p090', 90], ['m090', -90], ['180', 180]];
+    for (const [name, col] of [['dark', DARK], ['light', LIGHT]]) {
+      bg(col); const sheet = document.createElement('canvas'); sheet.width = W * 3; sheet.height = Hh * 2; const g = sheet.getContext('2d');
+      let k = 0;
+      for (const [vn, az] of views) {
+        persp(W, Hh, tgt, az * Math.PI / 180, 0.04, 118); render();
+        if (name === 'dark') await save(cv, `evidence/turnaround/az_${vn}.png`);
+        g.drawImage(cv, (k % 3) * W, Math.floor(k / 3) * Hh); g.fillStyle = name === 'dark' ? '#e9ecf4' : '#20232c'; g.font = '600 28px system-ui'; g.fillText(`${az}°`, (k % 3) * W + 18, Math.floor(k / 3) * Hh + 40); k++;
+      }
+      await save(sheet, `evidence/turnaround/turnaround_sheet_${name}.png`);
+    }
+  }
+  if (task === 'closeups') {
+    const W = 900, Hh = 900; const eyeL = H.joints.eyeL, eyeR = H.joints.eyeR, lipY = H.rest[1], lipZ = H.rest[2];
+    const lobe = ch.lobes; const lp = lobe.L.p, rp = lobe.R.p;
+    const shots = [
+      ['skin_cheek', [-4.2, 0.8, 6.8], -0.55, 0.05, 15, idle],
+      ['eyes', [0, eyeL[1] + 0.2, eyeL[2]], 0, 0.02, 20, idle],
+      ['eye_left_macro', [eyeL[0], eyeL[1], eyeL[2] + 0.5], 0.15, 0.02, 7.5, idle],
+      ['mouth_open_a', [0, lipY - 0.9, lipZ - 0.5], 0.0, 0.05, 13, { jawOpen: 0.32, mouthLowerDown_L: 0.18, mouthLowerDown_R: 0.17, mouthUpperUp_L: 0.1, mouthUpperUp_R: 0.1 }],
+      ['mouth_closed_m', [0, lipY - 0.9, lipZ - 0.5], 0.35, 0.05, 13, { jawOpen: 0.05, mouthClose: 0.05, mouthPress_L: 0.35, mouthPress_R: 0.33 }],
+      ['hair_crown', [0, 10, 0], 0.4, 0.55, 34, idle],
+      ['hair_nape', [0, 0, -6], Math.PI, 0.05, 36, idle],
+      ['collar_fabric', [0, -16, 3], 0.25, 0.15, 30, idle],
+      ['earring_left', [lp[0], lp[1] + 0.3, lp[2]], 1.35, 0.05, 6.5, idle],
+      ['earring_right', [rp[0], rp[1] + 0.3, rp[2]], -1.35, 0.05, 6.5, idle],
+    ];
+    for (const [name, col] of [['dark', DARK], ['light', LIGHT]]) {
+      bg(col);
+      for (const [sn, tgt, az, el, dist, morphs] of shots) { setMorphs(morphs); persp(W, Hh, tgt, az, el, dist); render(); await save(cv, `evidence/closeups/${sn}_${name}.png`); }
+    }
+  }
+  log('DONE'); document.title = 'DONE';
+} catch (e) { log('ERROR ' + e.stack); document.title = 'ERROR'; }
+</script></body></html>

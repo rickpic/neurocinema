@@ -1,0 +1,19 @@
+{
+  "name": "avatar",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@mediapipe/tasks-vision": "1.5.0",
+    "gltf-validator": "2.0.0-dev.3.10",
+    "pngjs": "7.0.0",
+    "three": "0.188.0"
+  }
+}

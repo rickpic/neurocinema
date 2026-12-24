@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>Gabriele · avatar AI — dev</title>
+<style>html,body{margin:0;height:100%;background:#0d0f1c;overflow:hidden} canvas{width:100vw;height:100vh;display:block} #log{position:fixed;left:8px;bottom:8px;color:#9ab;font:12px monospace;white-space:pre}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body><canvas id="c"></canvas><div id="log"></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { loadCharacter } from '/web/js/avatar/character.js';
+import { makeStage } from '/web/js/avatar/stage.js';
+const log = t => document.getElementById('log').textContent += t + '\n';
+try {
+const ch = await loadCharacter();
+const st = makeStage(document.getElementById('c'));
+st.scene.add(ch.root);
+const ctl = new OrbitControls(st.camera, st.renderer.domElement);
+window.view = (az, el = 0, dist = 95, ty = 1) => { st.camera.position.set(dist*Math.sin(az)*Math.cos(el), ty + dist*Math.sin(el), dist*Math.cos(az)*Math.cos(el)); ctl.target.set(0, ty, 0); ctl.update(); st.renderer.render(st.scene, st.camera); };
+window.morph = (o) => { for (const [k, v] of Object.entries(o)) ch.head.mesh.morphTargetInfluences[ch.head.morphIndex[k]] = v; st.renderer.render(st.scene, st.camera); };
+window.__ch = ch; window.__st = st; window.THREE = THREE;
+log(JSON.stringify(ch.stats));
+st.resize(); addEventListener('resize', st.resize); view(0, 0.05, 110, -3);
+st.renderer.setAnimationLoop(() => { st.renderer.render(st.scene, st.camera); });
+log('ready');
+} catch (e) { log('ERROR ' + e.stack); }
+</script></body></html>

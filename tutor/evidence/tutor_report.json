@@ -1,0 +1,102 @@
+{
+ "suite": "Q27 tutor tools",
+ "pass": true,
+ "total": 19,
+ "results": [
+  {
+   "name": "initialize",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "three_tools",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "scene_context_60s",
+   "pass": true,
+   "detail": "6/13 Collasso, det 0, degenere (area nulla)"
+  },
+  {
+   "name": "scene_context_86s",
+   "pass": true,
+   "detail": "8/13 Meno due, det -2, invertita"
+  },
+  {
+   "name": "scene_context_118s",
+   "pass": true,
+   "detail": "10/13 Capovolgere o ruotare, det 1, conservata"
+  },
+  {
+   "name": "scene_context_131s",
+   "pass": true,
+   "detail": "11/13 Prova tu, det 1, conservata"
+  },
+  {
+   "name": "scene_context_158s",
+   "pass": true,
+   "detail": "13/13 Sintesi, det -3, invertita"
+  },
+  {
+   "name": "scene_context_out_of_range",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "simulate_B_from_video",
+   "pass": true,
+   "detail": "[0.5]"
+  },
+  {
+   "name": "simulate_vs_numpy_300",
+   "pass": true,
+   "detail": "max |det/area error| 5.0e-7, root mismatches 0"
+  },
+  {
+   "name": "negative_det_always_crosses_zero",
+   "pass": true,
+   "detail": "153 matrices with det < 0, all singular somewhere on (0,1)"
+  },
+  {
+   "name": "simulate_rejects_3x3",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "simulate_rejects_string",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "simulate_rejects_huge",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "search_own_sources",
+   "pass": true,
+   "detail": "p.1 p1:77-137"
+  },
+  {
+   "name": "model_cannot_pick_account",
+   "pass": true,
+   "detail": "an injected account argument is ignored: results still come from the server account (test_a)"
+  },
+  {
+   "name": "unknown_method",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "other_account_sees_nothing",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "no_account_no_search",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

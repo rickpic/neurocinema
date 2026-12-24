@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulazione locale di host MCP Apps — NON è il client Claude</title>
+<style>
+body{margin:0;background:#f6f5f2;color:#1d1d1f;font:16px/1.7 Georgia,"Times New Roman",serif}
+main{max-width:720px;margin:0 auto;padding:18px 20px 60px}
+.warn{font:13px/1.4 system-ui,sans-serif;background:#fff4dc;border:1px solid #e5c37a;border-radius:8px;padding:8px 12px;margin-bottom:18px}
+.user{font:15px/1.5 system-ui,sans-serif;background:#eceae4;border-radius:14px;padding:10px 14px;margin:18px 0 10px auto;max-width:75%}
+p{margin:.6em 0} iframe{display:block;width:100%;border:0;margin:10px 0;height:260px;background:transparent}
+#log{font:11px/1.35 ui-monospace,monospace;white-space:pre-wrap;color:#555;margin-top:24px;border-top:1px solid #ddd;padding-top:8px}
+</style></head><body><main>
+<div class="warn">Simulazione locale di un host MCP Apps (spec 2026-01-26): ogni scheda è caricata in un iframe <code>srcdoc</code> (<span id="mode"></span>) con la CSP ricavata da <code>_meta.ui.csp</code>; gli asset arrivano da un'altra origine (127.0.0.1) con CORS e token. Serve a provare risorsa, protocollo e controlli; <b>non</b> dimostra l'integrazione nel client Claude.</div>
+<div id="chat"></div><div id="log"></div>
+</main>
+<script type="module">
+const $ = id => document.getElementById(id), logEl = $('log'), trace = [];
+const L = (dir, m) => { trace.push({ t: +(performance.now() / 1000).toFixed(3), dir, m }); logEl.textContent += `${dir} ${m.method || ('#' + m.id)}${m.params?.data ? ' ' + m.params.data : ''}\n`; };
+const res = await (await fetch('/evidence/mcp/card_resource.json')).json();
+const A06 = await (await fetch('/evidence/mcp/a06_tool_results.json')).json();
+const q = new URLSearchParams(location.search), only = q.has('n') ? [+q.get('n')] : [0, 1, 2];
+// spec 2026-01-26 (web hosts): the view runs with allow-scripts + allow-same-origin under an origin of its own.
+// ?opaque reproduces the stricter opaque-origin case (sandbox without allow-same-origin), where the browser refuses
+// requests to 127.0.0.1 before they reach the server.
+const SANDBOX = q.has('opaque') ? 'allow-scripts' : 'allow-scripts allow-same-origin';
+document.getElementById('mode').textContent = q.has('opaque') ? 'sandbox allow-scripts (origine opaca)' : 'sandbox allow-scripts allow-same-origin, come prescrive la specifica';
+const csp = res._meta?.ui?.csp || {}, rd = (csp.resourceDomains || []).join(' '), cd = (csp.connectDomains || []).join(' ');
+const CSP = `default-src 'none'; script-src 'unsafe-inline' ${rd}; style-src 'unsafe-inline' ${rd}; img-src data: blob: ${rd}; font-src ${rd}; media-src data: blob: ${rd}; connect-src ${cd}; worker-src blob:; frame-src 'none'; object-src 'none'; base-uri 'none'`;
+const html = res.text.replace('<head>', `<head><meta http-equiv="Content-Security-Policy" content="${CSP}">`);
+const before = ['Riprendo il punto sulla qualità: prima di scegliere uno stile, conviene fissare i requisiti già confermati.', 'Per la sincronizzazione tra voce e labbra ci sono metodi maturi fuori dal nostro dominio.', 'Sul modo di misurare se un video funziona, la metrica più facile non è la più informativa.'];
+const after = ['Quindi la scelta dello stile resta aperta, ma il livello minimo di qualità no.', 'La valutazione e la scelta finale restano mie e tue, Riccardo.', 'Se vuoi, preparo il protocollo del test con un gruppo di controllo.'];
+const frames = [];
+function mount(i) {
+  const m = A06[i], wrap = document.createElement('section');
+  wrap.innerHTML = `<div class="user">Domanda ${i + 1} di Riccardo — ${m.topic}</div><p>${before[i]}</p>`;
+  const f = document.createElement('iframe'); f.setAttribute('sandbox', SANDBOX); f.setAttribute('allow', 'autoplay'); f.title = 'Gabriele · avatar AI'; f.srcdoc = html;
+  const p2 = document.createElement('p'); p2.textContent = after[i]; wrap.append(f, p2); $('chat').append(wrap);
+  const fr = { f, i, rid: 1000, pend: new Map(), inited: false, ready: false };
+  fr.req = (method, params = {}) => new Promise(r => { const id = ++fr.rid; fr.pend.set(id, r); f.contentWindow.postMessage({ jsonrpc: '2.0', id, method, params }, '*'); L(`host→card${i + 1}`, { id, method }); });
+  fr.send = (method, params) => { f.contentWindow.postMessage({ jsonrpc: '2.0', method, params }, '*'); L(`host→card${i + 1}`, { method }); };
+  frames.push(fr); return fr;
+}
+addEventListener('message', e => {
+  const fr = frames.find(x => x.f.contentWindow === e.source); if (!fr) return; const m = e.data; if (m?.jsonrpc !== '2.0') return;
+  L(`card${fr.i + 1}→host`, m);
+  if (m.id !== undefined && fr.pend.has(m.id)) { fr.pend.get(m.id)(m.result ?? m.error); fr.pend.delete(m.id); return; }
+  const reply = result => fr.f.contentWindow.postMessage({ jsonrpc: '2.0', id: m.id, result }, '*');
+  switch (m.method) {
+    case 'ui/initialize': reply({ protocolVersion: '2026-01-26', hostInfo: { name: 'neurocinema-host-sim', version: '1.0.0' }, hostCapabilities: { openLinks: {}, logging: {} },
+      hostContext: { theme: 'light', displayMode: 'inline', availableDisplayModes: ['inline'], platform: 'desktop', locale: 'it-IT', containerDimensions: { maxWidth: 720 } } }); break;
+    case 'ui/notifications/initialized': fr.inited = true; const r = A06[fr.i].result;
+      fr.send('ui/notifications/tool-input', { arguments: A06[fr.i].args }); fr.send('ui/notifications/tool-result', r); break;
+    case 'ui/notifications/size-changed': fr.f.style.height = Math.min(900, Math.max(120, m.params.height)) + 'px'; break;
+    case 'notifications/message': if (/avatar ready/.test(m.params?.data || '')) fr.ready = true; break;
+    case 'ping': reply({}); break;
+  }
+});
+window.__sim = { frames, trace, mount, A06, csp: CSP };
+for (const i of only) { const fr = mount(i); const t0 = performance.now(); while (!fr.ready && performance.now() - t0 < 60000) await new Promise(r => setTimeout(r, 250)); }
+const states = []; for (const fr of frames) states.push({ card: fr.i + 1, initialized: fr.inited, ready: fr.ready, state: await fr.req('x-neurocinema/state') });
+window.__sim.states = states;
+await fetch(`/save?path=evidence/mcp/host_sim_trace${q.has('opaque') ? '_opaque' : ''}.json`, { method: 'POST', body: JSON.stringify({ note: 'Local MCP Apps host simulation (not the Claude client).', sandbox: SANDBOX, csp: CSP, states, trace }, null, 1) });
+document.title = 'SIM READY';
+</script></body></html>

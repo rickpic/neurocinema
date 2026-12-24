@@ -1,0 +1,23 @@
+# --- personal / sensitive data: never in git ---
+app/data/
+**/test_credentials.json
+studio/build/voice_ref/
+.env
+.env.*
+*.pem
+*.key
+# --- likeness of Gabriele (assets/README: no external providers without specific authorization) ---
+assets/gabriele_avatar_reference.png
+avatar/build/
+avatar/evidence/
+# --- regenerable / heavy ---
+node_modules/
+**/.venv/
+**/build/
+studio/evidence/**/*.mp4
+studio/evidence/**/*.wav
+studio/evidence/b01/styles/
+*.blend1
+__pycache__/
+*.pyc
+.DS_Store

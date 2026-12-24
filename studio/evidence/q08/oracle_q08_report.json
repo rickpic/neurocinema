@@ -1,0 +1,162 @@
+{
+ "shot": "B01 flip, t 0.5 -> 1, 1920x1080, 30 fps",
+ "frames": 318,
+ "renderers": {
+  "three": {
+   "renderer": "three.js",
+   "version": "0.188",
+   "orientation_display": "two-sided plate: front/back face selected by the GPU from screen winding",
+   "size": [
+    1920,
+    1080
+   ],
+   "checks": {
+    "frame_count": {
+     "pass": true,
+     "detail": "log 318, images 318, timeline 318"
+    },
+    "same_timeline": {
+     "pass": true,
+     "detail": "per-frame t equals the shared timeline"
+    },
+    "vertices_equal_A_v": {
+     "pass": true,
+     "detail": "max |vertex - A(t)v| = 0.00e+00"
+    },
+    "det_label": {
+     "pass": true,
+     "detail": "max label error 0.0000"
+    },
+    "screen_winding_equals_sign_det": {
+     "pass": true,
+     "detail": "bad frames []"
+    },
+    "pixels_show_back_face_when_det_negative": {
+     "pass": true,
+     "detail": "centroid colour classes {'front': 0, 'back': 224, 'none': 0, 'other': 43}; mismatches []"
+    },
+    "plate_vanishes_at_singularity": {
+     "pass": true,
+     "detail": "plate colour seen at |det| < 0.01: []"
+    }
+   },
+   "pass": true,
+   "bytes_per_frame": 325798
+  },
+  "manim": {
+   "renderer": "manim",
+   "version": "0.22.1",
+   "orientation_display": "fill colour chosen from sign(det) in code (2D renderer, no back face)",
+   "size": [
+    1920,
+    1080
+   ],
+   "checks": {
+    "frame_count": {
+     "pass": true,
+     "detail": "log 318, images 318, timeline 318"
+    },
+    "same_timeline": {
+     "pass": true,
+     "detail": "per-frame t equals the shared timeline"
+    },
+    "vertices_equal_A_v": {
+     "pass": true,
+     "detail": "max |vertex - A(t)v| = 3.33e-16"
+    },
+    "det_label": {
+     "pass": true,
+     "detail": "max label error 0.0000"
+    },
+    "screen_winding_equals_sign_det": {
+     "pass": true,
+     "detail": "bad frames []"
+    },
+    "pixels_show_back_face_when_det_negative": {
+     "pass": true,
+     "detail": "centroid colour classes {'front': 0, 'back': 224, 'none': 25, 'other': 18}; mismatches []"
+    },
+    "plate_vanishes_at_singularity": {
+     "pass": true,
+     "detail": "plate colour seen at |det| < 0.01: []"
+    }
+   },
+   "pass": true,
+   "bytes_per_frame": 75596
+  },
+  "blender": {
+   "renderer": "blender",
+   "version": "5.2.6 LTS",
+   "orientation_display": "single face, colour from the Backfacing shader input (geometry-driven)",
+   "size": [
+    1920,
+    1080
+   ],
+   "checks": {
+    "frame_count": {
+     "pass": true,
+     "detail": "log 318, images 318, timeline 318"
+    },
+    "same_timeline": {
+     "pass": true,
+     "detail": "per-frame t equals the shared timeline"
+    },
+    "vertices_equal_A_v": {
+     "pass": true,
+     "detail": "max |vertex - A(t)v| = 5.94e-08"
+    },
+    "det_label": {
+     "pass": true,
+     "detail": "max label error 0.0000"
+    },
+    "screen_winding_equals_sign_det": {
+     "pass": true,
+     "detail": "bad frames []"
+    },
+    "pixels_show_back_face_when_det_negative": {
+     "pass": true,
+     "detail": "centroid colour classes {'front': 0, 'back': 224, 'none': 0, 'other': 43}; mismatches []"
+    },
+    "plate_vanishes_at_singularity": {
+     "pass": true,
+     "detail": "plate colour seen at |det| < 0.01: []"
+    }
+   },
+   "pass": true,
+   "bytes_per_frame": 132904
+  }
+ },
+ "classifier_controls": {
+  "pass": true,
+  "samples": [
+   [
+    "frame_22s.jpg",
+    440,
+    330,
+    "front",
+    "front"
+   ],
+   [
+    "frame_22s.jpg",
+    400,
+    360,
+    "front",
+    "front"
+   ],
+   [
+    "frame_86s.jpg",
+    420,
+    330,
+    "back",
+    "back"
+   ],
+   [
+    "frame_22s.jpg",
+    640,
+    600,
+    "none",
+    "none"
+   ]
+  ]
+ }
+}

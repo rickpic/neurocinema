@@ -1,0 +1,51 @@
+{
+ "suite": "B01 interactive vs numpy",
+ "pass": true,
+ "results": [
+  {
+   "name": "path_t_0",
+   "pass": true,
+   "detail": "det 1.000, rank 2, marker True, \u00abverso conservato \u00b7 area \u00d7 1,00\u00bb"
+  },
+  {
+   "name": "path_t_0.25",
+   "pass": true,
+   "detail": "det 0.625, rank 2, marker True, \u00abverso conservato \u00b7 area \u00d7 0,63\u00bb"
+  },
+  {
+   "name": "path_t_0.5",
+   "pass": true,
+   "detail": "det 0.000, rank 1, marker False, \u00abrango 1 \u00b7 area nulla: nessun verso\u00bb"
+  },
+  {
+   "name": "path_t_0.75",
+   "pass": true,
+   "detail": "det -0.875, rank 2, marker True, \u00abverso invertito \u00b7 area \u00d7 0,88\u00bb"
+  },
+  {
+   "name": "path_t_1",
+   "pass": true,
+   "detail": "det -2.000, rank 2, marker True, \u00abverso invertito \u00b7 area \u00d7 2,00\u00bb"
+  },
+  {
+   "name": "user_matrix_B",
+   "pass": true,
+   "detail": "\u00abverso invertito \u00b7 area \u00d7 3,00\u00bb / \u00abIl cammino diventa singolare in s = 0,500. Obbligatorio: det passa da +1 a un valore negativo.\u00bb"
+  },
+  {
+   "name": "user_path_singular_no_marker",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "invalid_input_message",
+   "pass": true,
+   "detail": "Valori numerici tra \u221250 e 50 (virgola o punto)."
+  },
+  {
+   "name": "random_200_vs_numpy",
+   "pass": true,
+   "detail": "max error 7.1e-15, singular-point mismatches 0, det<0 without crossing 0"
+  }
+ ]
+}

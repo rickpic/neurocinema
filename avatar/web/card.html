@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gabriele · avatar AI</title>
+<style>
+:root{color-scheme:light dark;--fg:var(--text-primary,#1d1d1f);--mut:var(--text-secondary,#6b6b70);--bd:var(--border,#0000001a);--bg:var(--surface-2,#fff);--doc:#0f6e56;--ai:#854f0b;--hl:#e7b86655;font:15px/1.6 var(--font-sans,system-ui,-apple-system,"Segoe UI",sans-serif)}
+html[data-theme=dark]{--fg:var(--text-primary,#ececec);--mut:var(--text-secondary,#a3a3a8);--bd:var(--border,#ffffff1f);--bg:var(--surface-2,#1f1f1f);--doc:#5dcaa5;--ai:#fac775;--hl:#e7b86640}
+html,body{margin:0;background:transparent;color:var(--fg)}
+.card{display:flex;gap:14px;align-items:flex-start;padding:12px;border:.5px solid var(--bd);border-radius:12px;background:var(--bg);box-sizing:border-box;max-width:100%}
+.av{flex:0 0 auto;position:relative;width:184px;height:230px;border-radius:10px;overflow:hidden;background:#0d0f1c;transition:width .2s,height .2s}
+.card.big .av{width:300px;height:375px}
+.av canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.av .note{position:absolute;inset:auto 6px 6px 6px;font-size:11px;color:#cfd6e6;text-align:center;pointer-events:none}
+.av .st{position:absolute;left:6px;top:6px;font-size:11px;color:#cfd6e6cc;background:#0008;border-radius:6px;padding:1px 6px}
+.body{flex:1 1 auto;min-width:0}
+.hd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.label{font-weight:500;font-size:14px}
+.kind{font-size:12px;border-radius:999px;padding:1px 9px;border:.5px solid currentColor}
+.kind.documented{color:var(--doc)} .kind.inspired,.kind.hypothesis{color:var(--ai)}
+.txt{margin:0 0 6px;font-size:15px;line-height:1.65}
+.txt .w.cur{background:var(--hl);border-radius:3px}
+.src{font-size:12px;color:var(--mut);margin:0 0 8px}
+.ctl{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-size:13px;color:var(--fg);background:transparent;border:.5px solid var(--bd);border-radius:8px;padding:4px 10px;cursor:pointer}
+button:hover{background:#8881} button[aria-pressed=true]{border-color:var(--ai)}
+.err{font-size:12px;color:var(--mut)}
+@media (max-width:520px){.card{flex-direction:column}.av,.card.big .av{width:100%;height:auto;aspect-ratio:4/5}}
+@media (prefers-reduced-motion:reduce){.av{transition:none}}
+</style>
+<script>
+// BASE is filled in by the MCP server (absolute token URL of the local asset server); empty when served directly.
+window.__BASE__ = "__BASE__"; if (window.__BASE__.startsWith('__')) window.__BASE__ = '';
+// loading errors are reported to the host log (MCP Apps notifications/message) and shown as an explicit text fallback
+window.__cardErr = m => { try { if (window.parent !== window) window.parent.postMessage({ jsonrpc: '2.0', method: 'notifications/message', params: { level: 'error', logger: 'gabriele-card', data: String(m) } }, '*'); } catch {} const n = document.getElementById('note'); if (n) n.textContent = 'Avatar 3D non disponibile: testo e audio'; };
+addEventListener('error', e => window.__cardErr((e.message || 'error') + (e.filename ? ' @ ' + e.filename : ''))); addEventListener('unhandledrejection', e => window.__cardErr(e.reason?.message || e.reason));
+addEventListener('securitypolicyviolation', e => window.__cardErr('CSP ' + e.violatedDirective + ' ' + e.blockedURI));
+const B = window.__BASE__, im = document.createElement('script'); im.type = 'importmap';
+im.textContent = JSON.stringify({ imports: { three: B + '/node_modules/three/build/three.module.js', 'three/addons/': B + '/node_modules/three/examples/jsm/' } });
+document.currentScript.after(im);
+</script>
+</head><body>
+<div class="card" id="card" role="group" aria-label="Contributo di Gabriele · avatar AI">
+  <div class="av"><canvas id="c" aria-label="Avatar 3D generato dall'AI: trascina per ruotare la camera"></canvas><span class="st" id="st" aria-hidden="true"></span><span class="note" id="note">Caricamento del digital human…</span></div>
+  <div class="body">
+    <div class="hd"><span class="label">Gabriele · avatar AI</span><span class="kind" id="kind"></span></div>
+    <p class="txt" id="txt" aria-live="off"></p>
+    <p class="src" id="src"></p>
+    <div class="ctl" role="toolbar" aria-label="Controlli">
+      <button id="play">▶ Ascolta</button><button id="stop">■ Stop</button>
+      <button id="mute" aria-pressed="false">Muto</button><button id="cc" aria-pressed="true">Evidenzia</button>
+      <button id="rm" aria-pressed="false">Movimento ridotto</button><button id="big" aria-pressed="false">Ingrandisci</button><button id="front">Vista frontale</button>
+    </div>
+    <p class="err" id="err"></p>
+  </div>
+</div>
+<script>
+// Text-only fallback bridge, used only if the 3D module cannot load (e.g. the host blocks the local asset origin):
+// completes the MCP Apps handshake itself and shows label, provenance, text and source, without avatar or audio.
+window.__fallbackBridge = () => {
+  const $ = id => document.getElementById(id), KIND = { documented: 'Dichiarazione documentata', inspired: 'Proposta AI ispirata al metodo di Gabriele', hypothesis: 'Ipotesi AI (inferenza)' };
+  document.querySelector('.ctl').style.display = 'none'; $('note').textContent = 'Avatar 3D non disponibile: solo testo';
+  const show = d => { const k = KIND[d.kind] ? d.kind : 'hypothesis'; $('kind').className = 'kind ' + k; $('kind').textContent = d.kindLabel || KIND[k]; $('txt').textContent = d.text || '';
+    const s = d.source; $('src').textContent = k === 'documented' && s ? `Fonte: ${s.file} · ${s.id}` : k === 'documented' ? 'Fonte mancante' : 'Non è una dichiarazione di Gabriele.'; };
+  if (window.parent === window) return;
+  const post = m => window.parent.postMessage({ jsonrpc: '2.0', ...m }, '*');
+  addEventListener('message', e => { const m = e.data; if (e.source !== window.parent || m?.jsonrpc !== '2.0') return;
+    if (m.id === 1 && m.result) { post({ method: 'ui/notifications/initialized', params: {} }); if (m.result.hostContext?.theme) document.documentElement.dataset.theme = m.result.hostContext.theme; }
+    if (m.method === 'ui/notifications/tool-input') show({ ...m.params?.arguments });
+    if (m.method === 'ui/notifications/tool-result') show(m.params?.structuredContent || { text: (m.params?.content || []).map(c => c.text || '').join('\n') });
+    if (m.method === 'ui/resource-teardown' && m.id !== undefined) post({ id: m.id, result: {} }); });
+  post({ id: 1, method: 'ui/initialize', params: { protocolVersion: '2026-01-26', clientInfo: { name: 'gabriele-companion-card', version: '1.0.0' }, appCapabilities: { availableDisplayModes: ['inline'] } } });
+  new ResizeObserver(() => post({ method: 'ui/notifications/size-changed', params: { width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight } })).observe(document.body);
+};
+</script>
+<script type="module">import(window.__BASE__ + '/web/js/card.js').catch(e => { window.__cardErr('import ' + e.message); window.__fallbackBridge(); });</script>
+</body></html>

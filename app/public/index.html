@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroCinema</title>
+<link rel="stylesheet" href="/app.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header><span class="brand">NEUROCINEMA</span><span id="who"></span><button id="logout" hidden>Esci</button></header>
+<main>
+  <section id="login" hidden>
+    <h1>Accedi</h1>
+    <form id="loginForm" autocomplete="on">
+      <label>Utente <input name="username" autocomplete="username" required></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+      <button type="submit">Entra</button>
+      <p id="loginErr" class="err" role="alert"></p>
+    </form>
+    <p class="note">Server solo locale (127.0.0.1). Ogni account vede solo la propria libreria.</p>
+  </section>
+  <section id="lib" hidden>
+    <div id="player" hidden>
+      <video id="video" controls playsinline preload="metadata"></video>
+      <div class="meta"><h2 id="vtitle"></h2><p id="vinfo"></p></div>
+    </div>
+    <h1>La tua libreria</h1>
+    <ul id="items"></ul>
+    <p id="empty" class="note" hidden>Nessun video in questo account.</p>
+    <h1>Esercizi su B01</h1>
+    <div class="tabs"><button data-k="sign_area">Segno e area</button><button data-k="orientation">Rotazione o riflessione</button><button data-k="continuity">Perché lo zero</button></div>
+    <div id="quiz" hidden><p id="qPrompt" class="qp"></p><form id="qForm"></form><p id="qOut" class="note" role="status"></p></div>
+    <h2>Cosa risulta finora</h2><ul id="state"></ul>
+    <h2>Le tue risposte</h2><ul id="answers"></ul>
+    <p class="note">Solo dagli esercizi: guardare un video non conta. Nessuna percentuale; ogni livello dice perché e quanto è incerto. Le risposte si possono cancellare.</p>
+    <h1>Le tue fonti</h1>
+    <div class="up"><label class="file">Carica PDF o .tex <input id="srcFile" type="file" accept="application/pdf,.pdf,.tex"></label><span id="upMsg" class="note" role="status"></span></div>
+    <ul id="sources"></ul>
+    <form id="searchForm" class="search"><input id="q" placeholder="Cerca nelle tue fonti…" maxlength="500" aria-label="Cerca nelle fonti"><button type="submit">Cerca</button></form>
+    <ol id="hits"></ol>
+  </section>
+</main>
+</body>
+</html>

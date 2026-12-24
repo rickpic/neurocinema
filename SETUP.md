@@ -14,28 +14,23 @@ Non ci sono, di proposito:
 Volto di Gabriele, companion, render, video e voce non sono nel repository. Sono nella cartella Drive privata di Riccardo:
 **https://drive.google.com/drive/folders/1nfb3PPizNw8H7IMRA25V9-iGIFyn52xf** (chiunque abbia il link, sola lettura: non diffondere il link).
 
-| Archivio | Contenuto |
-|---|---|
-| `01_volto_e_companion_build.zip` | reference di Gabriele (`assets/`) e `avatar/build/` (fit, texture, modello 3D, MediaPipe), senza i due modelli Kokoro |
-| `02_modelli_kokoro.zip` | `kokoro-v1.0.onnx`, `kokoro-v1.0-dur.onnx` |
-| `03_companion_evidence.zip` | `avatar/evidence/`: render, turnaround, video del companion |
-| `04_video_studio.zip` | `studio/evidence/`: video B01 e B02, fotogrammi, confronti |
-| `05_voce_riccardo_e_narrazioni.zip` | i due audio della voce di Riccardo e le narrazioni di B01/B02 |
+La cartella `cartelle/` è una **copia speculare sempre aggiornata**: a ogni modifica sul Mac di Riccardo vengono caricati solo i file cambiati (`tools/sync_share.sh`). Sottocartelle, con gli stessi percorsi del repository:
 
-Si estraggono **nella radice del repository**, perché i percorsi sono relativi:
+| Percorso | Contenuto |
+|---|---|
+| `assets/` | reference CGI di Gabriele |
+| `avatar/build/` | fit, texture, modello 3D (GLB), modelli MediaPipe e Kokoro |
+| `avatar/evidence/` | render, turnaround e video del companion |
+| `studio/evidence/` | video B01 e B02, fotogrammi, confronti, report |
+| `studio/build/voice_ref/` | i due audio della voce di Riccardo (riferimento per la voce narrante) |
+| `studio/build/b01/speech/`, `studio/build/b02/speech/` | narrazioni sintetizzate |
+
+**Per aggiornare la propria copia**, conviene usare `rclone`, con un proprio remote Drive configurato: scarica solo ciò che è cambiato. Si esegue dalla radice del repository:
 ```
-cd neurocinema
-for z in ~/Downloads/0*_*.zip; do unzip -o "$z"; done
-shasum -a 256 -c SHA256SUMS.txt   # nella cartella dei download, prima di estrarre
+rclone copy "<tuo-remote>:NeuroCinema — materiali privati/cartelle" . --drive-shared-with-me
 ```
-Checksum SHA-256:
-```
-f286f7761621a0dd46061dbab7821b9c436811589a39128beee985c9f34b39f7  01_volto_e_companion_build.zip
-9cf19ee20d63bf7bcd5853cbd938287c43e046f5e47cb9427a73c96934e5888c  02_modelli_kokoro.zip
-5c30195860066356bde2b1cbcd6e808b2cc59c9e87c029692bc62e7a376876da  03_companion_evidence.zip
-128e09a44747168f81664193ef7ea8bf9baaf2b4d4efc1eb8b025dac99b49702  04_video_studio.zip
-cece5ea0dd37135ce66e1c3b2417ddb06875442b614383787f356fcf1e4b0e34  05_voce_riccardo_e_narrazioni.zip
-```
+In alternativa: aprire il link, scaricare la cartella `cartelle` (Drive la comprime in zip) ed estrarla nella radice del repository.
+
 **Uso consentito.** Questi materiali servono solo al progetto.
 - Non pubblicarli e non caricarli su servizi esterni.
 - Il volto è di Gabriele.

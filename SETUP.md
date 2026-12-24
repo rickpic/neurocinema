@@ -7,8 +7,39 @@ Ci sono codice, specifiche, decisioni (`DECISIONS.md`, `STATUS.md`) e i report p
 
 Non ci sono, di proposito:
 - **Dati personali:** account dell'app (`app/data/`), password di prova, registrazioni vocali di riferimento.
-- **Volto di Gabriele:** la reference del companion (`assets/gabriele_avatar_reference.png`) e tutto ciò che ne deriva (`avatar/build/`, `avatar/evidence/`). Senza questi file il companion non si può ricostruire.
+- **Volto di Gabriele, media e voce:** sono su Google Drive (sezione sotto).
 - **File rigenerabili o pesanti:** cartelle `build/`, ambienti Python, `node_modules/`, video MP4/WAV.
+
+## Materiali privati (Google Drive)
+Volto di Gabriele, companion, render, video e voce non sono nel repository. Sono nella cartella Drive privata di Riccardo:
+**https://drive.google.com/drive/folders/1nfb3PPizNw8H7IMRA25V9-iGIFyn52xf** (accesso solo su invito).
+
+| Archivio | Contenuto |
+|---|---|
+| `01_volto_e_companion_build.zip` | reference di Gabriele (`assets/`) e `avatar/build/` (fit, texture, modello 3D, MediaPipe), senza i due modelli Kokoro |
+| `02_modelli_kokoro.zip` | `kokoro-v1.0.onnx`, `kokoro-v1.0-dur.onnx` |
+| `03_companion_evidence.zip` | `avatar/evidence/`: render, turnaround, video del companion |
+| `04_video_studio.zip` | `studio/evidence/`: video B01 e B02, fotogrammi, confronti |
+| `05_voce_riccardo_e_narrazioni.zip` | i due audio della voce di Riccardo e le narrazioni di B01/B02 |
+
+Si estraggono **nella radice del repository**, perché i percorsi sono relativi:
+```
+cd neurocinema
+for z in ~/Downloads/0*_*.zip; do unzip -o "$z"; done
+shasum -a 256 -c SHA256SUMS.txt   # nella cartella dei download, prima di estrarre
+```
+Checksum SHA-256:
+```
+f286f7761621a0dd46061dbab7821b9c436811589a39128beee985c9f34b39f7  01_volto_e_companion_build.zip
+9cf19ee20d63bf7bcd5853cbd938287c43e046f5e47cb9427a73c96934e5888c  02_modelli_kokoro.zip
+5c30195860066356bde2b1cbcd6e808b2cc59c9e87c029692bc62e7a376876da  03_companion_evidence.zip
+128e09a44747168f81664193ef7ea8bf9baaf2b4d4efc1eb8b025dac99b49702  04_video_studio.zip
+cece5ea0dd37135ce66e1c3b2417ddb06875442b614383787f356fcf1e4b0e34  05_voce_riccardo_e_narrazioni.zip
+```
+**Uso consentito.** Questi materiali servono solo al progetto.
+- Non pubblicarli e non caricarli su servizi esterni.
+- Il volto è di Gabriele.
+- La voce è di Riccardo, che ha acconsentito alla clonazione per la voce narrante dei video del progetto (D60).
 
 ## Requisiti (Apple Silicon)
 | Strumento | Versione usata | Serve per |

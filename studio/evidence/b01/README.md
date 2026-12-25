@@ -50,13 +50,16 @@ Struttura da `docs/03` (setup, domanda, modello, meccanismo, svolta, risultato, 
   - sosta sul fotogramma singolare ≥ 2 s (misurata 11,0 s).
 
 ## Audio
-- **Narrazione:** OmniVoice (pesi CC-BY-NC, solo uso non commerciale), voce progettata «male, young adult, moderate pitch, calm», seed 7. È diversa dalla voce del companion di Gabriele, perché è un narratore. Sincronia con Kokoro tramite DTW (D49). Velocità 1,2: più calma della conversazione (D51), perché la dimostrazione è densa.
+- **Narrazione (v4, 25/12, D72):** voce di Riccardo clonata con il suo consenso (D60), OmniVoice (pesi CC-BY-NC, solo uso non commerciale) con trascrizione del riferimento (`--ref-text`), durata scelta dal modello e best-of-3 semi per Whisper (`--seeds 7,11,23`), poi bloccata sulle battute (`lock_durations.py`, `MAX_OVERFLOW=0.4`). Sincronia con Kokoro tramite DTW (D49).
+  - **Intelligibilità (Whisper large-v3-turbo, `tools/asr_check.py`):** WER 6,0 % sulle frasi pulite (media per frase) e 10,2 % sul mix finale con musica e AAC; la voce clonata precedente era al 33,7 % già sulle frasi pulite. Kokoro, come confronto: 10,6 %.
+  - **Limite:** il timbro da memo vocale viene dal riferimento WhatsApp a 16 kHz; serve una registrazione pulita (`studio/VOICE_REF_SCRIPT.md`).
+- **Musica:** originale e procedurale (D70), ducking sotto la voce.
 - **Sonificazione** (`slices/b01/mix.py`, volume normalizzato sul |det| massimo del log):
   - un pad a 110/165/220 Hz con volume proporzionale a |det|: tace esattamente al collasso;
   - un parziale più alto quando det < 0;
   - un rintocco a ciascuno dei due punti singolari (56,8 s e 142,3 s);
   - ducking sotto la voce.
-- **Loudness:** −15,3 LUFS integrati, picco −1,5 dBFS (true peak, loudnorm TP −1,5), con loudnorm di ffmpeg.
+- **Loudness:** −16,2 LUFS integrati, picco −1,5 dBFS (true peak, loudnorm TP −1,5), con loudnorm di ffmpeg.
 
 ## Rifare
 ```
@@ -71,7 +74,7 @@ Narrazione: `tts.py` (Kokoro) e `tts_omnivoice.py` di `avatar/tools` su `slices/
 
 ## Limiti, onestamente
 - **Battuta 3** («Che cosa misura», 24–37 s): 13 s di immagine ferma mentre la voce spiega. È il punto più debole del ritmo; la prossima correzione è mostrare lì area e verso come due indicatori.
-- **Musica:** non c'è; c'è solo la sonificazione. Mancano anche l'inglese e il formato 9:16, e le formule sono testo, non LaTeX.
+- Mancano l'inglese e il formato 9:16, e le formule sono testo, non LaTeX.
 - **Ascolto:** la pronuncia della narrazione (per esempio «A di t», «e uno») non è stata controllata da una persona.
 - **Riproduzione:** non provata su iPad.
 - **Scheda di regia:** lo stile è stato scelto su immagini fisse; manca un animatic rivisto da una persona.

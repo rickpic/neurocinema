@@ -22,7 +22,7 @@
   },
   "pixels_show_correct_face": {
    "pass": true,
-   "detail": "3721 frames x 5 points, classes {'back': 7077, 'none': 3719, 'front': 7809}; opposite face in 0 frames []; plate not visible at any point in 0 frames []"
+   "detail": "3721 frames x 5 points, classes {'back': 7077, 'none': 3727, 'front': 7801}; opposite face in 0 frames []; plate not visible at any point in 0 frames []"
   }
  },
  "pass": true

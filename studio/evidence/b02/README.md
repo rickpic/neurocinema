@@ -25,7 +25,7 @@ Secondo benchmark obbligatorio (`benchmarks/ACCEPTANCE.md` B02): ∫ eˣ sin x d
 7. **Prova tu:** 5 s di pausa, poi la soluzione.
 
 ## Voce e tempi
-- **Voce:** la voce clonata di Riccardo, con il suo consenso (D60).
+- **Voce (25/12, D72):** la voce clonata di Riccardo, con il suo consenso (D60), rigenerata con trascrizione del riferimento, durata libera e best-of-3 per Whisper. WER 5,1 % sulle frasi pulite (prima 37,8 %) e 7,2 % sul mix finale; quel che resta è notazione («2x» per «due x»). Video di 129,2 s, 3875 fotogrammi, −16,2 LUFS, oracolo 18/18.
 - **Sincronia:** le battute registrano l'istante d'inizio reale dalla scena, e la voce viene posata su quegli istanti.
 - **Sottotitoli:** WebVTT dalle parole, anche come traccia separata dentro l'MP4.
 

@@ -15,6 +15,7 @@ Writes <id>.wav (24 kHz mono, 16-bit) and <id>.json in the same format as tools/
 """
 import argparse, json, os, sys, time, wave
 import numpy as np
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tools'))
 from scipy.signal import resample_poly
 from scipy.fft import rfft, dct
 
@@ -89,6 +90,9 @@ def main():
     ap.add_argument('--instruct', default='male, young adult, low pitch'); ap.add_argument('--seed', type=int, default=7); ap.add_argument('--steps', type=int, default=32)
     ap.add_argument('--dur-factor', type=float, default=1.0, help='OmniVoice duration = Kokoro duration x this (was 1.05 before 24/12 pm)')
     ap.add_argument('--ref-audio', default=None, help='24 kHz mono WAV of a consenting speaker (<= 10 s)'); ap.add_argument('--consent', default=None, help='who consented and when (required with --ref-audio)')
+    ap.add_argument('--ref-text', default=None, help='transcript of --ref-audio; without it the clone copies the hesitations of the reference (B01 WER 51.7%% -> 11.6%%, 25/12)')
+    ap.add_argument('--free-duration', action='store_true', help='let the model choose the duration instead of forcing the Kokoro one (forced durations clip words)')
+    ap.add_argument('--seeds', default=None, help='comma-separated seeds: synthesize each line once per seed and keep the take with the lowest Whisper WER (tools/asr_check.py)')
     ap.add_argument('--align', default='v2', choices=['v1', 'v2']); ap.add_argument('--align-only', action='store_true', help='re-align existing audio in out/ without synthesis')
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     if a.ref_audio and not a.consent: raise SystemExit('--ref-audio requires --consent (the speaker must have agreed explicitly)')
@@ -101,15 +105,24 @@ def main():
         if a.align_only:
             audio, _ = read_wav(os.path.join(a.out, u['id'] + '.wav')); old = json.load(open(os.path.join(a.out, u['id'] + '.json'), encoding='utf-8')); synth = old.get('synthSeconds', 0)
         else:
-            mx.random.seed(a.seed); t1 = time.time()
             extra = {}
             if a.ref_audio:  # consented clone: the reference is passed as an array, encoded by the MLX audio tokenizer
                 ra, rsr = read_wav(a.ref_audio)
                 if rsr != SR_OUT: raise SystemExit(f'reference must be {SR_OUT} Hz mono')
                 extra = {'ref_audio': mx.array(ra[: 10 * SR_OUT])}
-            r = next(model.generate(text=u['text'], language=u.get('lang', 'it')[:2], instruct=None if a.ref_audio else a.instruct, num_steps=a.steps, duration_s=K['duration'] * a.dur_factor, tokenizer=tok, text_tokenizer=ttok, **extra))
-            audio = np.array(r.audio, dtype=np.float32).reshape(-1); synth = time.time() - t1
-            audio = audio / (np.abs(audio).max() or 1) * 0.89
+                if a.ref_text: extra['ref_text'] = a.ref_text
+            takes = []; t1 = time.time()
+            for sd in ([int(x) for x in a.seeds.split(',')] if a.seeds else [a.seed]):
+                mx.random.seed(sd)
+                r = next(model.generate(text=u['text'], language=u.get('lang', 'it')[:2], instruct=None if a.ref_audio else a.instruct, num_steps=a.steps, duration_s=None if a.free_duration else K['duration'] * a.dur_factor, tokenizer=tok, text_tokenizer=ttok, **extra))
+                x = np.array(r.audio, dtype=np.float32).reshape(-1); x = x / (np.abs(x).max() or 1) * 0.89; wer = None
+                if a.seeds:
+                    import asr_check, tempfile
+                    tf = tempfile.NamedTemporaryFile(suffix='.wav', delete=False).name; write_wav(tf, x, SR_OUT)
+                    hyp = asr_check.transcribe(tf); os.unlink(tf); wer = asr_check.wer(asr_check.norm(u['text']), asr_check.norm(hyp))
+                    print(f"  {u['id']} seed {sd}: WER {wer:.1%}, {len(x) / SR_OUT:.2f} s", flush=True)
+                takes.append((wer if wer is not None else 0, sd, x))
+            wer_best, a_seed, audio = min(takes, key=lambda t: (t[0], t[1])); synth = time.time() - t1
         dur = len(audio) / SR_OUT
         path = dtw_path(mfcc(ka, ksr, hop=hop, variant=a.align), mfcc(audio, SR_OUT, hop=hop, variant=a.align)); f = time_map(path, hop=hop)
         timeline = [{**p, 't0': round(f(p['t0']), 4), 't1': round(f(p['t1']), 4)} for p in K['timeline']]
@@ -117,7 +130,7 @@ def main():
         if not a.align_only: write_wav(os.path.join(a.out, u['id'] + '.wav'), audio, SR_OUT)
         meta = {**{k: v for k, v in K.items() if k not in ('timeline', 'words', 'duration', 'synthSeconds', 'env', 'envHop')}, 'id': u['id'], 'text': u['text'],
                 'engine': 'omnivoice-mlx (mlx-audio 0.6.13, mlx-community/OmniVoice-bf16@8fb0b75, CC-BY-NC weights)', 'voice': (f'cloned from a consenting speaker ({a.consent})' if a.ref_audio else 'designed: ' + a.instruct),
-                'seed': a.seed, 'steps': a.steps, 'durFactor': a.dur_factor, 'sampleRate': SR_OUT, 'duration': round(dur, 3), 'synthSeconds': round(synth, 2), 'rtf': round(synth / dur, 2),
+                'seed': (a_seed if not a.align_only else old.get('seed')), 'asrWer': (round(wer_best, 3) if (not a.align_only and a.seeds) else None), 'refText': bool(a.ref_text), 'freeDuration': a.free_duration, 'steps': a.steps, 'durFactor': a.dur_factor, 'sampleRate': SR_OUT, 'duration': round(dur, 3), 'synthSeconds': round(synth, 2), 'rtf': round(synth / dur, 2),
                 'timing': f'Kokoro phoneme timeline mapped by DTW ({a.align}: MFCC+CMVN, {int(hop * 1000)} ms) onto this audio', 'kokoroDuration': K['duration'], 'timeline': timeline, 'words': words, 'env': loudness_env(audio, SR_OUT), 'envHop': 0.01}
         json.dump(meta, open(os.path.join(a.out, u['id'] + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         print(f"{u['id']}: {dur:.2f} s audio (Kokoro {K['duration']:.2f}), synth {synth:.1f} s, RTF {synth / dur:.2f}, DTW path {len(path)}", flush=True)

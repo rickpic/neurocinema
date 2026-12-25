@@ -14,8 +14,8 @@ def ts(x):
     h, r = divmod(max(0.0, x), 3600); m, s = divmod(r, 60); return f'{int(h):02d}:{int(m):02d}:{s:06.3f}'
 
 def main(log_path, out_path):
-    L = json.load(open(log_path)); studio = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-    text = {n['id']: n['text'] for n in json.load(open(os.path.join(studio, 'slices', 'b01', 'narration.json')))}
+    L = json.load(open(log_path)); lang = L.get('lang', 'it'); studio = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+    text = {n['id']: n['text'] for n in json.load(open(os.path.join(studio, 'slices', 'b01', 'narration_en.json' if lang == 'en' else 'narration.json')))}
     cues = []
     for a in L['audio']:
         meta = json.load(open(os.path.join(studio, a['file'][:-4] + '.json'))); toks = text[a['id']].split(' '); W = meta['words']
@@ -33,7 +33,7 @@ def main(log_path, out_path):
             end = a['at'] + W[chunks[k + 1][0]]['t0'] - 0.12 if k + 1 < len(chunks) else a['at'] + a['dur'] + 0.4
             cues.append((start, end, ' '.join(toks[i0:i1 + 1])))
     with open(out_path, 'w', encoding='utf-8') as f:
-        f.write('WEBVTT\nKind: captions\nLanguage: it\n\n')
+        f.write(f'WEBVTT\nKind: captions\nLanguage: {lang}\n\n')
         for n, (a, b, t) in enumerate(cues, 1): f.write(f'{n}\n{ts(a)} --> {ts(b)}\n{t}\n\n')
     ov = [i for i in range(1, len(cues)) if cues[i][0] < cues[i - 1][1] - 1e-6]
     print(f'{out_path}: {len(cues)} cues, overlaps {len(ov)}, last ends {cues[-1][1]:.2f} s')

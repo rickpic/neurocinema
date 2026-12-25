@@ -147,3 +147,18 @@ Digital human realmente 3D, CGI stilizzato quasi realistico, dettagli anatomici/
   - **Codice:** `tts_omnivoice.py` con `--ref-text`, `--free-duration`, `--seeds` (sceglie la ripresa con WER minore); `lock_durations.py` con `MAX_OVERFLOW` (b01_09 e b01_13 sforano di 0,36 s nella pausa, senza tagliare parlato).
   - **Resta:** il timbro dipende dal riferimento. Copione per una registrazione pulita in `studio/VOICE_REF_SCRIPT.md`, in attesa di Riccardo.
 - 25/12: stessa correzione su B02 (D72). WER da 37,8 % a 5,1 % sulle frasi e 7,2 % sul mix finale (il resto è notazione: «2x» per «due x»). Le durate cambiano, quindi la scena Manim è stata ri-renderizzata sui tempi nuovi (23 s): 129,2 s, oracolo 18/18, −16,2 LUFS. B01 v4 sul mix finale: WER 10,2 %.
+- D73 (25/12, «fai tutto il necessario») Versioni inglesi di B01 e B02.
+  - **Voce:** stessa voce clonata di Riccardo (consenso 24/12), stesse impostazioni di D72, tempi da Kokoro EN (`am_michael`). `tools/asr_check.py` accetta `ASR_LANG=en` (Whisper in inglese, numeri in parole inglesi). WER sulle frasi: B01 5,2 %, B02 6,2 %; sul mix finale di B01 12,7 %. Gli errori residui sono notazione («E1» per «e one», «2x» per «two x»), più un «e» sentito come «a» in b02en_12.
+  - **Semi:** in B01 EN i tre semi 7, 11, 23 hanno dato audio identico, frase per frase. Con durata libera e riferimento il seme non sembra cambiare l'uscita, quindi il best-of-3 qui non serve. B02 EN usa un solo seme. Non verificato se valga anche per le riprese italiane.
+  - **B01, stessa timeline dell'italiano:** la voce clonata in inglese è più veloce di Kokoro e sta negli slot italiani. Le frasi 1–12 sono bloccate alle durate IT con `lock_durations.py` (`MAX_OVERFLOW=0.3`: b01en_05 sfora di 0,28 s e b01en_12 di 0,16 s nella pausa). La 13 tiene la sua durata (8,48 s), quindi si allunga solo la chiusura: 163,83 s invece di 162,55 s.
+  - **`render.html`:**
+    - `?lang=en` traduce testi a schermo, capitoli, parole guida della voce («counterclockwise», «clockwise», «twice», «zero») e separatore decimale.
+    - `?zoomdur=162.55` tiene il push-in della camera dell'italiano.
+    - `?dry` scrive solo `log.json`, per verificare la timeline prima della cattura.
+    - Regressione: il dry run italiano riproduce il log IT identico, 4877 fotogrammi su 4877.
+  - **Blender:** si riusano i fotogrammi IT (clone APFS). Ri-renderizzati solo i 6 intervalli del marcatore di orientamento più 4854–4915 (dissolvenza finale e fotogrammi nuovi): 350 fotogrammi, 16 min invece di circa 4 h. `check_blender_layer.py` legge i log in ordine di data, così l'ultimo render di un fotogramma vince.
+  - **Risultati:**
+    - B01 EN: oracolo 17/17, controllo Blender tutto PASS (proiezione 0,010 px, 0 facce sbagliate), 40 sottotitoli, 4915 fotogrammi, −16,1 LUFS.
+    - B02 EN: `B02_LANG=en` in `scene.py` e `finish.py`; oracolo 18/18, 29 sottotitoli, 131,4 s, −16,1 LUFS. Il log italiano di B02 resta identico.
+    - Uscite in `studio/evidence/b01/en/` e `studio/evidence/b02/en/`.
+  - **Cattura:** con il pannello del browser visibile la cattura dello strato 2D richiede circa 5 min invece di circa 5 h. Nascosto, il browser rallenta la pagina in background.

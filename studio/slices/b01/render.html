@@ -53,16 +53,28 @@ const OUT = q.get('out') || 'build/b01/frames', SPEECH = q.get('speech') || 'bui
 const $log = document.getElementById('log'); const log = m => { $log.textContent += m + '\n'; };
 
 // ---------- narration and beat timeline (durations come from the real audio) ----------
-const NARR = await (await fetch('/slices/b01/narration.json')).json();
+// ?lang=en: English narration, on-screen text, decimal point and the spoken words the visual cues follow
+const LANG = q.get('lang') === 'en' ? 'en' : 'it'; document.documentElement.lang = LANG;
+const T = LANG === 'en' ? { title: 'Negative determinant', TITLE: 'NEGATIVE DETERMINANT', DET: 'DETERMINANT', rank1: 'rank 1', rank1area: 'rank 1 · zero area', inv: 'orientation reversed', keep: 'orientation preserved', solved: '1·1 − 2·2 = −3  ·  direction reversed',
+    quiz: 'sign? area?', IB: 'from I to B', a1: 'area 1', a2: 'area 2', sign: 'sign of det', orient: '→  orientation', fac: '→  area factor', rule1: 'sign of det  →  orientation', rule2: '|det|  →  area factor', dec: '.',
+    cues: ['counterclockwise', 'clockwise', 'twice', 'zero', 'counterclockwise'],
+    CH: { hook: 'The question', setup: 'The direction', model: 'What it measures', squash: 'Deformation', question: 'Prediction', collapse: 'Collapse', flip: 'Flip', meaning: 'Minus two', why: 'Why zero', rotation: 'Flip or rotate', exercise: 'Your turn', answer: 'Solution', close: 'Summary' } }
+  : { title: 'Determinante negativo', TITLE: 'DETERMINANTE NEGATIVO', DET: 'DETERMINANTE', rank1: 'rango 1', rank1area: 'rango 1 · area nulla', inv: 'orientamento invertito', keep: 'orientamento conservato', solved: '1·1 − 2·2 = −3  ·  verso invertito',
+    quiz: 'segno? area?', IB: 'da I a B', a1: 'area 1', a2: 'area 2', sign: 'segno di det', orient: '→  orientamento', fac: '→  fattore di area', rule1: 'segno di det  →  orientamento', rule2: '|det|  →  fattore di area', dec: ',',
+    cues: ['antiorario', 'orario', 'doppio', 'zero', 'antiorario'],
+    CH: { hook: 'La domanda', setup: 'Il verso', model: 'Che cosa misura', squash: 'Deformazione', question: 'Previsione', collapse: 'Collasso', flip: 'Ribaltamento', meaning: 'Meno due', why: 'Perché lo zero', rotation: 'Capovolgere o ruotare', exercise: 'Prova tu', answer: 'Soluzione', close: 'Sintesi' } };
+const NARR = await (await fetch(LANG === 'en' ? '/slices/b01/narration_en.json' : '/slices/b01/narration.json')).json();
 const meta = {}; for (const n of NARR) meta[n.beat] = await (await fetch(`/${SPEECH}/${n.id}.json`)).json();
 // pauses are part of the direction: TAIL is the silence after each line (prediction and thinking time are protected)
 const TAILS = { hook: 1.5, question: 2.6, why: 1.0, exercise: 4.2, close: 2.2 }, MIN = { collapse: 5.5, flip: 6, answer: 9, rotation: 7 };
 const LEAD = 0.45; let T0 = 0.8; const beats = [];
 for (const n of NARR) { const d = Math.max(MIN[n.beat] || 0, LEAD + meta[n.beat].duration + (TAILS[n.beat] ?? 0.75)); beats.push({ ...n, t0: T0, t1: T0 + d, say: T0 + LEAD, meta: meta[n.beat] }); T0 += d; }
-const DUR = T0 + 0.8; const B = Object.fromEntries(beats.map(b => [b.beat, b]));
+const DUR = T0 + 0.8;
+// ?zoomdur= keeps the slow push-in of another cut (EN uses the IT 162.55 s), so a re-timed last beat leaves every earlier camera, and its Blender frame, unchanged
+const ZOOM_DUR = q.has('zoomdur') ? +q.get('zoomdur') : DUR; const B = Object.fromEntries(beats.map(b => [b.beat, b]));
 // absolute time of a spoken word (first word starting with prefix) in a beat: visual cues follow the voice
 const cue = (beat, pre) => { const b = B[beat], w = b.meta.words.find(w => w.w.toLowerCase().replace(/[^a-zàèéìòù]/g, '').startsWith(pre)); return w ? b.say + w.t0 : b.say; };
-const CUE = { verso: cue('setup', 'antiorario'), orario: cue('flip', 'orario'), doppio: cue('meaning', 'doppio'), zero: cue('why', 'zero'), rotv: cue('rotation', 'antiorario') };
+const CUE = { verso: cue('setup', T.cues[0]), orario: cue('flip', T.cues[1]), doppio: cue('meaning', T.cues[2]), zero: cue('why', T.cues[3]), rotv: cue('rotation', T.cues[4]) };
 
 const clamp01 = x => Math.min(1, Math.max(0, x));
 const ease = x => { x = clamp01(x); return x * x * x * (x * (6 * x - 15) + 10); }; // smootherstep, exact 0 and 1 at the ends
@@ -119,7 +131,7 @@ function subject(st, M) {
 }
 if (S.persp) cam.setViewOffset(W, H, Math.round(0.155 * W), 0, W, H); // subject sits left of centre, the glass card on the right
 function placeCamera(s, st, M) {
-  const zoom = 1 + 0.07 * s / DUR; const el = Math.PI / 2 - TILT;
+  const zoom = 1 + 0.07 * s / ZOOM_DUR; const el = Math.PI / 2 - TILT;
   if (S.tilt === 0) { cam.position.set(CEN.x, CEN.y, 20); cam.up.set(-Math.sin(THREE.MathUtils.degToRad(1.5 * Math.sin(2 * Math.PI * s / 46))), Math.cos(THREE.MathUtils.degToRad(1.5 * Math.sin(2 * Math.PI * s / 46))), 0); cam.lookAt(CEN); }
   else { const az = THREE.MathUtils.degToRad(-90 + 3 * Math.sin(2 * Math.PI * s / 46)); const sb = S.persp ? subject(st, M) : { c: [CEN.x, CEN.y], r: 1 };
     const D = S.persp ? sb.r * 1.62 / Math.tan(THREE.MathUtils.degToRad(S.fov / 2)) / zoom : 20; const C = new THREE.Vector3(sb.c[0], sb.c[1], 0);
@@ -201,7 +213,7 @@ const toScreen = ([x, y], z = TILE_Z) => { const v = new THREE.Vector3(x, y, z).
 // ---------- 2D overlay (typography, matrix, graph, captions) ----------
 const out = document.getElementById('out'), g2 = out.getContext('2d'); out.width = Math.round(W * SCALE); out.height = Math.round(H * SCALE);
 const SANS = P.sans, SERIF = P.serif;
-const fmt = x => (Math.abs(x) < 0.005 ? 0 : x).toFixed(2).replace('-', '−').replace('.', ',');
+const fmt = x => (Math.abs(x) < 0.005 ? 0 : x).toFixed(2).replace('-', '−').replace('.', T.dec);
 function text(s, x, y, { size = 24, font = SANS, color = P.ink, align = 'left', weight = 500, italic = false, alpha = 1 } = {}) {
   g2.globalAlpha = alpha; g2.font = `${italic ? 'italic ' : ''}${weight} ${size}px ${font}`; g2.fillStyle = color; g2.textAlign = align; g2.fillText(s, x, y); g2.globalAlpha = 1;
 }
@@ -240,24 +252,24 @@ function overlay(s, st, M, geo) {
   if (!OVERLAY_ONLY) g2.drawImage(renderer.domElement, 0, 0, W, H); if (a < 1) { g2.fillStyle = `rgba(${P.fade},${1 - a})`; g2.fillRect(0, 0, W, H); }
   // vignette
   const vg = g2.createRadialGradient(W * 0.45, H * 0.5, H * 0.35, W * 0.5, H * 0.5, H * 0.95); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${P.vig})`); g2.fillStyle = vg; if (P.vig) g2.fillRect(0, 0, W, H);
-  text('DETERMINANTE NEGATIVO', 56, 64, { size: 15, weight: 600, color: P.title });
+  text(T.TITLE, 56, 64, { size: 15, weight: 600, color: P.title });
   // matrix panel
   const PX = 905; text(st.map === 'A' ? 'A(t) =' : 'R(θ) =', PX - 46, 150, { size: 26, font: SERIF, italic: true, color: P.ink, alpha: a });
   matrix(M, PX + 64, 128, null, a);
   text(st.map === 'A' ? `t = ${fmt(st.t)}` : `θ = ${Math.round(st.theta * 180 / Math.PI)}°`, PX - 46, 238, { size: 22, font: SERIF, italic: true, color: P.dim, alpha: a });
   text('det =', PX - 46, 300, { size: 26, font: SERIF, italic: true, color: P.ink, alpha: a });
   text(fmt(d), PX + 40, 302, { size: 46, weight: P.bigWeight, font: P.bigFont, color: detCol(d), alpha: a });
-  const rk = rank(M); text(rk === 1 ? 'rango 1' : (d < -0.005 ? 'orientamento invertito' : 'orientamento conservato'), PX - 46, 344, { size: 19, color: rk === 1 ? P.zero : detCol(d), alpha: a * (rk === 1 ? 1 : 0.85) });
+  const rk = rank(M); text(rk === 1 ? T.rank1 : (d < -0.005 ? T.inv : T.keep), PX - 46, 344, { size: 19, color: rk === 1 ? P.zero : detCol(d), alpha: a * (rk === 1 ? 1 : 0.85) });
   graph(st, d, a);
   // vector labels next to the arrow tips
   const lab = (c, s1, col) => { if (Math.hypot(...c) < 0.05) return; const [x, y] = toScreen([c[0] * 1.08 + 0.02, c[1] * 1.08 + 0.02]); text(s1, x + 6, y - 6, { size: 22, font: SERIF, italic: true, color: col, alpha: a }); };
   lab(geo.c1, st.map === 'A' && st.t === 0 || st.map === 'R' && st.theta === 0 ? 'e₁' : 'Ae₁', E1C); lab(geo.c2, st.map === 'A' && st.t === 0 || st.map === 'R' && st.theta === 0 ? 'e₂' : 'Ae₂', E2C);
-  if (s > B.close.t0 + 0.3) { const k = clamp01((s - B.close.t0 - 0.3) / 0.6); text('segno di det  →  orientamento', 56, 118, { size: 30, color: P.ink, alpha: k }); text('|det|  →  fattore di area', 56, 162, { size: 30, color: P.ink, alpha: k }); }
+  if (s > B.close.t0 + 0.3) { const k = clamp01((s - B.close.t0 - 0.3) / 0.6); text(T.rule1, 56, 118, { size: 30, color: P.ink, alpha: k }); text(T.rule2, 56, 162, { size: 30, color: P.ink, alpha: k }); }
   captions(s);
   if (P.grain && !OVERLAY_ONLY) grain(s);
 }
 // cinema layout: one glass card (chapter, live matrix, det, graph), soft lower band for subtitles, end card
-const CHAPTER = { hook: 'La domanda', setup: 'Il verso', model: 'Che cosa misura', squash: 'Deformazione', question: 'Previsione', collapse: 'Collasso', flip: 'Ribaltamento', meaning: 'Meno due', why: 'Perché lo zero', rotation: 'Capovolgere o ruotare', exercise: 'Prova tu', answer: 'Soluzione', close: 'Sintesi' };
+const CHAPTER = T.CH;
 const MNAME = { A: ['A(t)', 't', 'det A(t) = 1 − t − 2t²', v => 1 - v - 2 * v * v, -2.3], R: ['R(θ)', 'θ', 'det R(θ) = 1', () => 1, -2.3], Q: ['M(s)', 's', 'det M(s) = 1 − 4s²', v => 1 - 4 * v * v, -3.3] };
 function tracked(str, x, y, size, color, alpha, sp = 2.2, weight = 600) { g2.globalAlpha = alpha; g2.font = `${weight} ${size}px ${SANS}`; g2.fillStyle = color; g2.textAlign = 'left'; g2.letterSpacing = `${sp}px`; g2.fillText(str, x, y); g2.letterSpacing = '0px'; g2.globalAlpha = 1; }
 const SUBS = (() => { const out = []; g2.font = `500 25px ${SANS}`; const MAXW = 900;
@@ -279,7 +291,7 @@ function overlayCinema(s, st, M, geo) {
   if (kEnd > 0) { g2.fillStyle = `rgba(4,6,11,${0.84 * kEnd})`; g2.fillRect(0, 0, W, H); }
   // title block
   tracked('NEUROCINEMA · B01', 56, 58, 12, P.faint, 0.9, 3);
-  text('Determinante negativo', 56, 88, { size: 24, font: SERIF, color: P.ink, alpha: 0.92 });
+  text(T.title, 56, 88, { size: 24, font: SERIF, color: P.ink, alpha: 0.92 });
   // glass card
   g2.save(); g2.globalAlpha = a; g2.fillStyle = 'rgba(9,13,23,0.66)'; g2.strokeStyle = 'rgba(150,170,210,0.18)'; g2.lineWidth = 1;
   g2.beginPath(); g2.roundRect(CX, CY, CW, CH, 18); g2.fill(); g2.stroke();
@@ -293,12 +305,12 @@ function overlayCinema(s, st, M, geo) {
   { const x = L + 104, y = CY + 94, cw = 100, rh = 38; g2.globalAlpha = a; g2.strokeStyle = P.bracket; g2.lineWidth = 1.6;
     for (const sg of [-1, 1]) { const bx = sg < 0 ? x : x + 2 * cw + 16; g2.beginPath(); g2.moveTo(bx - sg * 8, y - 26); g2.lineTo(bx, y - 26); g2.lineTo(bx, y + rh + 12); g2.lineTo(bx - sg * 8, y + rh + 12); g2.stroke(); }
     for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) text(st.quiz ? ['1', '2', '2', '1'][2 * r + c] : fmt(M[r][c]), x + 8 + cw * c + cw / 2, y + rh * r, { size: 24, font: SERIF, align: 'center', color: c === 0 ? P.col1 : P.col2, alpha: a }); g2.globalAlpha = 1; }
-  text(st.quiz ? 'segno? area?' : st.map === 'R' ? `θ = ${Math.round(st.theta * 180 / Math.PI)}°` : st.map === 'Q' ? `s = ${fmt(st.t)}  ·  da I a B` : `t = ${fmt(st.t)}`, L, CY + 196, { size: 20, font: SERIF, italic: true, color: P.dim, alpha: a });
+  text(st.quiz ? T.quiz : st.map === 'R' ? `θ = ${Math.round(st.theta * 180 / Math.PI)}°` : st.map === 'Q' ? `s = ${fmt(st.t)}  ·  ${T.IB}` : `t = ${fmt(st.t)}`, L, CY + 196, { size: 20, font: SERIF, italic: true, color: P.dim, alpha: a });
   g2.globalAlpha = a; g2.fillStyle = 'rgba(150,170,210,0.16)'; g2.fillRect(L, CY + 220, CW - 60, 1); g2.globalAlpha = 1;
   // determinant
-  tracked('DETERMINANTE', L, CY + 256, 12, P.dim, a, 2.6);
+  tracked(T.DET, L, CY + 256, 12, P.dim, a, 2.6);
   text(st.quiz ? '?' : fmt(d), CX + CW - 30, CY + 318, { size: 60, weight: 600, font: P.bigFont, color: st.quiz ? P.ink : detCol(d), align: 'right', alpha: a });
-  const rk = rank(M), HOOK = st.beat === 'hook', SOLVED = st.map === 'Q' && st.t === 1 && !st.quiz; if (!st.quiz && !HOOK) text(SOLVED ? '1·1 − 2·2 = −3  ·  verso invertito' : rk === 1 ? 'rango 1 · area nulla' : (d < -0.005 ? 'orientamento invertito' : 'orientamento conservato'), L, CY + 356, { size: 18, color: rk === 1 ? P.zero : detCol(d), alpha: a * 0.9 });
+  const rk = rank(M), HOOK = st.beat === 'hook', SOLVED = st.map === 'Q' && st.t === 1 && !st.quiz; if (!st.quiz && !HOOK) text(SOLVED ? T.solved : rk === 1 ? T.rank1area : (d < -0.005 ? T.inv : T.keep), L, CY + 356, { size: 18, color: rk === 1 ? P.zero : detCol(d), alpha: a * 0.9 });
   // graph inside the card
   if (!st.quiz && !HOOK) { const X0 = L + 26, Y0 = CY + 410, GW = CW - 96, GH = 108, ymax = 1.3, ymin = MN[4]; const px = u => X0 + u * GW, py = v => Y0 + (ymax - v) / (ymax - ymin) * GH;
     text(MN[2], L, CY + 398, { size: 16, font: SERIF, italic: true, color: P.faint, alpha: a });
@@ -319,10 +331,10 @@ function overlayCinema(s, st, M, geo) {
   // area comparison: the original unit square as a dashed ghost, the image labelled with its area
   { const k = clamp01((s - CUE.doppio + 0.4) / 0.5) * clamp01((B.meaning.t1 - s) / 0.5); if (k > 0 && st.map === 'A') { g2.save(); g2.globalAlpha = k * a; g2.setLineDash([7, 7]); g2.strokeStyle = P.dim; g2.lineWidth = 2; g2.beginPath();
     SQUARE.forEach((v, i) => { const [x, y] = toScreen(v, 0.01); i ? g2.lineTo(x, y) : g2.moveTo(x, y); }); g2.closePath(); g2.stroke(); g2.restore();
-    const [gx, gy] = toScreen([0.5, 0.5], 0.01), [ix, iy] = toScreen([-0.5, 1.0]); text('area 1', gx, gy + 8, { size: 22, font: SERIF, italic: true, color: P.dim, align: 'center', alpha: k * a }); text('area 2', ix, iy + 8, { size: 26, font: SERIF, italic: true, color: P.ink, align: 'center', alpha: k * a }); } }
+    const [gx, gy] = toScreen([0.5, 0.5], 0.01), [ix, iy] = toScreen([-0.5, 1.0]); text(T.a1, gx, gy + 8, { size: 22, font: SERIF, italic: true, color: P.dim, align: 'center', alpha: k * a }); text(T.a2, ix, iy + 8, { size: 26, font: SERIF, italic: true, color: P.ink, align: 'center', alpha: k * a }); } }
   if (kEnd > 0) { const y = 300, e = 1 - Math.pow(1 - kEnd, 3);
-    text('segno di det', 96, y - 8 * (1 - e), { size: 40, font: SERIF, color: P.ink, alpha: kEnd }); text('→  orientamento', 360, y - 8 * (1 - e), { size: 40, font: SERIF, color: P.neg, alpha: kEnd });
-    text('|det|', 96, y + 64 - 8 * (1 - e), { size: 40, font: SERIF, color: P.ink, alpha: kEnd }); text('→  fattore di area', 360, y + 64 - 8 * (1 - e), { size: 40, font: SERIF, color: P.pos, alpha: kEnd }); }
+    text(T.sign, 96, y - 8 * (1 - e), { size: 40, font: SERIF, color: P.ink, alpha: kEnd }); text(T.orient, 360, y - 8 * (1 - e), { size: 40, font: SERIF, color: P.neg, alpha: kEnd });
+    text('|det|', 96, y + 64 - 8 * (1 - e), { size: 40, font: SERIF, color: P.ink, alpha: kEnd }); text(T.fac, 360, y + 64 - 8 * (1 - e), { size: 40, font: SERIF, color: P.pos, alpha: kEnd }); }
   // subtitles: soft lower band, no outline
   const lb = g2.createLinearGradient(0, H - 150, 0, H); lb.addColorStop(0, 'rgba(2,3,7,0)'); lb.addColorStop(1, 'rgba(2,3,7,0.78)'); g2.fillStyle = lb; g2.fillRect(0, H - 150, W, 150);
   const ch = SUBS.find(c => s >= c.a && s < c.b);
@@ -354,15 +366,16 @@ else {
     frames.push({ i, s: +s.toFixed(4), beat: st.beat, map: st.map, t: st.t, theta: st.theta, vertices: geo.V, e1: geo.c1, e2: geo.c2,
       det_label: +((Math.abs(det(M)) < 0.005 ? 0 : det(M)).toFixed(2)), screen_winding: screenWinding(geo.V), cam_elevation_deg: +el.toFixed(3), seg: st.seg, quiz: st.quiz, cut: prevSeg !== null && st.seg !== prevSeg, fade: st.fade });
     prevSeg = st.seg;
-    const blob = await new Promise(r => OVERLAY_ONLY ? out.toBlob(r, 'image/png') : out.toBlob(r, 'image/jpeg', 0.95));
+    // ?dry: compute every frame and write only log.json (checks the timeline with the oracle before a long capture)
+    const blob = q.has('dry') ? null : await new Promise(r => OVERLAY_ONLY ? out.toBlob(r, 'image/png') : out.toBlob(r, 'image/jpeg', 0.95));
     frames[frames.length - 1].screen_px = geo.V.map(v => toScreen(v).map(x => +(x * SCALE).toFixed(2)));
     Object.assign(frames[frames.length - 1], { mark: +MARK.toFixed(4), cam: { matrixWorld: cam.matrixWorld.elements.map(x => +x.toFixed(7)), fov: cam.fov, aspect: cam.aspect, viewOffsetX: cam.view ? cam.view.offsetX / cam.view.fullWidth : 0, near: cam.near, far: cam.far } });
-    await fetch(`/save?path=${OUT}/f${String(i - i0).padStart(5, '0')}.${OVERLAY_ONLY ? 'png' : 'jpg'}`, { method: 'POST', body: blob });
+    if (blob) await fetch(`/save?path=${OUT}/f${String(i - i0).padStart(5, '0')}.${OVERLAY_ONLY ? 'png' : 'jpg'}`, { method: 'POST', body: blob });
     if (i % 60 === 0) document.title = `B01 ${i}/${n}`;
   }
   const audio = beats.map(b => ({ id: b.id, beat: b.beat, at: +b.say.toFixed(4), dur: b.meta.duration, file: `${SPEECH}/${b.id}.wav` }));
   const collapse = frames.find(f => f.map === 'A' && f.t === 0.5)?.s ?? null; const singular = [collapse, frames.find(f => f.map === 'Q' && f.t === 0.5)?.s ?? null];
-  await fetch(`/save?path=${OUT}/log.json`, { method: 'POST', body: JSON.stringify({ scene: 'b01-negative-determinant', fps: FPS, duration: DUR, beats: beats.map(({ meta, ...b }) => b), audio, collapse_s: collapse, singular_s: singular, samples, frames, width: out.width, height: out.height, window: [FROM, TO ?? DUR], front_face: S.front, back_face: S.back }) });
+  await fetch(`/save?path=${OUT}/log.json`, { method: 'POST', body: JSON.stringify({ scene: 'b01-negative-determinant', lang: LANG, fps: FPS, duration: DUR, beats: beats.map(({ meta, ...b }) => b), audio, collapse_s: collapse, singular_s: singular, samples, frames, width: out.width, height: out.height, window: [FROM, TO ?? DUR], front_face: S.front, back_face: S.back }) });
   document.title = 'B01 DONE'; log(`catturati ${n} fotogrammi`);
 }
 </script>

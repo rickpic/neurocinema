@@ -36,3 +36,4 @@ C'è un sottofondo originale procedurale (`slices/b02/music_b02.py`, stesso moto
 - Niente versione inglese, niente formato 9:16.
 - Nessuna revisione di una persona.
 - La pronuncia delle formule (per esempio «e alla x») non è stata verificata all'ascolto.
+- **English (25/12, D73):** cut in `en/`, same cloned voice, English on-screen text and captions; all checks PASS (see DECISIONS D73).

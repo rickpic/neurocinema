@@ -12,7 +12,9 @@ def read(p):
 def ts(t): h, r = divmod(max(0, t), 3600); m, s = divmod(r, 60); return f'{int(h):02d}:{int(m):02d}:{s:06.3f}'
 
 def main(log, speech, video, out):
-    L = json.load(open(log)); here = os.path.dirname(os.path.abspath(__file__)); N = {n['id']: n for n in json.load(open(os.path.join(here, 'narration.json')))}
+    L = json.load(open(log)); here = os.path.dirname(os.path.abspath(__file__)); lang = L.get('lang', 'it')
+    N = {n['id']: n for n in json.load(open(os.path.join(here, 'narration_en.json' if lang == 'en' else 'narration.json')))}
+    stem = 'b02_cyclic_integration' if lang == 'en' else 'b02_integrazione_ciclica'
     n = int((L['duration'] + 1) * SR); voice = np.zeros(n); cues = []
     for b in L['beats']:
         x = read(os.path.join(speech, b['id'] + '.wav')); i = int(round(b['say'] * SR)); voice[i:i + len(x)] += x[:n - i]
@@ -35,15 +37,15 @@ def main(log, speech, video, out):
     st = np.stack([vl, vr], 1); st = st / (np.abs(st).max() or 1) * 0.7
     raw = os.path.join(out, 'mix.wav')
     with wave.open(raw, 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(st, -1, 1) * 32767).astype('<i2').tobytes())
-    vtt = os.path.join(out, 'b02_integrazione_ciclica.it.vtt')
+    vtt = os.path.join(out, f'{stem}.{lang}.vtt')
     with open(vtt, 'w', encoding='utf-8') as f:
-        f.write('WEBVTT\nKind: captions\nLanguage: it\n\n')
+        f.write(f'WEBVTT\nKind: captions\nLanguage: {lang}\n\n')
         for k, (a, z, t) in enumerate(cues, 1): f.write(f'{k}\n{ts(a)} --> {ts(z)}\n{t}\n\n')
-    norm = os.path.join(out, 'mix_norm.wav'); mp4 = os.path.join(out, 'b02_integrazione_ciclica.mp4')
+    norm = os.path.join(out, 'mix_norm.wav'); mp4 = os.path.join(out, f'{stem}.mp4')
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', raw, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '48000', norm], check=True)
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', video, '-i', norm, '-i', vtt, '-map', '0:v', '-map', '1:a', '-map', '2:s', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18',
                     '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-c:s', 'mov_text',
-                    '-metadata:s:s:0', 'language=ita', '-shortest', '-movflags', '+faststart', mp4], check=True)
+                    '-metadata:s:s:0', 'language=' + ('eng' if lang == 'en' else 'ita'), '-shortest', '-movflags', '+faststart', mp4], check=True)
     ov = sum(1 for i in range(1, len(cues)) if cues[i][0] < cues[i - 1][1] - 1e-6)
     print(f'{mp4}: {len(cues)} caption cues (overlaps {ov}), voice cues {len(L["beats"])}')
 

@@ -1,0 +1,164 @@
+WEBVTT
+Kind: captions
+Language: en
+
+1
+00:00:01.507 --> 00:00:03.700
+This shape has an area of minus two.
+
+2
+00:00:03.700 --> 00:00:05.570
+Not two: minus two.
+
+3
+00:00:05.570 --> 00:00:09.290
+But how can an area be negative?
+
+4
+00:00:10.985 --> 00:00:12.265
+Let's rewind.
+
+5
+00:00:12.265 --> 00:00:17.700
+A square of side one, built on two vectors: e one, in red, and e two, in blue.
+
+6
+00:00:17.700 --> 00:00:21.060
+Going from e one to e two, we turn counterclockwise.
+
+7
+00:00:21.060 --> 00:00:24.120
+Keep an eye on that direction.
+
+8
+00:00:25.140 --> 00:00:33.030
+The determinant measures two things at once: how much the matrix stretches areas, and whether it keeps this direction.
+
+9
+00:00:33.030 --> 00:00:34.395
+For now nothing changes.
+
+10
+00:00:34.395 --> 00:00:37.000
+Determinant: one.
+
+11
+00:00:37.970 --> 00:00:39.575
+Now apply A of t.
+
+12
+00:00:39.575 --> 00:00:46.920
+As t grows, the first column shrinks: e one pulls back toward the origin, and the area shrinks with it.
+
+13
+00:00:47.770 --> 00:00:49.665
+Let's pause for a moment.
+
+14
+00:00:49.665 --> 00:00:53.640
+If e one goes all the way to zero, what happens to the square?
+
+15
+00:00:56.480 --> 00:00:58.580
+It flattens into a segment.
+
+16
+00:00:58.580 --> 00:01:00.710
+Zero area, zero determinant.
+
+17
+00:01:00.710 --> 00:01:06.530
+At this instant the matrix has lost a dimension: its rank is one.
+
+18
+00:01:07.425 --> 00:01:10.690
+Then e one comes back, but on the other side.
+
+19
+00:01:10.690 --> 00:01:17.330
+The square opens up again and shows us its back: now, from e one to e two, we turn clockwise.
+
+20
+00:01:18.360 --> 00:01:20.935
+That is what minus two means.
+
+21
+00:01:20.935 --> 00:01:24.765
+Two is the area factor: the shape is twice as large.
+
+22
+00:01:24.765 --> 00:01:28.210
+The minus sign says the direction has been reversed.
+
+23
+00:01:28.210 --> 00:01:33.770
+And it is not a camera trick: the camera always stayed above the plane.
+
+24
+00:01:34.935 --> 00:01:37.395
+Could we have avoided the flattening?
+
+25
+00:01:37.395 --> 00:01:38.605
+No.
+
+26
+00:01:38.605 --> 00:01:45.115
+The determinant varies continuously: to go from plus one to minus two, it must pass through zero.
+
+27
+00:01:45.115 --> 00:01:50.770
+Any continuous path, not just this one, goes through a matrix that flattens the plane.
+
+28
+00:01:52.080 --> 00:01:55.565
+Careful, though: flipping is not rotating.
+
+29
+00:01:55.565 --> 00:02:00.775
+A half turn seems to put the square upside down, but the direction stays counterclockwise.
+
+30
+00:02:00.775 --> 00:02:04.900
+Determinant: plus one.
+
+31
+00:02:05.890 --> 00:02:07.105
+Now you try.
+
+32
+00:02:07.105 --> 00:02:10.945
+This matrix has one and two in the first row, two and one in the second.
+
+33
+00:02:10.945 --> 00:02:13.485
+What is the sign of its determinant?
+
+34
+00:02:13.485 --> 00:02:15.140
+And the area?
+
+35
+00:02:19.535 --> 00:02:21.020
+Let's watch.
+
+36
+00:02:21.020 --> 00:02:25.345
+Along the way the plane flattens again, then opens up reversed.
+
+37
+00:02:25.345 --> 00:02:28.900
+One times one, minus two times two: minus three.
+
+38
+00:02:28.900 --> 00:02:31.550
+The area triples, and the direction is reversed.
+
+39
+00:02:33.040 --> 00:02:38.160
+The absolute value of the determinant tells how much the area changes.
+
+40
+00:02:38.160 --> 00:02:41.230
+The sign tells whether the plane has been flipped.
+

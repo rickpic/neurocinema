@@ -2,11 +2,14 @@
 usage: asr_check.py SPEC_JSON SPEECH_DIR [--out report.json]"""
 import json, os, re, sys, unicodedata, argparse
 SNAP = os.path.expanduser('~/NeuroCinema/runtime/omnivoice/hf/hub/models--mlx-community--whisper-large-v3-turbo/snapshots/a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb')
+LANG = os.environ.get('ASR_LANG', 'it')  # 'en' for the English cuts
+NUM_EN = {'0':'zero','1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine','10':'ten'}
 NUM = {'0':'zero','1':'uno','2':'due','3':'tre','4':'quattro','5':'cinque','6':'sei','7':'sette','8':'otto','9':'nove','10':'dieci'}
 def norm(s):
     s = unicodedata.normalize('NFKD', s.lower()); s = ''.join(c for c in s if not unicodedata.combining(c))
     s = re.sub(r"[’'`]", ' ', s); s = re.sub(r'[^a-z0-9 ]+', ' ', s)
-    return [NUM.get(w, w) for w in s.split()]
+    m = NUM_EN if LANG == 'en' else NUM
+    return [m.get(w, w) for w in s.split()]
 def wer(ref, hyp):
     d = list(range(len(hyp) + 1))
     for i, r in enumerate(ref, 1):
@@ -19,7 +22,7 @@ def transcribe(path):
     global _model
     from mlx_audio.stt.utils import load_model
     if _model is None: _model = load_model(SNAP)
-    r = _model.generate(path, language='it')
+    r = _model.generate(path, language=LANG)
     return r.text.strip()
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('spec'); ap.add_argument('dir'); ap.add_argument('--out'); a = ap.parse_args()

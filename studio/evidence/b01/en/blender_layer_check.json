@@ -1,0 +1,29 @@
+{
+ "checks": {
+  "all_frames_rendered": {
+   "pass": true,
+   "detail": "4915 logged, 4915 images, 4915 expected; missing []"
+  },
+  "same_parameters": {
+   "pass": true,
+   "detail": "map and parameter per frame equal to the three.js log"
+  },
+  "vertices_equal_M_v": {
+   "pass": true,
+   "detail": "max |vertex - M v| = 1.19e-07 (float32)"
+  },
+  "projection_matches_2d_layer": {
+   "pass": true,
+   "detail": "max |Blender px - three.js px| = 0.010 px"
+  },
+  "winding_equals_sign_det": {
+   "pass": true,
+   "detail": "bad frames []"
+  },
+  "pixels_show_correct_face": {
+   "pass": true,
+   "detail": "3721 frames x 5 points, classes {'back': 7077, 'none': 3754, 'front': 7774}; opposite face in 0 frames []; plate not visible at any point in 0 frames []"
+  }
+ },
+ "pass": true
+}

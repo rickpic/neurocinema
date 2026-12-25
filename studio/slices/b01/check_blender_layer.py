@@ -22,7 +22,8 @@ def M(f):
 def main(log_path, bdir, out):
     L = json.load(open(log_path)); T = L['frames']
     B = {}
-    for p in glob.glob(os.path.join(bdir, 'blender_log_*.json')):
+    # oldest first: a frame re-rendered later (new voice timing, EN cut built on the IT frames) overrides the earlier entry
+    for p in sorted(glob.glob(os.path.join(bdir, '*blender_log_*.json')), key=os.path.getmtime):
         for f in json.load(open(p))['frames']: B[f['i']] = f
     imgs = sorted(glob.glob(os.path.join(bdir, 'frames', '*.jpg')))
     c = {}; missing = [k for k in range(len(T)) if k not in B]

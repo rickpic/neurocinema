@@ -11,7 +11,10 @@ import sympy as sp
 import steps as S
 
 BG, INK, DIM, TEAL, AMBER, RED = '#04060b', '#eef2f9', '#8e9bb5', '#3fe0bb', '#ffad45', '#ff6b7d'
-NARR = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'narration.json')))
+LANG = os.environ.get('B02_LANG', 'it')  # 'en': English narration and on-screen words (formulas are shared)
+NARR = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'narration_en.json' if LANG == 'en' else 'narration.json')))
+TX = {'name': 'Cyclic integration by parts', 'ok': 'verified with SymPy', 'when': 'it works when the factors reproduce themselves:', 'try': 'YOUR TURN', 'close': 'When an integral comes back, do not start over: solve for it.'} if LANG == 'en' else \
+     {'name': 'Integrazione per parti ciclica', 'ok': 'verificato con SymPy', 'when': 'funziona quando i fattori si riproducono:', 'try': 'PROVA TU', 'close': 'Quando un integrale ritorna, non ripartire da capo: risolvi per lui.'}
 SPEECH = os.environ['B02_SPEECH']; LEAD, TAIL = 0.45, 0.8; PAUSE = {'exercise': 5.0, 'hook': 1.2, 'cycle': 1.2, 'close': 2.0}
 D = S.display()
 def line(k): return D[k]
@@ -34,7 +37,7 @@ class B02(Scene):
             b = next(x for x in beats if x['beat'] == beat)
             if anims: self.play(*anims, run_time=rt)
             self.wait(max(0.05, starts[beat] + b['dur'] - self.renderer.time))
-        title = self.T('NEUROCINEMA · B02', 18).to_corner(UL, buff=0.5); name = self.T('Integrazione per parti ciclica', 30, INK).next_to(title, DOWN, aligned_edge=LEFT, buff=0.12)
+        title = self.T('NEUROCINEMA · B02', 18).to_corner(UL, buff=0.5); name = self.T(TX['name'], 30, INK).next_to(title, DOWN, aligned_edge=LEFT, buff=0.12)
         self.add(title, name)
         # hook: the equation where the integral comes back, then cleared
         begin('hook'); hook = self.M(line('substitute'), 54)
@@ -56,20 +59,20 @@ class B02(Scene):
         self.play(FadeOut(L5), TransformMatchingTex(L3, L6), run_time=1.0)
         run('collect', FadeIn(L7, shift=DOWN * 0.2), rt=1.0)
         begin('solve'); L8 = self.M(line('solve'), 56).move_to(UP * 0.4); box = SurroundingRectangle(L8, color=TEAL, buff=0.25, corner_radius=0.12)
-        V = self.M(VERIFY, 40, DIM).move_to(DOWN * 1.4); ok = self.T('verificato con SymPy', 22, TEAL).next_to(V, DOWN, buff=0.25)
+        V = self.M(VERIFY, 40, DIM).move_to(DOWN * 1.4); ok = self.T(TX['ok'], 22, TEAL).next_to(V, DOWN, buff=0.25)
         run('solve', FadeOut(L6), TransformMatchingTex(L7, L8), Create(box), FadeIn(V), FadeIn(ok), rt=1.6)
         # the trap: switching the choice gives an identity
         begin('trap'); keep = VGroup(L8, box); self.play(keep.animate.scale(0.6).to_edge(UP, buff=1.4), FadeOut(V), FadeOut(ok), run_time=0.8)
         tr1 = self.M(D['trap_choice'], 34, DIM).move_to(UP * 0.4); tr2 = self.M(TRAP, 50).next_to(tr1, DOWN, buff=0.45)
         tr3 = self.M(D['trap_back'], 46).next_to(tr2, DOWN, buff=0.45); cross = Cross(tr3, stroke_color=RED, stroke_width=5)
         run('trap', FadeIn(tr1), FadeIn(tr2), FadeIn(tr3, shift=DOWN * 0.2), Create(cross), rt=1.8)
-        begin('when'); when = VGroup(self.T('funziona quando i fattori si riproducono:', 28, INK), self.M(D['when'], 44)).arrange(DOWN, buff=0.35).move_to(DOWN * 0.4)
+        begin('when'); when = VGroup(self.T(TX['when'], 28, INK), self.M(D['when'], 44)).arrange(DOWN, buff=0.35).move_to(DOWN * 0.4)
         run('when', FadeOut(VGroup(tr1, tr2, tr3, cross)), FadeIn(when, shift=UP * 0.2))
-        begin('exercise'); q = self.M(TRANSFER_Q, 54).move_to(DOWN * 0.2); tag = self.T('PROVA TU', 20, AMBER).next_to(q, UP, buff=0.5)
+        begin('exercise'); q = self.M(TRANSFER_Q, 54).move_to(DOWN * 0.2); tag = self.T(TX['try'], 20, AMBER).next_to(q, UP, buff=0.5)
         run('exercise', FadeOut(when), FadeOut(keep), FadeIn(tag), Write(q))
         begin('answer'); a = self.M(TRANSFER_A, 48).move_to(DOWN * 0.2); run('answer', TransformMatchingTex(q, a), FadeOut(tag))
-        begin('close'); c = self.T('Quando un integrale ritorna, non ripartire da capo: risolvi per lui.', 32, INK).move_to(DOWN * 0.2)
+        begin('close'); c = self.T(TX['close'], 32, INK).move_to(DOWN * 0.2)
         run('close', FadeOut(a), FadeIn(c))
         self.play(FadeOut(c), FadeOut(title), FadeOut(name), run_time=0.8)
         for b in beats: b['t0'] = round(starts[b['beat']], 4); b['say'] = round(starts[b['beat']] + LEAD, 4)
-        json.dump({'beats': beats, 'shown': self.shown, 'duration': round(self.renderer.time, 4), 'fps': config.frame_rate}, open(os.environ['B02_LOG'], 'w'), ensure_ascii=False, indent=1)
+        json.dump({'lang': LANG, 'beats': beats, 'shown': self.shown, 'duration': round(self.renderer.time, 4), 'fps': config.frame_rate}, open(os.environ['B02_LOG'], 'w'), ensure_ascii=False, indent=1)

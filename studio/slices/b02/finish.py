@@ -15,6 +15,7 @@ def main(log, speech, video, out):
     L = json.load(open(log)); here = os.path.dirname(os.path.abspath(__file__)); lang = L.get('lang', 'it')
     N = {n['id']: n for n in json.load(open(os.path.join(here, 'narration_en.json' if lang == 'en' else 'narration.json')))}
     stem = 'b02_cyclic_integration' if lang == 'en' else 'b02_integrazione_ciclica'
+    if L.get('format') == 'vertical': stem += '_9x16'
     n = int((L['duration'] + 1) * SR); voice = np.zeros(n); cues = []
     for b in L['beats']:
         x = read(os.path.join(speech, b['id'] + '.wav')); i = int(round(b['say'] * SR)); voice[i:i + len(x)] += x[:n - i]

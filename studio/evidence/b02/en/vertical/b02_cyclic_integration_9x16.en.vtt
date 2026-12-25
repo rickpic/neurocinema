@@ -1,0 +1,120 @@
+WEBVTT
+Kind: captions
+Language: en
+
+1
+00:00:01.180 --> 00:00:04.745
+Integration by parts should make things simpler.
+
+2
+00:00:04.745 --> 00:00:09.525
+Here, after two steps, we get back exactly the integral we started from.
+
+3
+00:00:09.525 --> 00:00:11.380
+It looks like a dead end.
+
+4
+00:00:11.380 --> 00:00:13.570
+It is actually the solution.
+
+5
+00:00:16.247 --> 00:00:19.142
+We want the integral of e to the x times sine of x.
+
+6
+00:00:19.142 --> 00:00:20.877
+Let's call it I.
+
+7
+00:00:21.977 --> 00:00:27.497
+By parts: we differentiate the sine and integrate e to the x, which stays itself.
+
+8
+00:00:27.497 --> 00:00:32.397
+We get e to the x sine of x, minus the integral of e to the x cosine of x.
+
+9
+00:00:33.472 --> 00:00:37.567
+The new integral is no simpler: it is its twin, with the cosine.
+
+10
+00:00:37.567 --> 00:00:38.937
+Let's call it J.
+
+11
+00:00:39.868 --> 00:00:44.338
+Same choice for J: differentiate the cosine, integrate the exponential.
+
+12
+00:00:44.338 --> 00:00:52.103
+Watch the sign, which flips twice: J equals e to the x cosine of x, plus the integral we started from.
+
+13
+00:00:53.090 --> 00:00:55.390
+There it is: I appears again inside J.
+
+14
+00:00:55.390 --> 00:00:57.763
+We have not gone backwards.
+
+15
+00:00:57.763 --> 00:00:59.230
+We have an equation.
+
+16
+00:01:02.120 --> 00:01:03.250
+Substitute J.
+
+17
+00:01:03.250 --> 00:01:07.490
+I appears on both sides, with opposite signs: move it all to the left.
+
+18
+00:01:07.490 --> 00:01:11.410
+Two I equals e to the x, times sine minus cosine.
+
+19
+00:01:12.465 --> 00:01:15.760
+Divide by two, and only now add the constant.
+
+20
+00:01:15.760 --> 00:01:20.650
+Check: differentiating the result gives back e to the x times sine of x.
+
+21
+00:01:21.658 --> 00:01:22.853
+One warning.
+
+22
+00:01:22.853 --> 00:01:25.383
+The second time, the choice must be the same.
+
+23
+00:01:25.383 --> 00:01:32.003
+If we differentiated the exponential instead, we would get I equals I: true, but useless.
+
+24
+00:01:32.905 --> 00:01:34.260
+When does it work?
+
+25
+00:01:34.260 --> 00:01:43.325
+When both factors reproduce themselves, under differentiation or integration: exponentials times sines and cosines.
+
+26
+00:01:43.325 --> 00:01:46.170
+After two steps you are back where you started.
+
+27
+00:01:47.147 --> 00:01:51.897
+Now you try: the integral of e to the two x times cosine of three x.
+
+28
+00:01:57.817 --> 00:02:06.037
+The same cycle gives: e to the two x, times two cosine of three x plus three sine of three x, all over thirteen, plus C.
+
+29
+00:02:07.108 --> 00:02:11.403
+When an integral comes back, do not start over: solve for it.
+

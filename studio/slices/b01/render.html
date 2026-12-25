@@ -211,7 +211,10 @@ function screenWinding(V) {
 const toScreen = ([x, y], z = TILE_Z) => { const v = new THREE.Vector3(x, y, z).project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
 
 // ---------- 2D overlay (typography, matrix, graph, captions) ----------
-const out = document.getElementById('out'), g2 = out.getContext('2d'); out.width = Math.round(W * SCALE); out.height = Math.round(H * SCALE);
+// ?format=vertical: 9:16 cut (720x1280 layout units). The 3D picture is a fixed crop of the 16:9 frame (CROP, layout units of the 16:9 layout),
+// placed at y = V3Y, so the Blender frames of the 16:9 cut are reused unchanged; everything 2D is laid out again for a phone screen.
+const VERT = q.get('format') === 'vertical', VW = 720, VH = 1280, CROP = { x: 50, y: 100, w: 720, h: 520 }, V3Y = 150;
+const out = document.getElementById('out'), g2 = out.getContext('2d'); out.width = Math.round((VERT ? VW : W) * SCALE); out.height = Math.round((VERT ? VH : H) * SCALE);
 const SANS = P.sans, SERIF = P.serif;
 const fmt = x => (Math.abs(x) < 0.005 ? 0 : x).toFixed(2).replace('-', '−').replace('.', T.dec);
 function text(s, x, y, { size = 24, font = SANS, color = P.ink, align = 'left', weight = 500, italic = false, alpha = 1 } = {}) {
@@ -272,7 +275,7 @@ function overlay(s, st, M, geo) {
 const CHAPTER = T.CH;
 const MNAME = { A: ['A(t)', 't', 'det A(t) = 1 − t − 2t²', v => 1 - v - 2 * v * v, -2.3], R: ['R(θ)', 'θ', 'det R(θ) = 1', () => 1, -2.3], Q: ['M(s)', 's', 'det M(s) = 1 − 4s²', v => 1 - 4 * v * v, -3.3] };
 function tracked(str, x, y, size, color, alpha, sp = 2.2, weight = 600) { g2.globalAlpha = alpha; g2.font = `${weight} ${size}px ${SANS}`; g2.fillStyle = color; g2.textAlign = 'left'; g2.letterSpacing = `${sp}px`; g2.fillText(str, x, y); g2.letterSpacing = '0px'; g2.globalAlpha = 1; }
-const SUBS = (() => { const out = []; g2.font = `500 25px ${SANS}`; const MAXW = 900;
+const SUBS = (() => { const out = []; g2.font = `500 ${VERT ? 30 : 25}px ${SANS}`; const MAXW = VERT ? 610 : 900;
   const wrap = toks => { const lines = []; let cur = ''; for (const w of toks) { const nx = cur ? cur + ' ' + w : w; if (g2.measureText(nx).width > MAXW && cur) { lines.push(cur); cur = w; } else cur = nx; } lines.push(cur); return lines; };
   for (const b of beats) { const toks = b.text.split(' '), W8 = b.meta.words; if (W8.length !== toks.length) throw new Error('subtitle/word mismatch ' + b.id);
     let start = 0; const chunks = [];
@@ -342,6 +345,67 @@ function overlayCinema(s, st, M, geo) {
     g2.shadowColor = 'rgba(0,0,0,0.9)'; g2.shadowBlur = 8; ch.lines.forEach((l, i) => text(l, W / 2, y0 + 34 * i, { size: 25, align: 'center', color: P.cap, alpha: k })); g2.shadowBlur = 0; }
   if (P.grain && !OVERLAY_ONLY) grain(s);
 }
+
+// ---------- 9:16 layout: title, 3D window (crop of the 16:9 frame), subtitles, card ----------
+const BGV = '4,6,11';
+function overlayVertical(s, st, M, geo) {
+  const d = det(M), a = st.fade, kEnd = clamp01((s - B.close.t0 - 0.2) / 0.9), Y1 = V3Y + CROP.h;
+  const tv = ([x, y]) => [x - CROP.x, y - CROP.y + V3Y];
+  if (!OVERLAY_ONLY) { g2.fillStyle = `rgb(${BGV})`; g2.fillRect(0, 0, VW, VH); g2.drawImage(renderer.domElement, CROP.x * SCALE, CROP.y * SCALE, CROP.w * SCALE, CROP.h * SCALE, 0, V3Y, CROP.w, CROP.h);
+    if (a < 1) { g2.fillStyle = `rgba(${P.fade},${1 - a})`; g2.fillRect(0, V3Y, VW, CROP.h); } }
+  // background outside the 3D window, feathered into it (the crop has no hard edge)
+  g2.fillStyle = `rgb(${BGV})`; g2.fillRect(0, 0, VW, V3Y); g2.fillRect(0, Y1, VW, VH - Y1);
+  for (const [y0, y1] of [[V3Y + 90, V3Y], [Y1 - 110, Y1]]) { const gr = g2.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, `rgba(${BGV},0)`); gr.addColorStop(1, `rgba(${BGV},1)`); g2.fillStyle = gr; g2.fillRect(0, Math.min(y0, y1), VW, Math.abs(y1 - y0)); }
+  for (const [x0, x1] of [[60, 0], [VW - 60, VW]]) { const gr = g2.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, `rgba(${BGV},0)`); gr.addColorStop(1, `rgba(${BGV},0.85)`); g2.fillStyle = gr; g2.fillRect(Math.min(x0, x1), V3Y, 60, CROP.h); }
+  // 3D-anchored labels, in the coordinates of the crop
+  g2.save(); g2.beginPath(); g2.rect(0, V3Y, VW, CROP.h); g2.clip();
+  const lab = (c, s1, col) => { if (Math.hypot(...c) < 0.05) return; const [x, y] = tv(toScreen([c[0] * 1.08 + 0.02, c[1] * 1.08 + 0.02])); text(s1, x + 6, y - 6, { size: 24, font: SERIF, italic: true, color: col, alpha: a * (1 - kEnd) }); };
+  const id0 = st.map === 'R' ? st.theta === 0 : st.t === 0, pre = { A: 'A', R: 'R', Q: 'M' }[st.map];
+  lab(geo.c1, id0 ? 'e₁' : pre + 'e₁', E1C); lab(geo.c2, id0 ? 'e₂' : pre + 'e₂', E2C);
+  { const k = clamp01((s - CUE.doppio + 0.4) / 0.5) * clamp01((B.meaning.t1 - s) / 0.5); if (k > 0 && st.map === 'A') { g2.globalAlpha = k * a; g2.setLineDash([7, 7]); g2.strokeStyle = P.dim; g2.lineWidth = 2; g2.beginPath();
+    SQUARE.forEach((v, i) => { const [x, y] = tv(toScreen(v, 0.01)); i ? g2.lineTo(x, y) : g2.moveTo(x, y); }); g2.closePath(); g2.stroke(); g2.setLineDash([]); g2.globalAlpha = 1;
+    const [gx, gy] = tv(toScreen([0.5, 0.5], 0.01)), [ix, iy] = tv(toScreen([-0.5, 1.0])); text(T.a1, gx, gy + 8, { size: 24, font: SERIF, italic: true, color: P.dim, align: 'center', alpha: k * a }); text(T.a2, ix, iy + 8, { size: 28, font: SERIF, italic: true, color: P.ink, align: 'center', alpha: k * a }); } }
+  g2.restore();
+  // title block
+  tracked('NEUROCINEMA · B01', 44, 64, 14, P.faint, 0.9, 3);
+  text(T.title, 44, 104, { size: 32, font: SERIF, color: P.ink, alpha: 0.92 });
+  // card below the 3D window: chapter, live matrix and parameter on the left, determinant on the right, graph across
+  const HOOK = st.beat === 'hook', CX = 36, CW = VW - 72, CY = 790, CH = HOOK || st.quiz ? 236 : 440, L = CX + 30, RX = CX + CW - 30;
+  g2.save(); g2.globalAlpha = a; g2.fillStyle = 'rgba(9,13,23,0.9)'; g2.strokeStyle = 'rgba(150,170,210,0.18)'; g2.lineWidth = 1; g2.beginPath(); g2.roundRect(CX, CY, CW, CH, 20); g2.fill(); g2.stroke(); g2.restore();
+  const idx = beats.findIndex(b => b.beat === st.beat);
+  tracked(`${String(idx + 1).padStart(2, '0')} — ${CHAPTER[st.beat].toUpperCase()}`, L, CY + 42, 14, P.dim, a, 2.6);
+  const MN = MNAME[st.map]; text(st.quiz ? 'B' : MN[0], L, CY + 112, { size: 28, font: SERIF, italic: true, color: P.ink, alpha: a });
+  text('=', L + 72, CY + 112, { size: 26, font: SERIF, color: P.dim, alpha: a });
+  { const x = L + 104, y = CY + 94, cw = 92, rh = 40; g2.globalAlpha = a; g2.strokeStyle = P.bracket; g2.lineWidth = 1.6;
+    for (const sg of [-1, 1]) { const bx = sg < 0 ? x : x + 2 * cw + 16; g2.beginPath(); g2.moveTo(bx - sg * 8, y - 28); g2.lineTo(bx, y - 28); g2.lineTo(bx, y + rh + 12); g2.lineTo(bx - sg * 8, y + rh + 12); g2.stroke(); }
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) text(st.quiz ? ['1', '2', '2', '1'][2 * r + c] : fmt(M[r][c]), x + 8 + cw * c + cw / 2, y + rh * r, { size: 26, font: SERIF, align: 'center', color: c === 0 ? P.col1 : P.col2, alpha: a }); g2.globalAlpha = 1; }
+  text(st.quiz ? T.quiz : st.map === 'R' ? `θ = ${Math.round(st.theta * 180 / Math.PI)}°` : st.map === 'Q' ? `s = ${fmt(st.t)}  ·  ${T.IB}` : `t = ${fmt(st.t)}`, L, CY + 200, { size: 22, font: SERIF, italic: true, color: P.dim, alpha: a });
+  tracked(T.DET, RX - 150, CY + 42, 14, P.dim, a, 2.6);
+  text(st.quiz ? '?' : fmt(d), RX, CY + 140, { size: 68, weight: 600, font: P.bigFont, color: st.quiz ? P.ink : detCol(d), align: 'right', alpha: a });
+  const rk = rank(M), SOLVED = st.map === 'Q' && st.t === 1 && !st.quiz;
+  if (!st.quiz && !HOOK) text(SOLVED ? T.solved : rk === 1 ? T.rank1area : (d < -0.005 ? T.inv : T.keep), RX, CY + 200, { size: 20, color: rk === 1 ? P.zero : detCol(d), align: 'right', alpha: a * 0.9 });
+  if (!st.quiz && !HOOK) { g2.globalAlpha = a; g2.fillStyle = 'rgba(150,170,210,0.16)'; g2.fillRect(L, CY + 226, CW - 60, 1); g2.globalAlpha = 1;
+    const X0 = L + 30, Y0 = CY + 290, GW = CW - 120, GH = 120, ymax = 1.3, ymin = MN[4]; const px = u => X0 + u * GW, py = v => Y0 + (ymax - v) / (ymax - ymin) * GH;
+    text(MN[2], L, CY + 262, { size: 18, font: SERIF, italic: true, color: P.faint, alpha: a });
+    g2.globalAlpha = a; g2.strokeStyle = P.axis; g2.lineWidth = 1; g2.beginPath(); g2.moveTo(px(0), py(0)); g2.lineTo(px(1), py(0)); g2.stroke();
+    g2.setLineDash([2, 4]); g2.beginPath(); g2.moveTo(px(0), py(1)); g2.lineTo(px(1), py(1)); g2.moveTo(px(0), py(MN[4] + 0.3)); g2.lineTo(px(1), py(MN[4] + 0.3)); g2.stroke(); g2.setLineDash([]); g2.globalAlpha = 1;
+    for (const [v, l] of st.map === 'Q' ? [[1, '1'], [0, '0'], [-3, '−3']] : [[1, '1'], [0, '0'], [-2, '−2']]) text(l, X0 - 10, py(v) + 5, { size: 15, color: P.faint, align: 'right', alpha: a });
+    text(MN[1], px(1) + 12, py(0) + 5, { size: 17, font: SERIF, italic: true, color: P.faint, alpha: a });
+    text(st.map === 'R' ? 'π' : '1', px(1), py(0) + 22, { size: 14, color: P.faint, align: 'center', alpha: a });
+    const u = st.map === 'R' ? st.theta / Math.PI : st.t, f = MN[3];
+    g2.globalAlpha = a * 0.35; g2.lineWidth = 2; g2.strokeStyle = P.curve; g2.beginPath(); for (let i = 0; i <= 100; i++) { const v = i / 100; i ? g2.lineTo(px(v), py(f(v))) : g2.moveTo(px(v), py(f(v))); } g2.stroke();
+    g2.globalAlpha = a; g2.lineWidth = 3; g2.strokeStyle = st.map === 'R' ? P.pos : P.curve; g2.beginPath(); for (let i = 0; i <= 100; i++) { const v = u * i / 100; i ? g2.lineTo(px(v), py(f(v))) : g2.moveTo(px(v), py(f(v))); } g2.stroke();
+    if (st.map !== 'R') { const k = pulse(s, CUE.zero, 2.4); g2.strokeStyle = P.zero; g2.lineWidth = 1.5 + 1.5 * k; g2.beginPath(); g2.arc(px(0.5), py(0), 5 + 9 * k, 0, 7); g2.stroke(); }
+    g2.shadowColor = detCol(d); g2.shadowBlur = 14; g2.fillStyle = detCol(d); g2.beginPath(); g2.arc(px(u), py(d), 8, 0, 7); g2.fill(); g2.shadowBlur = 0; g2.globalAlpha = 1; }
+  // end card: the picture recedes, the two rules come forward over the 3D window
+  if (kEnd > 0) { g2.fillStyle = `rgba(4,6,11,${0.84 * kEnd})`; g2.fillRect(0, V3Y, VW, CROP.h); const y = 380, e = 1 - Math.pow(1 - kEnd, 3);
+    text(T.sign, 60, y - 8 * (1 - e), { size: 36, font: SERIF, color: P.ink, alpha: kEnd }); text(T.orient, 60, y + 50 - 8 * (1 - e), { size: 36, font: SERIF, color: P.neg, alpha: kEnd });
+    text('|det|', 60, y + 130 - 8 * (1 - e), { size: 36, font: SERIF, color: P.ink, alpha: kEnd }); text(T.fac, 60, y + 180 - 8 * (1 - e), { size: 36, font: SERIF, color: P.pos, alpha: kEnd }); }
+  // subtitles between the 3D window and the card
+  const ch = SUBS.find(c => s >= c.a && s < c.b);
+  if (ch) { const k = clamp01((s - ch.a) / 0.18) * clamp01((ch.b - s) / 0.18), y0 = 712 - 19 * (ch.lines.length - 1);
+    g2.shadowColor = 'rgba(0,0,0,0.9)'; g2.shadowBlur = 8; ch.lines.forEach((l, i) => text(l, VW / 2, y0 + 38 * i, { size: 30, align: 'center', color: P.cap, alpha: k })); g2.shadowBlur = 0; }
+}
 // film grain: deterministic per frame (seeded), very low amplitude
 const GR = document.createElement('canvas'); GR.width = 320; GR.height = 180; const gctx = GR.getContext('2d'); const gimg = gctx.createImageData(320, 180);
 function grain(s) { let seed = (Math.round(s * 30) * 2654435761) >>> 0; const r = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
@@ -351,7 +415,7 @@ function grain(s) { let seed = (Math.round(s * 30) * 2654435761) >>> 0; const r 
 // ---------- frame ----------
 function frame(s) {
   const st = stateAt(s); const M = matOf(st); const el = placeCamera(s, st, M); MARK = Math.max(pulse(s, CUE.verso - 0.2, 2.6), pulse(s, CUE.orario - 0.2, 2.6), pulse(s, CUE.rotv - 0.2, 2.6)); const geo = applyMap(M);
-  if (OVERLAY_ONLY) { g2.setTransform(1, 0, 0, 1, 0, 0); g2.clearRect(0, 0, out.width, out.height); } else renderer.render(scene, cam); g2.setTransform(SCALE, 0, 0, SCALE, 0, 0); (S.persp ? overlayCinema : overlay)(s, st, M, geo); return { st, M, geo, el };
+  if (OVERLAY_ONLY) { g2.setTransform(1, 0, 0, 1, 0, 0); g2.clearRect(0, 0, out.width, out.height); } else renderer.render(scene, cam); g2.setTransform(SCALE, 0, 0, SCALE, 0, 0); (VERT ? overlayVertical : S.persp ? overlayCinema : overlay)(s, st, M, geo); return { st, M, geo, el };
 }
 window.__b01 = { beats, DUR, stateAt, frame };
 log(`durata ${DUR.toFixed(2)} s; battute ${beats.map(b => b.beat + '@' + b.t0.toFixed(2)).join(' ')}`);
@@ -375,7 +439,7 @@ else {
   }
   const audio = beats.map(b => ({ id: b.id, beat: b.beat, at: +b.say.toFixed(4), dur: b.meta.duration, file: `${SPEECH}/${b.id}.wav` }));
   const collapse = frames.find(f => f.map === 'A' && f.t === 0.5)?.s ?? null; const singular = [collapse, frames.find(f => f.map === 'Q' && f.t === 0.5)?.s ?? null];
-  await fetch(`/save?path=${OUT}/log.json`, { method: 'POST', body: JSON.stringify({ scene: 'b01-negative-determinant', lang: LANG, fps: FPS, duration: DUR, beats: beats.map(({ meta, ...b }) => b), audio, collapse_s: collapse, singular_s: singular, samples, frames, width: out.width, height: out.height, window: [FROM, TO ?? DUR], front_face: S.front, back_face: S.back }) });
+  await fetch(`/save?path=${OUT}/log.json`, { method: 'POST', body: JSON.stringify({ scene: 'b01-negative-determinant', lang: LANG, format: VERT ? { vertical: true, crop_px: [CROP.x, CROP.y, CROP.w, CROP.h].map(v => Math.round(v * SCALE)), at_px: [0, Math.round(V3Y * SCALE)] } : null, fps: FPS, duration: DUR, beats: beats.map(({ meta, ...b }) => b), audio, collapse_s: collapse, singular_s: singular, samples, frames, width: out.width, height: out.height, window: [FROM, TO ?? DUR], front_face: S.front, back_face: S.back }) });
   document.title = 'B01 DONE'; log(`catturati ${n} fotogrammi`);
 }
 </script>

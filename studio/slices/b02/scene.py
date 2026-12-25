@@ -15,6 +15,14 @@ LANG = os.environ.get('B02_LANG', 'it')  # 'en': English narration and on-screen
 NARR = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'narration_en.json' if LANG == 'en' else 'narration.json')))
 TX = {'name': 'Cyclic integration by parts', 'ok': 'verified with SymPy', 'when': 'it works when the factors reproduce themselves:', 'try': 'YOUR TURN', 'close': 'When an integral comes back, do not start over: solve for it.'} if LANG == 'en' else \
      {'name': 'Integrazione per parti ciclica', 'ok': 'verificato con SymPy', 'when': 'funziona quando i fattori si riproducono:', 'try': 'PROVA TU', 'close': 'Quando un integrale ritorna, non ripartire da capo: risolvi per lui.'}
+# B02_FORMAT=vertical (render with -r 1080,1920): 9:16 frame 8 units wide, so formula sizes stay close to the 16:9 cut;
+# anything wider than the frame is scaled to fit, side notes go above the derivation instead of to its right
+VERT = os.environ.get('B02_FORMAT') == 'vertical'
+if VERT: config.frame_width, config.frame_height = 8.0, 8.0 * 16 / 9
+def fit(m, w=0.9):
+    if VERT and m.width > w * config.frame_width: m.scale_to_fit_width(w * config.frame_width)
+    return m
+def side(g): return g.move_to(UP * 3.9) if VERT else g.to_edge(RIGHT, buff=0.7).shift(UP * 2.6)
 SPEECH = os.environ['B02_SPEECH']; LEAD, TAIL = 0.45, 0.8; PAUSE = {'exercise': 5.0, 'hook': 1.2, 'cycle': 1.2, 'close': 2.0}
 D = S.display()
 def line(k): return D[k]
@@ -23,8 +31,8 @@ VERIFY, TRAP, TRANSFER_Q, TRANSFER_A = D['verify'], D['trap'], D['transfer_q'], 
 class B02(Scene):
     def M(self, s, size=46, color=INK):
         m = MathTex(s, font_size=size, color=color, substrings_to_isolate=['I', 'J'])
-        m.set_color_by_tex('I', TEAL); m.set_color_by_tex('J', AMBER); self.shown.setdefault(self.beat, []).append(s); return m
-    def T(self, s, size=26, color=DIM): return Text(s, font='Avenir Next', font_size=size, color=color)
+        m.set_color_by_tex('I', TEAL); m.set_color_by_tex('J', AMBER); self.shown.setdefault(self.beat, []).append(s); return fit(m)
+    def T(self, s, size=26, color=DIM): return fit(Text(s, font='Avenir Next', font_size=size, color=color))
     def construct(self):
         self.camera.background_color = ManimColor(BG); self.shown = {}; self.beat = None
         dur = {n['beat']: json.load(open(os.path.join(SPEECH, n['id'] + '.json')))['duration'] for n in NARR}
@@ -46,11 +54,11 @@ class B02(Scene):
         # setup
         begin('setup'); L1 = self.M(line('def_I'), 52).move_to(UP * 1.6); run('setup', Write(L1))
         # first integration by parts, with the choice shown
-        begin('parts1'); ch1 = VGroup(self.M(D['parts_1_choice'], 34, DIM), self.M(D['parts_1_dv'], 34, DIM)).arrange(DOWN, aligned_edge=LEFT).to_edge(RIGHT, buff=0.7).shift(UP * 2.6)
+        begin('parts1'); ch1 = VGroup(self.M(D['parts_1_choice'], 34, DIM), self.M(D['parts_1_dv'], 34, DIM)).arrange(DOWN, aligned_edge=LEFT); side(ch1)
         L2 = self.M(line('parts_1'), 52).move_to(UP * 1.6); run('parts1', FadeIn(ch1), TransformMatchingTex(L1, L2))
         begin('nameJ'); L3 = self.M(line('name_J'), 52).move_to(UP * 1.6); Jdef = self.M(D['J_def'], 38).next_to(L3, DOWN, buff=0.5)
         run('nameJ', TransformMatchingTex(L2, L3), FadeIn(Jdef, shift=DOWN * 0.2), FadeOut(ch1))
-        begin('parts2'); ch2 = VGroup(self.M(D['parts_2_choice'], 34, DIM), self.M(D['parts_2_dv'], 34, DIM)).arrange(DOWN, aligned_edge=LEFT).to_edge(RIGHT, buff=0.7).shift(UP * 2.6)
+        begin('parts2'); ch2 = VGroup(self.M(D['parts_2_choice'], 34, DIM), self.M(D['parts_2_dv'], 34, DIM)).arrange(DOWN, aligned_edge=LEFT); side(ch2)
         L4 = self.M(line('parts_2'), 52).move_to(DOWN * 0.2); run('parts2', FadeIn(ch2), TransformMatchingTex(Jdef, L4))
         begin('cycle'); L5 = self.M(line('cycle'), 52).move_to(DOWN * 0.2)
         run('cycle', TransformMatchingTex(L4, L5), FadeOut(ch2))
@@ -71,8 +79,8 @@ class B02(Scene):
         begin('exercise'); q = self.M(TRANSFER_Q, 54).move_to(DOWN * 0.2); tag = self.T(TX['try'], 20, AMBER).next_to(q, UP, buff=0.5)
         run('exercise', FadeOut(when), FadeOut(keep), FadeIn(tag), Write(q))
         begin('answer'); a = self.M(TRANSFER_A, 48).move_to(DOWN * 0.2); run('answer', TransformMatchingTex(q, a), FadeOut(tag))
-        begin('close'); c = self.T(TX['close'], 32, INK).move_to(DOWN * 0.2)
+        begin('close'); c = (VGroup(*[self.T(x, 32, INK) for x in TX['close'].replace(': ', ':|').split('|')]).arrange(DOWN, buff=0.22) if VERT else self.T(TX['close'], 32, INK)).move_to(DOWN * 0.2)
         run('close', FadeOut(a), FadeIn(c))
         self.play(FadeOut(c), FadeOut(title), FadeOut(name), run_time=0.8)
         for b in beats: b['t0'] = round(starts[b['beat']], 4); b['say'] = round(starts[b['beat']] + LEAD, 4)
-        json.dump({'lang': LANG, 'beats': beats, 'shown': self.shown, 'duration': round(self.renderer.time, 4), 'fps': config.frame_rate}, open(os.environ['B02_LOG'], 'w'), ensure_ascii=False, indent=1)
+        json.dump({'lang': LANG, 'format': 'vertical' if VERT else 'landscape', 'beats': beats, 'shown': self.shown, 'duration': round(self.renderer.time, 4), 'fps': config.frame_rate}, open(os.environ['B02_LOG'], 'w'), ensure_ascii=False, indent=1)

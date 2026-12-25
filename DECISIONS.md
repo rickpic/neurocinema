@@ -162,3 +162,19 @@ Digital human realmente 3D, CGI stilizzato quasi realistico, dettagli anatomici/
     - B02 EN: `B02_LANG=en` in `scene.py` e `finish.py`; oracolo 18/18, 29 sottotitoli, 131,4 s, −16,1 LUFS. Il log italiano di B02 resta identico.
     - Uscite in `studio/evidence/b01/en/` e `studio/evidence/b02/en/`.
   - **Cattura:** con il pannello del browser visibile la cattura dello strato 2D richiede circa 5 min invece di circa 5 h. Nascosto, il browser rallenta la pagina in background.
+- D74 (25/12, Riccardo: «vai avanti con i tagli 9:16») Tagli verticali 1080×1920 di B01 e B02, in italiano e inglese.
+  - **B01: reframe dell'immagine 3D, impaginazione 2D nuova.** La lastra resta sempre fra x 339–891 e y 303–745 px del fotogramma 1920×1080, quindi basta un ritaglio fisso 1:1 di 1080×780 px da (75, 150), posto a y = 225. Si riusano i fotogrammi Blender del 16:9, senza ingrandimento e senza nuovo render 3D.
+    - `render.html?format=vertical` reimpagina tutto il resto: titolo in alto, finestra 3D con bordi sfumati, sottotitoli a 30 px fra la finestra e la scheda, scheda in basso (matrice e parametro a sinistra, determinante a destra, grafico sotto). Le etichette 3D sono riportate nelle coordinate del ritaglio.
+    - Il log registra `format.crop_px` e `at_px`, che `finish_b01_vertical.sh it|en` usa per comporre.
+    - **Controlli:** il log verticale coincide con quello 16:9 in stato, camera e proiezione su tutti i fotogrammi (4877 IT, 4915 EN); oracolo PASS; 40 sottotitoli senza sovrapposizioni; −16,2 LUFS (IT) e −16,1 LUFS (EN).
+    - Il dry run 16:9 dà ancora il log IT identico.
+  - **B02: Manim.** Con `B02_FORMAT=vertical` e `-r 1080,1920` il quadro è largo 8 unità e alto 14,2. Formule e testi più larghi del 90 % vengono ridotti, le note di scelta u/dv vanno sopra la derivazione, la frase finale va su due righe.
+    - **Controlli:** oracolo 18/18 in entrambe le lingue; 29 sottotitoli; 3875 fotogrammi (IT) e 3941 (EN). Il log 16:9 resta identico.
+    - La formula della soluzione dell'esercizio resta su una riga larga il 90 %, perché l'oracolo vuole a schermo esattamente l'espressione di SymPy.
+    - Il terzo inferiore resta vuoto, dove le app per telefono mettono i loro controlli.
+  - **Uscite:**
+    - `studio/evidence/b01/vertical/b01_determinante_negativo_9x16.mp4`
+    - `studio/evidence/b01/en/vertical/b01_negative_determinant_9x16.mp4`
+    - `studio/evidence/b02/vertical/b02_integrazione_ciclica_9x16.mp4`
+    - `studio/evidence/b02/en/vertical/b02_cyclic_integration_9x16.mp4`
+  - I PNG dello strato 2D sono stati cancellati dopo la codifica, per lo spazio su disco: si rigenerano in circa 5 min con il pannello del browser visibile.

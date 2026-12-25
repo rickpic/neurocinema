@@ -37,3 +37,4 @@ C'è un sottofondo originale procedurale (`slices/b02/music_b02.py`, stesso moto
 - Nessuna revisione di una persona.
 - La pronuncia delle formule (per esempio «e alla x») non è stata verificata all'ascolto.
 - **English (25/12, D73):** cut in `en/`, same cloned voice, English on-screen text and captions; all checks PASS (see DECISIONS D73).
+- **9:16 (25/12, D74):** vertical cuts in `vertical/` and `en/vertical/`; checks PASS (see DECISIONS D74).

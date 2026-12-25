@@ -81,3 +81,4 @@ Narrazione: `tts.py` (Kokoro) e `tts_omnivoice.py` di `avatar/tools` su `slices/
 - **Altri stili:** i controlli dell'oracolo valgono per la cattura `style=cinema`. Gli stili «rigorosa» e «grafica» usano ancora il vecchio pannello, che non conosce la mappa dell'esercizio.
 - **SceneSpec:** controllato a mano, non con un validatore JSON Schema.
 - **English (25/12, D73):** cut in `en/`, same cloned voice, English on-screen text and captions; all checks PASS (see DECISIONS D73).
+- **9:16 (25/12, D74):** vertical cuts in `vertical/` and `en/vertical/`; checks PASS (see DECISIONS D74).

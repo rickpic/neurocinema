@@ -1,0 +1,120 @@
+WEBVTT
+Kind: captions
+Language: it
+
+1
+00:00:01.305 --> 00:00:05.020
+Integrare per parti dovrebbe semplificare.
+
+2
+00:00:05.020 --> 00:00:10.665
+Qui, dopo due passaggi, ritroviamo esattamente l'integrale da cui siamo partiti.
+
+3
+00:00:10.665 --> 00:00:11.940
+Sembra un vicolo cieco.
+
+4
+00:00:11.940 --> 00:00:13.490
+È invece la soluzione.
+
+5
+00:00:16.142 --> 00:00:19.177
+Vogliamo l'integrale di e alla x per seno di x.
+
+6
+00:00:19.177 --> 00:00:20.617
+Chiamiamolo I.
+
+7
+00:00:21.495 --> 00:00:27.045
+Per parti: deriviamo il seno e integriamo e alla x, che resta sé stessa.
+
+8
+00:00:27.045 --> 00:00:31.450
+Otteniamo e alla x seno di x, meno l'integrale di e alla x coseno di x.
+
+9
+00:00:32.353 --> 00:00:37.023
+Il nuovo integrale non è più semplice: è il suo gemello, con il coseno.
+
+10
+00:00:37.023 --> 00:00:38.523
+Chiamiamolo J.
+
+11
+00:00:39.480 --> 00:00:44.690
+Stessa scelta per J: deriviamo il coseno, integriamo l'esponenziale.
+
+12
+00:00:44.690 --> 00:00:51.390
+Attenzione al segno, che cambia due volte: J vale e alla x coseno di x, più l'integrale di partenza.
+
+13
+00:00:52.352 --> 00:00:54.227
+Eccolo: I ricompare dentro J.
+
+14
+00:00:54.227 --> 00:00:56.637
+Non siamo tornati indietro.
+
+15
+00:00:56.637 --> 00:00:58.177
+Abbiamo un'equazione.
+
+16
+00:01:01.137 --> 00:01:02.132
+Sostituiamo J.
+
+17
+00:01:02.132 --> 00:01:07.587
+I compare a sinistra e a destra, con segni opposti: portiamola tutta a sinistra.
+
+18
+00:01:07.587 --> 00:01:11.137
+Due I è uguale a e alla x, per seno meno coseno.
+
+19
+00:01:12.103 --> 00:01:15.773
+Dividiamo per due, e solo adesso aggiungiamo la costante.
+
+20
+00:01:15.773 --> 00:01:21.143
+Verifica: derivando il risultato, ritroviamo e alla x per seno di x.
+
+21
+00:01:22.283 --> 00:01:23.538
+Un'avvertenza.
+
+22
+00:01:23.538 --> 00:01:26.418
+La seconda volta, la scelta deve essere la stessa.
+
+23
+00:01:26.418 --> 00:01:32.543
+Se invece derivassimo l'esponenziale, otterremmo I uguale a I: vero, ma inutile.
+
+24
+00:01:33.688 --> 00:01:34.948
+Quando funziona?
+
+25
+00:01:34.948 --> 00:01:41.078
+Quando i due fattori si riproducono, derivando o integrando: esponenziali per seni e coseni.
+
+26
+00:01:41.078 --> 00:01:44.863
+Dopo due passaggi si torna al punto di partenza.
+
+27
+00:01:45.808 --> 00:01:49.883
+Prova tu: l'integrale di e alla due x per coseno di tre x.
+
+28
+00:01:55.832 --> 00:02:03.237
+Lo stesso ciclo dà: e alla due x, per due coseno di tre x più tre seno di tre x, tutto diviso tredici, più C.
+
+29
+00:02:04.118 --> 00:02:09.243
+Quando un integrale ritorna, non ripartire da capo: risolvi per lui.
+

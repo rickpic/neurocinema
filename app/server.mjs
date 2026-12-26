@@ -72,6 +72,8 @@ const server = http.createServer(async (req, res) => {
     const write = !['GET', 'HEAD'].includes(M);
     if (write && !ORIGINS.has(req.headers.origin || '')) return send(res, 403, { error: 'bad_origin' }); // CSRF layer 1
     if (M === 'GET' && STATIC[p]) { const [f, t] = STATIC[p]; return send(res, 200, await fs.readFile(path.join(HERE, 'public', f)), t); }
+    { const v = /^\/v\/(gabriele|riccardo|brain)\/(index\.html|app\.css|home\.js)?$/.exec(p); // D87: home variants by skill, same app.js
+      if (M === 'GET' && v) { const f = v[2] || 'index.html'; return send(res, 200, await fs.readFile(path.join(HERE, 'public', 'v', v[1], f)), f.endsWith('.css') ? 'text/css; charset=utf-8' : f.endsWith('.js') ? 'text/javascript; charset=utf-8' : 'text/html; charset=utf-8'); } }
     if (M === 'POST' && p === '/api/login') {
       const { username, password } = await body(req); const key = `${String(username).slice(0, 40)}`;
       const ck = clientKey(req); if (throttled(key) || throttled(ck)) return send(res, 429, { error: 'too_many_attempts' });

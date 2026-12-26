@@ -1,0 +1,45 @@
+@import url('/app.css');
+/* /riccardo: Apple-like dark cinema. One hue (NeuroCinema teal) full only on small marks, pale tints on areas (taste skill
+   "accent ladder"), flat surfaces, system SF type (Google Fonts blocked by the app's CSP and unavailable offline). */
+:root { --bg: #000; --surf: #111113; --raised: #1c1c1e; --hair: rgba(255,255,255,.1); --ink: #f5f5f7; --dim: #a1a1a6;
+  --accent: #3fe0bb; --accent-ink: #062b22; --accent-soft: rgba(63,224,187,.12); --blue: #2997ff;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif; letter-spacing: -.015em; }
+body.v-riccardo { background: var(--bg); color: var(--ink); font: 17px/1.47 inherit; }
+.v-riccardo h1, .v-riccardo h2, .v-riccardo h3, .v-riccardo .play, .v-riccardo .tbrand, .v-riccardo .qp { font-family: -apple-system, "SF Pro Display", system-ui, sans-serif; letter-spacing: -.02em; }
+.bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 22px; padding: 12px 32px; background: rgba(0,0,0,.72); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid var(--hair); }
+.bar .brand { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; color: var(--ink); letter-spacing: -.01em; font-size: 15px; font-weight: 600; text-transform: none; }
+.mark { width: 26px; height: 26px; border-radius: 7px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+.jump { display: flex; gap: 20px; flex: 1; } .jump a { color: var(--dim); text-decoration: none; font-size: 14px; } .jump a:hover { color: var(--ink); }
+main { max-width: none; padding: 0 32px 48px; }
+.hero { position: relative; margin: 0 -32px 32px; min-height: 62vh; display: grid; align-items: end; overflow: hidden; background: #050505; }
+.heroArt { position: absolute; inset: 0; } .heroArt video { width: 100%; height: 100%; object-fit: cover; opacity: .55; border-radius: 0; aspect-ratio: auto; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 35%, #000 100%); }
+.heroTxt { position: relative; z-index: 1; padding: 0 32px 40px; max-width: 760px; animation: rise .7s cubic-bezier(.2,.7,.2,1) both; }
+.kicker { color: var(--accent); font-size: 14px; font-weight: 600; margin: 0 0 6px; }
+.hero h1 { font-size: clamp(40px, 6vw, 72px); line-height: 1.04; font-weight: 700; margin: 0 0 12px; }
+.sub { font-size: 21px; color: #d2d2d7; margin: 0 0 22px; max-width: 34ch; }
+.cta { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.pill { background: var(--ink); color: #000; border: 0; border-radius: 999px; padding: 12px 26px; font-weight: 600; min-height: 44px; }
+.ghost { color: var(--blue); text-decoration: none; font-size: 17px; } .ghost:hover { text-decoration: underline; }
+button:active, .pill:active { transform: scale(.96); }
+.shelf h2, .panel h2 { font-size: 28px; font-weight: 600; margin: 0 0 14px; }
+#items { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(260px, 300px); gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
+#items li { scroll-snap-align: start; display: grid; gap: 8px; padding: 0; border: 0; background: none; align-content: start; }
+#items .thumb { width: 100%; aspect-ratio: 16/9; border-radius: 12px; background: var(--raised); object-fit: cover; cursor: pointer; transition: transform .25s ease; }
+#items li:hover .thumb { transform: scale(1.03); }
+#items .play { font-size: 17px; font-weight: 600; color: var(--ink); } #items .note { font-size: 12px; color: var(--dim); }
+#items .del { margin: 0; justify-self: start; font-size: 12px; min-height: 32px; padding: 4px 12px; border-radius: 999px; background: var(--raised); border: 0; color: var(--dim); }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 36px; }
+.panel { background: var(--surf); border: 1px solid var(--hair); border-radius: 18px; padding: 24px; }
+.panel h3 { font-size: 19px; font-weight: 600; margin: 22px 0 8px; }
+.tabs button { background: var(--accent-soft); color: var(--ink); border: 0; border-radius: 999px; min-height: 44px; }
+.v-riccardo li { background: var(--raised); border-color: var(--hair); }
+.v-riccardo input, .v-riccardo textarea, .v-riccardo select { background: #000; border-color: var(--hair); }
+.v-riccardo button[type=submit], .v-riccardo .file { background: var(--accent); color: var(--accent-ink); border: 0; font-weight: 600; min-height: 44px; }
+.v-riccardo .lvl { color: var(--accent); border-color: rgba(63,224,187,.35); background: var(--accent-soft); }
+#player { margin: 0 0 32px; } #player video { border-radius: 18px; }
+.ans summary, .pw summary { cursor: pointer; color: var(--dim); margin-top: 12px; min-height: 44px; display: flex; align-items: center; }
+.foot { margin-top: 40px; border-top: 1px solid var(--hair); padding-top: 12px; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@media (max-width: 820px) { .duo { grid-template-columns: 1fr; } .jump { display: none; } .hero { min-height: 52vh; } .bar, main { padding-left: 18px; padding-right: 18px; } .hero { margin: 0 -18px 24px; } .heroTxt { padding: 0 18px 28px; } }
+@media (prefers-reduced-motion: reduce) { .heroTxt { animation: none; } #items .thumb { transition: none; } }

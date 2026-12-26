@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroCinema — cinema e percorso (variante Brain)</title>
+<link rel="stylesheet" href="/v/brain/app.css">
+<script type="module" src="/app.js"></script>
+<script type="module" src="/v/brain/home.js"></script>
+</head>
+<body class="v-brain">
+<header class="bar"><span class="brand"><span class="mark" aria-hidden="true">N</span>NeuroCinema</span><nav class="jump"><a href="#libT">Percorso</a><a href="#exT">Esercizi</a><a href="#srcT">Fonti</a></nav><span id="who"></span><button id="logout" hidden>Esci</button></header>
+<main>
+  <section id="login" hidden>
+    <h1>Accedi</h1>
+    <form id="loginForm" autocomplete="on">
+      <label>Utente <input name="username" autocomplete="username" required></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+      <button type="submit">Entra</button>
+      <p id="loginErr" class="err" role="alert"></p>
+    </form>
+    <p class="note">Server solo locale (127.0.0.1). Ogni account vede solo la propria libreria.</p>
+  </section>
+  <section id="lib" hidden>
+
+    <section class="hero brainHero" id="hero" aria-labelledby="heroT"><div class="heroArt" id="heroArt"></div><div class="heroTxt"><p class="kicker" id="kick">Il prossimo passo</p>
+      <h1 id="heroT">Determinante negativo</h1><p class="sub" id="nextTxt">Guarda il modulo 1, poi verifica con un esercizio: conta solo quello che sai rifare.</p>
+      <div class="cta" id="nextBtns"></div></div></section>
+    <div id="player" hidden>
+      <video id="video" controls playsinline preload="metadata"></video>
+      <div class="meta"><h2 id="vtitle"></h2><p id="vinfo"></p></div>
+      <section id="tutor" hidden aria-label="Tutor">
+        <div class="thead"><span class="tbrand">Tutor</span><span id="tNote" class="note"></span></div>
+        <div id="tNow" class="tnow" aria-live="polite"></div>
+        <div id="tChaps" class="tchaps"></div>
+        <div id="tSug" class="chips"></div>
+        <form id="tAsk" class="search"><input id="tQ" maxlength="500" aria-label="Domanda al tutor"><button type="submit" id="tGo"></button></form>
+        <div id="tOut" class="tout" aria-live="polite"></div>
+        <details id="tLab" class="tlab"><summary id="tLabSum"></summary><div id="tLabBody"></div></details>
+      </section>
+      <p id="tOff" class="note" hidden></p>
+    </div>
+    <section class="shelf" aria-labelledby="libT"><h2 id="libT">Percorso</h2><ul id="items"></ul>
+    <p id="empty" class="note" hidden>Nessun video in questo account.</p></section>
+    <section class="duo">
+      <div class="panel" aria-labelledby="exT"><h2 id="exT">Mettiti alla prova</h2><div class="tabs"><button data-k="sign_area">Segno e area</button><button data-k="orientation">Rotazione o riflessione</button><button data-k="continuity">Perché lo zero</button></div>
+    <div id="quiz" hidden><p id="qPrompt" class="qp"></p><form id="qForm"></form><p id="qOut" class="note" role="status"></p></div><details class="ans"><summary>Le tue risposte</summary><ul id="answers"></ul></details></div>
+      <div class="panel" aria-labelledby="evT"><h2 id="evT">Cosa sai rifare</h2><ul id="state"></ul><p class="note">Solo gli esercizi contano: guardare non è padronanza. Niente punteggi né serie di giorni.</p></div>
+    </section>
+    <section class="panel srcp" aria-labelledby="srcT"><h2 id="srcT">Le tue fonti</h2><p class="note">Il tutor cita i tuoi documenti con la pagina.</p><div class="up"><label class="file">Carica PDF o .tex <input id="srcFile" type="file" accept="application/pdf,.pdf,.tex"></label><span id="upMsg" class="note" role="status"></span></div>
+    <ul id="sources"></ul>
+    <form id="searchForm" class="search"><input id="q" placeholder="Cerca nelle tue fonti…" maxlength="500" aria-label="Cerca nelle fonti"><button type="submit">Cerca</button></form>
+    <ol id="hits"></ol></section>
+    <footer class="foot"><details class="pw"><summary>Cambia password</summary>
+      <form id="pwForm"><label>Password attuale <input name="current" type="password" autocomplete="current-password" required></label>
+      <label>Nuova password (almeno 12 caratteri) <input name="next" type="password" autocomplete="new-password" minlength="12" required></label>
+      <button type="submit">Cambia</button><p id="pwMsg" class="note" role="status"></p></form></details></footer>
+
+  </section>
+</main>
+</body>
+</html>

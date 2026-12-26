@@ -1,0 +1,17 @@
+@import url('/v/riccardo/app.css');
+/* /brain: Riccardo's cinema shell, with the hero holding Gabriele's next step; shorter hero on phones so the action stays on screen. */
+.v-brain { background: var(--bg); color: var(--ink); font: 17px/1.47 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; letter-spacing: -.015em; }
+.v-brain h1, .v-brain h2, .v-brain h3, .v-brain .play, .v-brain .tbrand, .v-brain .qp { font-family: -apple-system, "SF Pro Display", system-ui, sans-serif; letter-spacing: -.02em; }
+.brainHero { min-height: 56vh; }
+.brainHero .cta button { min-height: 44px; border-radius: 999px; padding: 12px 24px; border: 0; font-weight: 600; }
+.brainHero .cta .primary { background: var(--ink); color: #000; } .brainHero .cta .second { background: rgba(255,255,255,.14); color: var(--ink); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.v-brain #items .mod { font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 2px 10px; justify-self: start; }
+.v-brain #items .obj { font-size: 13px; color: var(--dim); }
+.v-brain li { background: var(--raised); border-color: var(--hair); }
+.v-brain #state li { display: grid; gap: 4px; }
+.srcp { margin-top: 24px; }
+.v-brain .tabs button { background: var(--accent-soft); color: var(--ink); border: 0; border-radius: 999px; min-height: 44px; }
+.v-brain button[type=submit], .v-brain .file { background: var(--accent); color: var(--accent-ink); border: 0; font-weight: 600; min-height: 44px; }
+.v-brain .lvl { color: var(--accent); border-color: rgba(63,224,187,.35); background: var(--accent-soft); }
+.v-brain input, .v-brain textarea, .v-brain select { background: #000; border-color: var(--hair); }
+@media (max-width: 820px) { .brainHero { min-height: 46vh; } .brainHero h1 { font-size: 34px; } .brainHero .sub { font-size: 17px; } }

@@ -285,3 +285,9 @@ Digital human realmente 3D, CGI stilizzato quasi realistico, dettagli anatomici/
   - **Strumenti:** pagina `studio/learning_test/b01/test.html` (consenso, codice anonimo, risultati in `studio/build/`, fuori da git e da Drive) e punteggio `score.py`.
   - **Prova completa:** con un partecipante simulato il punteggio torna (8/8, 8/8, 7/8 con una domanda lasciata vuota); risposte di prova cancellate.
   - **Ancora da fare:** reclutare i partecipanti e raccogliere i dati.
+- D87 (26/12, Riccardo: «prova con questo progetto /brain, /riccardo, /gabriele… migliorare la home e poi fai un paper di confronto tra i 3») Tre varianti della home, una per skill.
+  - **Dove:** `/v/gabriele/`, `/v/riccardo/`, `/v/brain/` (rotta in `app/server.mjs`). Generate da `app/public/v/build_variants.py` con gli stessi blocchi e lo stesso `app.js` della home attuale, che resta invariata su `/`.
+  - **Misure** (stesso script, 1280×800 e 375×812, `app/evidence/home_d87/summary.json`): prossimo passo visibile senza scorrere solo in /gabriele e /brain; /riccardo la più corta su telefono (2,81 schermate) ma senza prossimo passo; /gabriele la più lunga su telefono (4,15); /brain 5 controlli sotto 44 px su telefono (attuale 6). Tutte: 0 errori di contrasto, video, tutor ed esercizio funzionanti.
+  - **Peggio dell'attuale:** in tutte le varianti gli esercizi scendono sotto la prima schermata su desktop (1,3 schermate).
+  - **Raccomandazione di Claude:** usare /brain come base dopo due correzioni (controlli a 44 px, accesso agli esercizi nella prima schermata), poi provarla con persone nel test pilota di B01. La scelta è di Riccardo.
+  - **Paper:** quattro paper LaTeX (uno per skill e il confronto) in `~/Documents/Paper Riccardo/NeuroCinema-home-2026-12-26/`, fuori dal repository perché contengono messaggi di Riccardo.

@@ -1,0 +1,19 @@
+@import url('/app.css');
+/* /gabriele: calm, academic, legible. Serif titles kept from the project; one accent for "verified". */
+:root { --pos: #46d9b0; --paper: #0b0f18; }
+main { max-width: 1180px; }
+.eyebrow { text-transform: uppercase; letter-spacing: 2px; font-size: 12px; color: var(--pos); margin: 0; }
+.next { border: 1px solid rgba(70,217,176,.35); background: linear-gradient(180deg, rgba(70,217,176,.07), rgba(70,217,176,0)); border-radius: 18px; padding: 22px 24px; margin-bottom: 24px; }
+.next h1 { margin: 6px 0 6px; font-size: 30px; } .lead { color: var(--ink); font-size: 17px; margin: 0 0 14px; max-width: 62ch; }
+.nextbtns { display: flex; gap: 10px; flex-wrap: wrap; } .nextbtns button { min-height: 44px; } .nextbtns button.primary { background: #1d6b5c; border-color: transparent; }
+.grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.path h2, .evidence h2, .src h2 { margin-top: 0; }
+.evidence { position: sticky; top: 16px; border: 1px solid var(--line); border-radius: 16px; padding: 18px; background: var(--paper); }
+.evidence h3 { font: 500 18px "Iowan Old Style", Georgia, serif; margin: 18px 0 8px; }
+#items li { flex-wrap: wrap; } #items .obj { flex-basis: 100%; color: var(--dim); font-size: 14px; margin-top: -4px; }
+#items .mod { font: 600 12px "Avenir Next", sans-serif; color: var(--pos); letter-spacing: 1px; border: 1px solid rgba(70,217,176,.4); border-radius: 999px; padding: 2px 8px; }
+.tabs button, .del, .file { min-height: 44px; }
+.ans summary { cursor: pointer; color: var(--dim); margin-top: 12px; }
+.src { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line); }
+.foot { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--line); }
+@media (max-width: 820px) { .grid { grid-template-columns: 1fr; } .evidence { position: static; } }

@@ -21,8 +21,14 @@ function fabricNormal(size = 256) { // fine plain weave (poplin)
 
 export function shirtMaterial() {
   // albedo kept below pure white so the key light does not clip: the reference shirt shows lavender shadows and soft form
-  return new THREE.MeshPhysicalMaterial({ color: new THREE.Color(0.60, 0.60, 0.62), roughness: 0.78, sheen: 0.35, sheenRoughness: 0.55, sheenColor: new THREE.Color(0.95, 0.95, 1.0),
+  const m = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(0.46, 0.425, 0.46), roughness: 0.78, sheen: 0.18, sheenRoughness: 0.55, sheenColor: new THREE.Color(0.95, 0.93, 1.0), // v2 26/12: matched to the reference whites (pink-lavender, p10-p90 0.61-0.92)
     normalMap: fabricNormal(), normalScale: new THREE.Vector2(0.10, 0.10), side: THREE.DoubleSide, specularIntensity: 0.22 });
+  // cloth occlusion: the fabric sits in the shadow of the head, collar and its own folds, so ambient light reaches it
+  // less than the skin. Without this the shared stage (tuned for the face) renders the shirt as a flat white shell.
+  m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', `#include <aomap_fragment>
+      reflectedLight.indirectDiffuse *= 0.40; reflectedLight.indirectSpecular *= 0.6; reflectedLight.directDiffuse *= 1.45;`); };
+  m.customProgramCacheKey = () => 'shirt-v2';
+  return m;
 }
 
 export function buttonMesh() {

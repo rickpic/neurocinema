@@ -14,6 +14,10 @@ const DARK = 0x0d0f1c, LIGHT = 0xe9e6e1;
 const save = async (canvas, path) => { const b = await new Promise(r => canvas.toBlob(r, 'image/png')); await fetch(`/save?path=${path}`, { method: 'POST', body: b }); log('saved ' + path); };
 try {
   const ch = await loadCharacter(); const H = ch.head;
+  // debug: ?hide=cornea,wet,... hides objects or head material groups by name (diagnosis of render artefacts)
+  const hide = (q.get('hide') || '').split(',').filter(Boolean);
+  if (hide.length) { ch.root.traverse(o => { if (hide.some(h => o.name.toLowerCase().includes(h))) o.visible = false;
+    if (o.isMesh && Array.isArray(o.material)) o.material.forEach((m, i) => { if (hide.includes(['skin', 'socket', 'eyesocket', 'gums', 'teeth', 'scleraL', 'irisL', 'scleraR', 'irisR', 'lash', 'wet', 'blend', 'occl'][i])) m.visible = false; }); }); }
   const cv = document.getElementById('c'); const st = makeStage(cv, { pixelRatio: 1 }); st.scene.add(ch.root);
   const mi = H.mesh.morphTargetInfluences, idx = H.morphIndex;
   const setMorphs = (o) => { mi.fill(0); for (const [k, v] of Object.entries(o)) if (k in idx) mi[idx[k]] = v; };

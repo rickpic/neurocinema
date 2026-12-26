@@ -155,6 +155,36 @@ for v in shirt.data.vertices:  # re-clear the scan after pulling
     dd = (v.co - q).dot(n)
     if dd < 0.4: v.co = v.co + n * (0.4 - dd)
 
+# soft cloth folds (v2, 26/12): the reference shows a smooth poplin with a few broad tension folds, not a rigid shell.
+#   - two diagonal pulls per side from the collar points toward the armpit, 1.5-2.5 cm wide
+#   - gentle vertical drape folds below the chest; nothing within 2 cm of the neckline (the collar is sewn there)
+# Amplitudes 1.5-3.5 mm along the vertex normal; front and sides only (the back is not in the reference).
+def fold_lines():
+    L = []
+    for s_ in (-1, 1):
+        L += [((s_ * 8.3, -16.0), (s_ * 15.5, -24.5), 1.0, 0.30), ((s_ * 6.0, -18.5), (s_ * 13.0, -29.0), 1.2, 0.22),
+              ((s_ * 11.5, -14.0), (s_ * 17.0, -18.0), 0.8, 0.18)]
+    for x_ in (-9.0, -4.5, 4.0, 9.5):
+        L.append(((x_, -27.0), (x_ * 1.05 + 0.6, -44.0), 1.4, 0.16))
+    return L
+FL = fold_lines()
+def fold_offset(x, y, z):
+    if z < Z0 - 2.0: return 0.0
+    d = 0.0
+    for (ax, ay), (bx, by), w, amp in FL:
+        vx, vy = bx - ax, by - ay; ll = vx * vx + vy * vy; t = max(0.0, min(1.0, ((x - ax) * vx + (y - ay) * vy) / ll))
+        px, py = ax + t * vx, ay + t * vy; dist = math.hypot(x - px, y - py)
+        taper = math.sin(math.pi * t) ** 0.6
+        d += 1.7 * amp * taper * math.exp(-(dist / w) ** 2) * (1 if (int(t * 3) % 2 == 0) else 0.85)
+    th = theta(x, z)
+    return d * sm(1.0, 3.0, y_neck(th) - y)  # zero within 1 cm of the neckline, full from 3 cm
+shirt.data.update()
+folded = 0
+for v in shirt.data.vertices:
+    x, y, z = R(v.co); o = fold_offset(x, y, z)
+    if o > 1e-3: v.co = v.co + v.normal * o; folded += 1
+print('FOLDED', folded)
+
 bm = bmesh.new(); bm.from_mesh(shirt.data)
 bmesh.ops.delete(bm, geom=[v for v in bm.verts if removed(*R(v.co))], context='VERTS')
 # snap the jagged voxel boundary onto the neckline / V curves
@@ -165,9 +195,28 @@ for v in bm.verts:
     if y < -44: v.co.z = -45.5; continue
     th = theta(x, z); yn = y_neck(th)
     dn = abs(y - yn); dv = abs(abs(x - X0) - v_half(y)) if (z > Z0 and y > -16.8) else 9
-    if min(dn, dv) > 0.9: continue
+    if min(dn, dv) > 1.6: continue
     if dn <= dv: v.co.z = yn
     else: v.co.x = X0 + math.copysign(v_half(y), x - X0)
+# relax the boundary as a curve (voxel steps left a saw-tooth edge at the V), keeping it on the neckline / V
+bnd = [v for v in bm.verts if v.is_boundary and R(v.co)[1] > -44]
+for _ in range(12):
+    new = {}
+    for v in bnd:
+        nb = [e.other_vert(v) for e in v.link_edges if e.is_boundary]
+        if len(nb) == 2: new[v] = v.co * 0.5 + (nb[0].co + nb[1].co) * 0.25
+    for v, c in new.items(): v.co = c
+for v in bnd:
+    x, y, z = R(v.co); th = theta(x, z); yn = y_neck(th)
+    dn = abs(y - yn); dv = abs(abs(x - X0) - v_half(y)) if (z > Z0 and y > -16.8) else 9
+    if min(dn, dv) > 1.6: continue
+    if dn <= dv: v.co.z = yn
+    else: v.co.x = X0 + math.copysign(v_half(y), x - X0)
+# iron the band of fabric just below the neckline and along the V: the pull onto the neck left small crumples there
+iron = [v for v in bm.verts if not v.is_boundary and (lambda x, y, z: y_neck(theta(x, z)) - y < 3.2 and y > -19.5)(*R(v.co))]
+for _ in range(10):
+    new = {v: sum((e.other_vert(v).co for e in v.link_edges), Vector()) / len(v.link_edges) for v in iron if v.link_edges}
+    for v, c in new.items(): v.co = v.co * 0.4 + c * 0.6
 bm.to_mesh(shirt.data); bm.free()
 m = shirt.modifiers.new('so', 'SOLIDIFY'); m.thickness = 0.16; m.offset = -1; m.use_rim = True; apply_all(shirt)
 

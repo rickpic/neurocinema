@@ -92,6 +92,9 @@ Completamento degli step di Fase 0 (24/12 mattina, richiesta di Riccardo «fai g
 - Esito: animazione fotorealistica frontale della reference, ma **885 s per 7 s** di video (circa 126 volte più lento del tempo reale) su questo M1. È solo 2D frontale, senza retro né orbita, ed è una foto animata.
 - Usato quindi solo come riferimento visivo di qualità e movimento. **Non adottato** come motore del companion.
 
+## Correzioni del 26/12 (D76)
+Capelli v4 (boccoli più grandi e raccolti, colore più scuro), camicia con pieghe e bordi lisci, occhi senza puntini chiari fra le ciglia e con l'ombra della palpebra superiore. Prima/dopo e misure in `evidence/compare/v26/` (`tools/hair_metrics.py`); primi piani e turnaround rigenerati. GLB e video non ancora riesportati.
+
 ## Prossime azioni (in ordine)
 1. Revisione umana di Gabriele e Riccardo su video, turnaround e scheda (A01, A04, A10, A13, A14): è l'unico modo per chiudere il gate artistico.
 2. Riavviare Claude Desktop e provare la scheda in una chat nuova pertinente, in una non pertinente e con il companion disattivato (A07, A08, A15). Connettore già registrato il 24/12.

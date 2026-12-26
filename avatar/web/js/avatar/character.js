@@ -6,7 +6,7 @@ import { buildHair } from './hair.js';
 import { loadShirt } from './body.js';
 import { buildEarrings, findLobes } from './jewelry.js';
 
-export async function loadCharacter({ base = '', hairDensity = 1.0, strands = 18, perTurn = 16 } = {}) {
+export async function loadCharacter({ base = '', hairDensity = 1.0, strands = 32, perTurn = 16 } = {}) {
   const t0 = performance.now();
   const ict = await loadICT(base + '/build/ict/', { identity: true });
   const fit = await (await fetch(base + '/build/fit/fit.json')).json();

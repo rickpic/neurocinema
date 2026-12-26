@@ -105,14 +105,15 @@ export function eyeMaterial(kind, irisColor = new THREE.Color(0.030, 0.014, 0.00
         vec3 iris = irisCol * ( 0.65 + 0.7 * fib * ( 0.4 + 0.6 * r ) );
         iris = mix( iris * 1.6 + vec3(0.05,0.025,0.0), iris, smoothstep( 0.25, 0.55, r ) ); // warmer collarette
         iris *= mix( 1.0, 0.35, smoothstep( 0.82, 1.0, r ) ); // limbal ring
-        vec3 sclera = vec3( 0.80, 0.76, 0.72 ) * ( 1.0 - 0.18 * smoothstep( 0.7, 1.6, ang ) );
+        vec3 sclera = vec3( 0.44, 0.34, 0.32 ) * ( 1.0 - 0.30 * smoothstep( 0.7, 1.6, ang ) ); // v2: the reference sclera is a shaded grey-pink, not paper white
         float vein = smoothstep( 0.93, 1.0, sin( phi * 9.0 + ang * 7.0 ) * sin( phi * 4.0 - ang * 3.0 ) ) * smoothstep( 0.7, 1.4, ang );
         sclera = mix( sclera, vec3( 0.78, 0.35, 0.32 ), vein * 0.35 );
         vec3 c = mix( iris, sclera, smoothstep( 0.97, 1.04, ang / rI ) );
         c = mix( vec3( 0.005 ), c, smoothstep( rP - 0.015, rP + 0.015, ang ) );
+        float lidY = 0.04 - 0.55 * d.x * d.x; c *= 1.0 - 0.66 * smoothstep( lidY - 0.16, lidY + 0.03, d.y ); // v2: shadow of the upper lid and lashes on the eyeball (else the sclera shows between the lashes as light dots); the lid line curves down toward the corners (lidY) // v2: shadow of the upper lid and lashes on the eyeball (else the sclera shows between the lashes as light dots)
         diffuseColor.rgb = c; }`);
   };
-  m.customProgramCacheKey = () => 'eye-' + kind;
+  m.customProgramCacheKey = () => 'eye-v2-' + kind;
   return m;
 }
 
@@ -138,18 +139,19 @@ export function mouthMaterials() {
 }
 
 export function lashMaterial() {
-  const m = new THREE.MeshStandardMaterial({ color: 0x140b07, roughness: 0.5, transparent: true, side: THREE.DoubleSide, alphaTest: 0.25, depthWrite: true });
+  const m = new THREE.MeshStandardMaterial({ color: 0x0c0604, roughness: 0.92, envMapIntensity: 0.15, transparent: true, side: THREE.DoubleSide, alphaTest: 0.25, depthWrite: true }); // v5: matte, the glossy v4 lashes sparkled as light dots
   m.onBeforeCompile = (sh) => {
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLow;\nfloat hl(float x){ return fract(sin(x*91.7)*43758.5); }')
       .replace('#include <alphamap_fragment>', `#include <alphamap_fragment>
        { float u = vUv.x * 160.0; float id = floor( u ); float lv = fract( ( 1.0 - vUv.y ) * 6.0 ); lv = clamp( ( lv - 0.08 ) / 0.78, 0.0, 1.0 );
          float wid = 0.22 + 0.25 * hl( id ) ; float off = hl( id + 3.1 ) * 0.4;
          float strand = smoothstep( wid, 0.0, abs( fract( u + off * lv ) - 0.5 ) ) * ( 1.0 - lv * lv * ( 0.6 + 0.4 * hl( id + 7.0 ) ) );
-         diffuseColor.a *= strand * 1.3 * mix( 1.0, 0.25, vLow ); }`);
+         float root = smoothstep( 0.30, 0.02, lv ) * mix( 1.0, 0.35, vLow ); // v5: solid lash line at the root: gaps showed the sclera as light dots
+         diffuseColor.a *= max( strand * 1.3 * mix( 1.0, 0.25, vLow ), root ); }`);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vLow;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLow = smoothstep( 3.25, 2.85, position.y ); // lower lashes (below the eye centres, y~3.4 cm)');
   };
   m.defines = { USE_UV: '' };
-  m.customProgramCacheKey = () => 'lash-v4';
+  m.customProgramCacheKey = () => 'lash-v5';
   return m;
 }
 
@@ -157,10 +159,10 @@ export function eyeOverlayMaterials() {
   const occl = new THREE.MeshBasicMaterial({ color: 0x0d0503, transparent: true, depthWrite: false });
   occl.defines = { USE_UV: '' };
   occl.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <alphamap_fragment>', `#include <alphamap_fragment>
-    { float e = 1.0 - smoothstep( 0.0, 0.45, min( vUv.y, 1.0 - vUv.y ) ); float top = smoothstep( 0.4, 1.0, vUv.y );
-      diffuseColor.a = clamp( e * 0.08 + top * 0.06, 0.0, 0.14 ); }`); };
-  occl.customProgramCacheKey = () => 'eyeocc';
-  const wet = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.03, transparent: true, opacity: 0.18, depthWrite: false, clearcoat: 1 });
+    { float e = 1.0 - smoothstep( 0.0, 0.45, min( vUv.y, 1.0 - vUv.y ) ); float top = smoothstep( 0.45, 0.95, vUv.y );
+      diffuseColor.a = clamp( e * 0.16 + top * 0.55, 0.0, 0.62 ); }`); }; // v2: stronger lid shadow on the eyeball (upper lid and lashes)
+  occl.customProgramCacheKey = () => 'eyeocc-v2';
+  const wet = new THREE.MeshPhysicalMaterial({ color: 0xe8b8a8, roughness: 0.05, transparent: true, opacity: 0.07, depthWrite: false, clearcoat: 1 }); // v2: the white 0.18 tear line read as a bright rim on the lower lid
   const blend = new THREE.MeshBasicMaterial({ color: 0x3a1a10, transparent: true, opacity: 0.10, depthWrite: false });
   return { occl, wet, blend };
 }

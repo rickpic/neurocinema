@@ -185,3 +185,19 @@ Digital human realmente 3D, CGI stilizzato quasi realistico, dettagli anatomici/
   - **Nessuno spoiler:** prima del capitolo «Soluzione» il tutor dà un suggerimento al posto della soluzione, che arriva solo su richiesta esplicita.
   - **Test:** `tutor/test_cards.mjs` 20/21 e B05 81/81 (11 nuovi sul tutor: isolamento fra account, CSRF, input non validi, spoiler, file sconosciuto). `tutor/test_tutor.mjs` 19/19. Prova nel browser su desktop e mobile (375 px).
   - **Limite misurato:** il riconoscimento è a parole chiave. Su 20 domande nuove, non usate per tararlo, la prima risposta è giusta 13 volte (criterio 75 % fissato prima: FAIL); la scheda giusta compare fra quelle mostrate 18 volte. Le parole chiave sono state tarate su altre 34 domande (34/34).
+- D76 (26/12, «Sì, procedi») Difetti del companion: capelli, camicia, palpebre. Misurati contro la reference con la stessa camera del fit (`avatar/web/evidence.html?task=compare`); prima/dopo in `avatar/evidence/compare/v26/`.
+  - **Capelli (groom v4, `hair.js`):**
+    - **Problema:** la sagoma era già vicina alla reference (IoU di contorno 0,84 con lo script nuovo `avatar/tools/hair_metrics.py`). Il difetto era l'interno: ricci piccoli e aggrovigliati, effetto «lana d'acciaio».
+    - **Modifiche:** meno radici (1143 invece di 1704); boccoli più larghi (raggio 0,85–1,5 cm invece di 0,82–1,22) e più irregolari; fili più raccolti per ciocca (32 invece di 18, raggio del ciuffo 0,20–0,30 cm invece di 0,28–0,40); colore più scuro e caldo; riflesso primario più netto.
+    - **Misure:** IoU 0,84 → 0,83. Lunghezza d'onda della trama 42,7 px, uguale alla reference. Luminanza mediana 0,079 → 0,075 (reference 0,067); 90° percentile 0,24 (reference 0,18): restano più chiari.
+    - **Prestazioni:** stesso costo, 44,5 contro 42,9 fps con sincronizzazione forzata sull'M1.
+  - **Camicia (`build_shirt.py`, `body.js`):**
+    - **Modifiche:** pieghe morbide di tensione (diagonali dalle punte del colletto alle ascelle, cadute verticali sotto il petto, 1,5–6 mm); bordo della scollatura e della V rilassato come curva (prima era a dente di sega); fascia sotto il collo stirata. Nel materiale: albedo rosa-lavanda (0,46/0,425/0,46), sheen ridotto, occlusione ambientale del tessuto.
+    - **Misure:** mediana del bianco 0,84 → 0,76, come la reference (0,76). Gamma ancora compressa (10°–90° percentile 0,66–0,77 contro 0,61–0,92): il tone mapping ACES dello stage, tarato sul viso, appiattisce i chiari.
+    - **Invariata:** la forma del colletto. Dalla sovrapposizione dei contorni è già vicina alla reference.
+  - **Occhi (`materials.js`):**
+    - **Causa dei «puntini chiari»:** era la sclera vista fra le ciglia. Diagnosi nascondendo in sequenza cornea, ciglia e bulbi (`evidence.html?hide=…`).
+    - **Modifiche:** ombra della palpebra superiore nel bulbo, lungo una linea che scende verso gli angoli; ciglia opache con radice piena; sclera grigio-rosa più scura; velo lacrimale tenue e caldo.
+    - **Misure:** luminanza della sclera 0,61 → 0,50 (reference 0,40).
+  - **Non rifatti:** GLB esportato, video e turnaround video. Il visore, la scheda MCP e l'evidenza statica usano già la versione nuova. Il GLB va riesportato con `web/export.html`.
+  - **Restano:** capelli più chiari e lucidi della reference e frangia a tesa compatta; colletto aperto e punte meno verticali; collo e pelle più arancioni; sopracciglia «dipinte»; texture della pelle a scalini nei primi piani macro.

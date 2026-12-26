@@ -85,7 +85,7 @@ export function buildHair(ict, rest, { density = 1.0, seed = 7, strands = 18, pe
   // --- Poisson-ish root sampling (finer at the hairline, temples and nape)
   const roots = []; const cell = 0.5; const grid = new Map();
   const key = (p) => `${Math.floor(p.x / cell)},${Math.floor(p.y / cell)},${Math.floor(p.z / cell)}`;
-  const target = Math.round(2600 * density);
+  const target = Math.round(2100 * density); // v4: fewer, larger ringlets (v3: 2600 read as steel wool)
   for (let tries = 0; tries < target * 30 && roots.length < target; tries++) {
     const r = rand() * total; let lo = 0, hi = tris.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (tris[m].acc < r) lo = m + 1; else hi = m; }
     const T = tris[lo]; let u = rand(), v = rand(); if (u + v > 1) { u = 1 - u; v = 1 - v; }
@@ -93,7 +93,7 @@ export function buildHair(ict, rest, { density = 1.0, seed = 7, strands = 18, pe
     const n = T.B.clone().sub(T.A).cross(T.C.clone().sub(T.A)).normalize();
     const a = azimuth(p.x, p.z), edge = p.y - hairlineY(a);
     const back0 = Math.abs(a) > 2.0 && p.y < 2, temple = Math.abs(a) > 0.65 && Math.abs(a) < 1.4 && edge < 2.5;
-    const minD = (edge < 1.8 || back0 || temple ? 0.36 : 0.52) / Math.sqrt(density);
+    const minD = (edge < 1.8 || back0 || temple ? 0.44 : 0.64) / Math.sqrt(density);
     let ok = true; const [gx, gy, gz] = key(p).split(',').map(Number);
     for (let dx = -2; dx <= 2 && ok; dx++) for (let dy = -2; dy <= 2 && ok; dy++) for (let dz = -2; dz <= 2 && ok; dz++) {
       const L = grid.get(`${gx + dx},${gy + dy},${gz + dz}`); if (L) for (const q of L) if (q.distanceTo(p) < minD) { ok = false; break; } }
@@ -126,7 +126,7 @@ export function buildHair(ict, rest, { density = 1.0, seed = 7, strands = 18, pe
       : n.clone().add(radialOut0.clone().multiplyScalar(0.3)).add(flow.clone().multiplyScalar(0.4 + 0.3 * (1 - crown) + (templ ? 0.4 : 0))).normalize();
     const thick = (p0.y > 7 ? 2.5 : p0.y > 3 ? 2.1 : p0.y > 0 ? 1.8 : 1.3) * (0.75 + 0.5 * rand()) * (edge < 1.2 && !fringe && !templ ? 0.8 : 1);
     const L1 = thick * (1.3 + 0.4 * rand()) * (drape ? 1.25 + 0.4 * rand() : fringe ? 0.8 + 0.4 * rand() : 1);
-    const helixR1 = (0.82 + 0.40 * rand()) * (p0.y < 2 ? 0.72 : 1); const pitch1 = 2.0 + 1.0 * rand(); // open ringlets ~1.6-2.4 cm wide, as in the reference
+    const helixR1 = (0.85 + 0.65 * rand()) * (p0.y < 2 ? 0.72 : 1); const pitch1 = 2.1 + 1.5 * rand(); // open ringlets ~1.6-2.4 cm wide, as in the reference
     const ph0 = rand() * Math.PI * 2; const hand = rand() < 0.5 ? 1 : -1; const lockId = rand();
     const yMin = lerpT(YMIN, absA) + (rand() - 0.5) * (absA < 1.1 ? 1.3 : 0.8); // ragged edge, not a bowl cut
     const lowest = p0.y < yMin ? p0.y - 0.9 : yMin;
@@ -164,7 +164,7 @@ export function buildHair(ict, rest, { density = 1.0, seed = 7, strands = 18, pe
         pos.push(q.x, q.y, q.z); nor.push(nn.x, nn.y, nn.z); tan.push(T.x, T.y, T.z); uvs.push(s * L * 2, k / RADIAL); hs.push(s); ao.push(occ * 0.75 * loop[i]); lid.push(lockId); } }
     for (let i = 0; i < nPts - 1; i++) for (let k = 0; k < RADIAL; k++) { const a0 = base + i * RADIAL + k, a1 = base + i * RADIAL + (k + 1) % RADIAL; index.push(a0, a0 + RADIAL, a1, a1, a0 + RADIAL, a1 + RADIAL); }
     // fine strands clumped around the curl path; a few flyaways near the outer surface
-    const rc0 = 0.28 + 0.12 * rand(); const nS = Math.max(9, Math.round(strands * Math.sqrt(L / L1 + 0.15)));
+    const rc0 = 0.20 + 0.10 * rand(); /* tight clump: each ringlet reads as one lock, not a tangle */ const nS = Math.max(9, Math.round(strands * Math.sqrt(L / L1 + 0.15)));
     for (let j = 0; j < nS + 1; j++) {
       const fly = j === nS; if (fly && rand() > 0.45) continue;
       const rr = Math.sqrt(rand()), phj = rand() * Math.PI * 2, tw = (rand() - 0.5) * 2.4, wob = 0.6 + rand() * 0.8, ph2 = rand() * 6.28; const sb = fpos.length / 3;
@@ -194,8 +194,8 @@ export function buildHair(ict, rest, { density = 1.0, seed = 7, strands = 18, pe
 }
 
 export function hairMaterial({ fibre = false, core = false } = {}) {
-  const m = new THREE.MeshStandardMaterial({ color: core ? new THREE.Color(0.014, 0.007, 0.004) : new THREE.Color(0.027, 0.0125, 0.0068), roughness: 0.6, metalness: 0, envMapIntensity: 0.2 });
-  m.userData.hair = { uSway: { value: new THREE.Vector3() }, uTime: { value: 0 }, uSpec1: { value: new THREE.Color(1.0, 0.84, 0.68).multiplyScalar(fibre ? 0.12 : 0.05) }, uSpec2: { value: new THREE.Color(0.62, 0.32, 0.18).multiplyScalar(fibre ? 0.12 : 0.05) } };
+  const m = new THREE.MeshStandardMaterial({ color: core ? new THREE.Color(0.014, 0.007, 0.004) : new THREE.Color(0.0090, 0.0036, 0.0020), roughness: 0.6, metalness: 0, envMapIntensity: 0.2 });
+  m.userData.hair = { uSway: { value: new THREE.Vector3() }, uTime: { value: 0 }, uSpec1: { value: new THREE.Color(1.0, 0.78, 0.60).multiplyScalar(fibre ? 0.095 : 0.04) }, uSpec2: { value: new THREE.Color(0.62, 0.32, 0.18).multiplyScalar(fibre ? 0.10 : 0.04) } };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, m.userData.hair);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
@@ -210,7 +210,7 @@ export function hairMaterial({ fibre = false, core = false } = {}) {
       float hh(float x){ return fract( sin( x * 127.1 ) * 43758.5453 ); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         { float v = hh( vLock * 91.0 ); float sv = hh( floor( vHUv.y * 40.0 ) + vLock * 17.0 );
-          vec3 tint = mix( vec3( 0.86, 0.80, 0.78 ), vec3( 1.15, 1.00, 0.86 ), v ) * mix( 0.75, 1.25, sv ); // per lock and per strand
+          vec3 tint = mix( vec3( 0.90, 0.76, 0.70 ), vec3( 1.12, 0.90, 0.78 ), v ) * mix( 0.75, 1.25, sv ); // per lock and per strand
           diffuseColor.rgb *= tint * mix( 0.6, 1.0, smoothstep( 0.0, 0.25, vHairS ) ); }`)
       .replace('#include <lights_physical_pars_fragment>', THREE.ShaderChunk.lights_physical_pars_fragment.replace(
         'reflectedLight.directSpecular += irradiance * specularBRDF * material.multiScatteringCompensation;',

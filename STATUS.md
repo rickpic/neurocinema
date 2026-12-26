@@ -63,3 +63,9 @@ Gate locale non superato: A01 e A14 sono FAIL provvisori per fedeltà artistica;
 - 25/12: B01 e B02 in inglese (D73), con la voce clonata di Riccardo e controlli tutti PASS (B01 oracolo 17/17 e strato Blender; B02 oracolo 18/18). File: `studio/evidence/b01/en/b01_negative_determinant.mp4`, `studio/evidence/b02/en/b02_cyclic_integration.mp4`. Restano: tagli 9:16, tutor nella pagina video, difetti del companion (capelli, camicia, palpebre), timbro (serve la registrazione pulita di Riccardo).
 - 25/12: tagli 9:16 di B01 e B02 in IT ed EN (D74). Controlli PASS. Restano: tutor nella pagina video, difetti del companion (capelli, camicia, palpebre), timbro della voce (registrazione pulita di Riccardo).
 - 26/12: tutor nella pagina dei video (D75), per B01 e B02 in IT ed EN. Segue il video; risposte da schede verificate (numpy, SymPy) e calcoli, nessun modello linguistico; niente spoiler dell'esercizio. Test: B05 81/81, schede 20/21. L'unico FAIL è il riconoscimento delle domande nuove: 13/20 al primo colpo, 18/20 fra le proposte. Restano: difetti del companion (capelli, camicia, palpebre), timbro della voce (registrazione pulita di Riccardo), tutor con un modello vero (locale, con consenso al download, o Claude via MCP).
+- 26/12: difetti del companion (D76).
+  - Capelli: ricci più grandi, raccolti e scuri; finito l'effetto lana d'acciaio.
+  - Camicia: pieghe, bordi lisci, bianco tarato sulla reference.
+  - Occhi: tolti i puntini chiari fra le ciglia (era la sclera), ombra della palpebra superiore.
+  - Misure e prima/dopo in `avatar/evidence/compare/v26/`; le prestazioni non cambiano.
+  - Restano: capelli ancora un po' chiari, frangia compatta, colletto aperto, pelle arancione, sopracciglia; GLB e video da riesportare; timbro della voce (registrazione pulita di Riccardo).

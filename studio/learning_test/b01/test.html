@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroCinema — test di apprendimento B01</title>
+<style>
+:root{--ink:#1d1d1f;--mut:#6e6e73;--hair:rgba(0,0,0,.1);--accent:#0066cc;font:17px/1.47 system-ui,-apple-system,"SF Pro Text",sans-serif;letter-spacing:-.02em;color:var(--ink)}
+body{margin:0;background:#f5f5f7} main{max-width:760px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:28px;letter-spacing:-.03em;margin:0 0 6px} h2{font-size:21px;margin:28px 0 8px} .mut{color:var(--mut);font-size:14px}
+.card{background:#fff;border:1px solid var(--hair);border-radius:18px;padding:20px;margin:14px 0}
+.q{margin:0 0 10px} label{display:block;margin:6px 0;cursor:pointer} input[type=text]{font:inherit;padding:6px 10px;border:1px solid var(--hair);border-radius:10px;width:9em}
+button{font:inherit;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:10px 22px;cursor:pointer} button:active{transform:scale(.95)} button:disabled{opacity:.4}
+video{width:100%;border-radius:12px;background:#000} .txt p{margin:.6em 0} .txt img{width:100%;border-radius:12px;margin:8px 0}
+.lik{display:flex;gap:10px;flex-wrap:wrap} .err{color:#b00020;font-size:14px}
+</style></head><body><main id="m"></main>
+<script type="module">
+// D86 protocol runner. Phases: ?phase=main (consent, pre-test A, material, post-test B, ratings) or ?phase=delayed (form C, after 7 days).
+// Arm by pre-generated block randomisation (assignment.json); choice order shuffled per participant and form (seeded).
+// Results are saved locally by the studio server to studio/build/learning_test/b01/ (excluded from git and Drive) and offered as a download.
+const $m = document.getElementById('m'), q = new URLSearchParams(location.search), PHASE = q.get('phase') === 'delayed' ? 'delayed' : 'main';
+const quiz = await (await fetch('quiz.json')).json(), assign = await (await fetch('assignment.json')).json();
+const rng = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const hash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 2147483647, 7) || 1;
+const R = { phase: PHASE, startedAt: new Date().toISOString(), answers: {}, times: {} };
+const h = (t, a = {}, ...c) => { const e = document.createElement(t); Object.assign(e, a); e.append(...c); return e; };
+const page = (...els) => { $m.replaceChildren(...els); scrollTo(0, 0); };
+const next = () => new Promise(r => { const b = h('button', { textContent: 'Avanti' }); b.onclick = () => r(); $m.append(h('p', {}, b)); });
+async function save() {
+  const name = `${R.code}_${PHASE}.json`, body = JSON.stringify(R, null, 1);
+  try { await fetch(`/save?path=build/learning_test/b01/${name}`, { method: 'POST', body }); } catch {}
+  const a = h('a', { href: URL.createObjectURL(new Blob([body], { type: 'application/json' })), download: name, textContent: 'Scarica una copia delle risposte' }); return a;
+}
+// ---- intro and consent
+page(h('h1', { textContent: PHASE === 'main' ? 'Test di apprendimento: il determinante' : 'Test a una settimana' }),
+  h('p', { className: 'mut', textContent: 'Studio pilota di NeuroCinema. Durata: circa 15 minuti oggi, 5 minuti tra una settimana. Non è un esame: misura i materiali, non te.' }),
+  h('div', { className: 'card' }, h('p', { innerHTML: 'Ti chiediamo solo un <b>codice anonimo</b> (es. P07) ricevuto da Riccardo: niente nome, email o dati personali. Le risposte restano sul computer di Riccardo. Puoi smettere quando vuoi.' }),
+    h('label', {}, Object.assign(h('input', { type: 'checkbox', id: 'ok' })), ' Ho letto e accetto di partecipare'),
+    h('p', {}, 'Codice: ', h('input', { type: 'text', id: 'code', placeholder: 'P01' })), h('p', { className: 'err', id: 'e' })));
+await new Promise(r => { const b = h('button', { textContent: 'Inizia' }); $m.append(h('p', {}, b)); b.onclick = () => {
+  const c = document.getElementById('code').value.trim().toUpperCase();
+  if (!document.getElementById('ok').checked) return (document.getElementById('e').textContent = 'Serve il consenso.');
+  if (!assign.arms[c]) return (document.getElementById('e').textContent = 'Codice non valido.');
+  R.code = c; R.arm = assign.arms[c]; r(); }; });
+// ---- quiz form
+async function runForm(F, title) {
+  const items = quiz[F], t0 = performance.now(), rnd = rng(hash(R.code + F));
+  const els = items.map((it, i) => {
+    const box = h('div', { className: 'card' }, h('p', { className: 'q', innerHTML: `<b>${i + 1}.</b> ${it.q}` }));
+    if (it.type === 'choice') { const order = it.choices.map((_, k) => k).sort(() => rnd() - 0.5); for (const k of order) box.append(h('label', {}, Object.assign(h('input', { type: 'radio', name: it.id, value: k })), ' ' + it.choices[k])); }
+    else { box.append(h('p', {}, 'Determinante: ', h('input', { type: 'text', name: it.id + '_det', inputMode: 'decimal' })));
+      box.append(h('p', {}, (it.obj === 'T' ? 'Fattore di volume: ' : 'Fattore di area: '), h('input', { type: 'text', name: it.id + '_f', inputMode: 'decimal' })));
+      const opts = it.obj === 'T' ? ['conservata', 'invertita'] : it.choices_verso; for (const o of opts) box.append(h('label', {}, Object.assign(h('input', { type: 'radio', name: it.id + '_v', value: o })), ' ' + (it.obj === 'T' ? 'mano ' : 'verso ') + o)); }
+    box.append(h('p', { className: 'mut' }, 'Quanto sei sicuro? ', ...[1, 2, 3, 4, 5].map(v => h('label', { style: 'display:inline;margin-right:8px' }, Object.assign(h('input', { type: 'radio', name: it.id + '_conf', value: v })), ' ' + v))));
+    return box; });
+  page(h('h2', { textContent: title }), h('p', { className: 'mut', textContent: 'Rispondi senza cercare: «non lo so» va bene, lascia vuoto.' }), ...els);
+  await next();
+  const val = n => { const e = document.querySelector(`[name="${n}"]:checked`) || document.querySelector(`input[type=text][name="${n}"]`); return e ? e.value.trim() : ''; };
+  R.answers[F] = Object.fromEntries(items.map(it => [it.id, it.type === 'choice' ? { choice: val(it.id), conf: val(it.id + '_conf') } : { det: val(it.id + '_det'), f: val(it.id + '_f'), v: val(it.id + '_v'), conf: val(it.id + '_conf') }]));
+  R.times[F] = Math.round((performance.now() - t0) / 1000);
+}
+if (PHASE === 'delayed') {
+  await runForm('C', 'Domande (a una settimana)');
+} else {
+  await runForm('A', 'Prima del materiale: domande di partenza');
+  // ---- material
+  const t0 = performance.now();
+  if (R.arm === 'video') {
+    const v = h('video', { src: '../../evidence/b01/b01_determinante_negativo.mp4', controls: true, playsInline: true }); let ended = false; v.onended = () => { ended = true; };
+    page(h('h2', { textContent: 'Guarda il video (circa 3 minuti)' }), h('p', { className: 'mut', textContent: 'Guardalo una volta dall\'inizio alla fine, con l\'audio. Puoi mettere in pausa.' }), v);
+    await next(); R.material = { arm: 'video', seconds: Math.round((performance.now() - t0) / 1000), ended, watched: Math.round(v.currentTime) };
+  } else {
+    // baseline: the same narration (VTT transcript) with the same key frames, static — isolates the cinematic format
+    const vtt = await (await fetch('../../evidence/b01/b01_determinante_negativo.it.vtt')).text();
+    const cues = [...vtt.matchAll(/(\d+):(\d+):(\d+)\.\d+ --> [^\n]+\n([\s\S]*?)(?:\n\n|$)/g)].map(m => ({ t: +m[1] * 3600 + +m[2] * 60 + +m[3], s: m[4].replace(/\n/g, ' ') }));
+    const frames = [5, 22, 52, 60, 72, 86, 132, 146, 158]; const txt = h('div', { className: 'txt card' }); let fi = 0, para = [];
+    const flush = () => { if (para.length) txt.append(h('p', { textContent: para.join(' ') })); para = []; };
+    for (const c of cues) { while (fi < frames.length && frames[fi] <= c.t) { flush(); txt.append(h('img', { src: `../../evidence/b01/frame_${frames[fi]}s.jpg`, alt: `Fotogramma a ${frames[fi]} s` })); fi++; } para.push(c.s); if (/[.?!]$/.test(c.s) && para.length > 2) flush(); }
+    flush();
+    page(h('h2', { textContent: 'Leggi la spiegazione (circa 3 minuti)' }), h('p', { className: 'mut', textContent: 'Leggila una volta, con calma.' }), txt);
+    await next(); R.material = { arm: 'text', seconds: Math.round((performance.now() - t0) / 1000) };
+  }
+  await runForm('B', 'Dopo il materiale: domande');
+  const lik = (id, text) => h('div', { className: 'card' }, h('p', { className: 'q', textContent: text }), h('div', { className: 'lik' }, ...[1, 2, 3, 4, 5].map(v => h('label', {}, Object.assign(h('input', { type: 'radio', name: id, value: v })), ' ' + v))), h('p', { className: 'mut', textContent: '1 = per niente, 5 = moltissimo' }));
+  page(h('h2', { textContent: 'Ultime tre domande' }), lik('interest', 'Quanto ti ha incuriosito l\'argomento?'), lik('clarity', 'Quanto è stato chiaro?'), lik('more', 'Quanto vorresti vedere un altro materiale così, di tua iniziativa?'));
+  await next(); R.ratings = Object.fromEntries(['interest', 'clarity', 'more'].map(k => [k, document.querySelector(`[name=${k}]:checked`)?.value || '']));
+}
+R.endedAt = new Date().toISOString();
+const a = await save();
+page(h('h1', { textContent: 'Grazie!' }), h('p', { textContent: PHASE === 'main' ? 'Fra 7 giorni Riccardo ti manderà il secondo test, di 5 minuti. Non ripassare l\'argomento nel frattempo.' : 'Hai finito lo studio.' }), h('p', {}, a));
+</script></body></html>

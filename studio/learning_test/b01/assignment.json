@@ -1,0 +1,18 @@
+{
+ "seed": 20261226,
+ "method": "block randomisation, blocks of 4 (2 video, 2 text), fixed before recruitment",
+ "arms": {
+  "P01": "text",
+  "P02": "video",
+  "P03": "text",
+  "P04": "video",
+  "P05": "video",
+  "P06": "text",
+  "P07": "video",
+  "P08": "text",
+  "P09": "video",
+  "P10": "text",
+  "P11": "text",
+  "P12": "video"
+ }
+}

@@ -1,0 +1,94 @@
+{
+ "forms": [
+  "A",
+  "B",
+  "C"
+ ],
+ "items_per_form": 8,
+ "checks": {
+  "det_equals_shoelace": true,
+  "rotations_det_plus_one": true,
+  "continuity_crossing": true,
+  "parallel_pattern": true
+ },
+ "keys": {
+  "A": [
+   {
+    "det": 1.0,
+    "area_factor": 1.0,
+    "verso": "conservato"
+   },
+   {
+    "det": -5.0,
+    "area_factor": 5.0,
+    "verso": "invertito"
+   },
+   {
+    "det": 0.0,
+    "area_factor": 0.0,
+    "verso": "nessuno: il quadrato si schiaccia"
+   },
+   0,
+   1,
+   1,
+   0,
+   {
+    "det": -2.0,
+    "volume_factor": 2.0,
+    "mano": "invertita"
+   }
+  ],
+  "B": [
+   {
+    "det": 2.0,
+    "area_factor": 2.0,
+    "verso": "conservato"
+   },
+   {
+    "det": -5.0,
+    "area_factor": 5.0,
+    "verso": "invertito"
+   },
+   {
+    "det": 0.0,
+    "area_factor": 0.0,
+    "verso": "nessuno: il quadrato si schiaccia"
+   },
+   0,
+   1,
+   1,
+   0,
+   {
+    "det": -6.0,
+    "volume_factor": 6.0,
+    "mano": "invertita"
+   }
+  ],
+  "C": [
+   {
+    "det": 2.0,
+    "area_factor": 2.0,
+    "verso": "conservato"
+   },
+   {
+    "det": -7.0,
+    "area_factor": 7.0,
+    "verso": "invertito"
+   },
+   {
+    "det": 0.0,
+    "area_factor": 0.0,
+    "verso": "nessuno: il quadrato si schiaccia"
+   },
+   0,
+   1,
+   1,
+   0,
+   {
+    "det": -3.0,
+    "volume_factor": 3.0,
+    "mano": "invertita"
+   }
+  ]
+ }
+}

@@ -277,3 +277,11 @@ Digital human realmente 3D, CGI stilizzato quasi realistico, dettagli anatomici/
   - **Causa:** nella scheda Code dell'app desktop la scheda MCP inline non parla. Il connettore caricato nella sessione era la v1.0.0, senza autoplay; e Claude Code, secondo INSTALL.md, non documenta il rendering delle MCP Apps.
   - **Rimedio:** `web/companion.html?mcp=<id>&autoplay` carica il contributo sintetizzato in `build/speech/mcp/<id>` e lo pronuncia da solo nel pannello del browser dell'app, con lip-sync e sottotitoli; se l'audio è bloccato chiede un tocco. Il comando `/gabriele` ora lo fa da sé quando la scheda inline non c'è.
   - **Verifica:** il contributo `c_631e91dfcd5c7e4b` è partito da solo nel pannello (stato «parla», sottotitoli in avanzamento, nessuna richiesta di tocco).
+- D86 (26/12, Riccardo: «Sì, preparalo», dopo la proposta di Gabriele · avatar AI ispirata a [G11, G07]) Protocollo del test di apprendimento pilota su B01: `research/07_LEARNING_TEST_B01.md`, fissato prima della raccolta.
+  - **Disegno:** due bracci, video B01 contro la stessa narrazione con fotogrammi statici; randomizzazione a blocchi di 4 (seme 20261226, codici P01–P12).
+  - **Esito primario:** forma C a 7 giorni. **Criterio di smentita:** almeno un punto in meno per il video, o intervallo di g tutto sotto zero.
+  - **Quiz:** 3 forme parallele da 8 domande (5 obiettivi più 1 trasferimento 3×3), chiavi verificate da numpy (`studio/learning_test/b01/oracle_report.json`).
+  - **Bug trovato dall'oracolo e corretto:** la matrice singolare dava det 1e-16 e la chiave «verso conservato».
+  - **Strumenti:** pagina `studio/learning_test/b01/test.html` (consenso, codice anonimo, risultati in `studio/build/`, fuori da git e da Drive) e punteggio `score.py`.
+  - **Prova completa:** con un partecipante simulato il punteggio torna (8/8, 8/8, 7/8 con una domanda lasciata vuota); risposte di prova cancellate.
+  - **Ancora da fare:** reclutare i partecipanti e raccogliere i dati.

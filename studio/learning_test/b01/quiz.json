@@ -1,0 +1,392 @@
+{
+ "A": [
+  {
+   "id": "A1",
+   "obj": "O1",
+   "type": "numeric+choice",
+   "q": "La matrice ha prima riga [2, 1] e seconda riga [1, 1]. Quanto vale il determinante? Di quanto cambia l'area del quadrato unitario, e il verso (antiorario da e1 a e2) resta lo stesso?",
+   "key": {
+    "det": 1.0,
+    "area_factor": 1.0,
+    "verso": "conservato"
+   },
+   "choices_verso": [
+    "conservato",
+    "invertito",
+    "nessuno: il quadrato si schiaccia"
+   ],
+   "oracle": {
+    "det_numpy": 1.0,
+    "shoelace": 1.0
+   }
+  },
+  {
+   "id": "A2",
+   "obj": "O2",
+   "type": "numeric+choice",
+   "q": "La matrice ha prima riga [1, 3] e seconda riga [2, 1]. Quanto vale il determinante? Di quanto cambia l'area del quadrato unitario, e il verso (antiorario da e1 a e2) resta lo stesso?",
+   "key": {
+    "det": -5.0,
+    "area_factor": 5.0,
+    "verso": "invertito"
+   },
+   "choices_verso": [
+    "conservato",
+    "invertito",
+    "nessuno: il quadrato si schiaccia"
+   ],
+   "oracle": {
+    "det_numpy": -5.0,
+    "shoelace": -5.0
+   }
+  },
+  {
+   "id": "A3",
+   "obj": "O5",
+   "type": "numeric+choice",
+   "q": "La matrice ha prima riga [2, 4] e seconda riga [1, 2]. Quanto vale il determinante? Di quanto cambia l'area del quadrato unitario, e il verso (antiorario da e1 a e2) resta lo stesso?",
+   "key": {
+    "det": 0.0,
+    "area_factor": 0.0,
+    "verso": "nessuno: il quadrato si schiaccia"
+   },
+   "choices_verso": [
+    "conservato",
+    "invertito",
+    "nessuno: il quadrato si schiaccia"
+   ],
+   "oracle": {
+    "det_numpy": 0.0,
+    "shoelace": 0.0
+   }
+  },
+  {
+   "id": "A4",
+   "obj": "O4",
+   "type": "choice",
+   "q": "Una rotazione di 90° fa sembrare il quadrato «girato». Il verso da e1 a e2 resta antiorario?",
+   "choices": [
+    "Sì, il verso resta antiorario",
+    "No, diventa orario",
+    "Dipende dall'angolo"
+   ],
+   "key": 0,
+   "oracle": {
+    "det_rotation": 1.0
+   }
+  },
+  {
+   "id": "A5",
+   "obj": "O3",
+   "type": "choice",
+   "q": "Una animazione trasforma con continuità una matrice con determinante 3 in una con determinante -1. Esiste un percorso continuo che non schiacci mai il piano?",
+   "choices": [
+    "Sì, scegliendo bene il percorso",
+    "No: il determinante varia con continuità e deve passare per zero",
+    "Sì, se la camera ruota"
+   ],
+   "key": 1,
+   "oracle": {
+    "example_path_crosses_zero": true
+   }
+  },
+  {
+   "id": "A6",
+   "obj": "O1",
+   "type": "choice",
+   "q": "Un determinante uguale a −2 significa che…",
+   "choices": [
+    "l'area è diventata negativa, cioè «meno di niente»",
+    "l'area raddoppia e il verso si inverte",
+    "l'area si riduce a 1/2"
+   ],
+   "key": 1
+  },
+  {
+   "id": "A7",
+   "obj": "O3",
+   "type": "choice",
+   "q": "Quando il determinante vale zero, che cosa succede al quadrato unitario?",
+   "choices": [
+    "Diventa un segmento o un punto: la matrice ha perso almeno una dimensione",
+    "Ruota di 180°",
+    "Resta un quadrato più piccolo"
+   ],
+   "key": 0
+  },
+  {
+   "id": "A8",
+   "obj": "T",
+   "type": "numeric+choice",
+   "q": "(Trasferimento, nello spazio) La matrice 3×3 ha diagonale [1, 2, -1] e zeri altrove. Di quanto cambia il volume del cubo unitario? La «mano» della terna (destra/sinistra) si conserva?",
+   "key": {
+    "det": -2.0,
+    "volume_factor": 2.0,
+    "mano": "invertita"
+   },
+   "oracle": {
+    "det_numpy": -2.0
+   }
+  }
+ ],
+ "B": [
+  {
+   "id": "B1",
+   "obj": "O1",
+   "type": "numeric+choice",
+   "q": "La matrice ha prima riga [3, 1] e seconda riga [1, 1]. Quanto vale il determinante? Di quanto cambia l'area del quadrato unitario, e il verso (antiorario da e1 a e2) resta lo stesso?",
+   "key": {
+    "det": 2.0,
+    "area_factor": 2.0,
+    "verso": "conservato"
+   },
+   "choices_verso": [
+    "conservato",
+    "invertito",
+    "nessuno: il quadrato si schiaccia"
+   ],
+   "oracle": {
+    "det_numpy": 2.0,
+    "shoelace": 2.0
+   }
+  },
+  {
+   "id": "B2",
+   "obj": "O2",
+   "type": "numeric+choice",
+   "q": "La matrice ha prima riga [1, 2] e seconda riga [3, 1]. Quanto vale il determinante? Di quanto cambia l'area del quadrato unitario, e il verso (antiorario da e1 a e2) resta lo stesso?",
+   "key": {
+    "det": -5.0,
+    "area_factor": 5.0,
+    "verso": "invertito"
+   },
+   "choices_verso": [
+    "conservato",
+    "invertito",
+    "nessuno: il quadrato si schiaccia"
+   ],
+   "oracle": {
+    "det_numpy": -5.0,
+    "shoelace": -5.0
+   }
+  },
+  {
+   "id": "B3",
+   "obj": "O5",
+   "type": "numeric+choice",
+   "q": "La matrice ha prima riga [3, 6] e seconda riga [1, 2]. Quanto vale il determinante? Di quanto cambia l'area del quadrato unitario, e il verso (antiorario da e1 a e2) resta lo stesso?",
+   "key": {
+    "det": 0.0,
+    "area_factor": 0.0,
+    "verso": "nessuno: il quadrato si schiaccia"
+   },
+   "choices_verso": [
+    "conservato",
+    "invertito",
+    "nessuno: il quadrato si schiaccia"
+   ],
+   "oracle": {
+    "det_numpy": 0.0,
+    "shoelace": 0.0
+   }
+  },
+  {
+   "id": "B4",
+   "obj": "O4",
+   "type": "choice",
+   "q": "Una rotazione di 180° fa sembrare il quadrato «girato». Il verso da e1 a e2 resta antiorario?",
+   "choices": [
+    "Sì, il verso resta antiorario",
+    "No, diventa orario",
+    "Dipende dall'angolo"
+   ],
+   "key": 0,
+   "oracle": {
+    "det_rotation": 1.0
+   }
+  },
+  {
+   "id": "B5",
+   "obj": "O3",
+   "type": "choice",
+   "q": "Una animazione trasforma con continuità una matrice con determinante 2 in una con determinante -3. Esiste un percorso continuo che non schiacci mai il piano?",
+   "choices": [
+    "Sì, scegliendo bene il percorso",
+    "No: il determinante varia con continuità e deve passare per zero",
+    "Sì, se la camera ruota"
+   ],
+   "key": 1,
+   "oracle": {
+    "example_path_crosses_zero": true
+   }
+  },
+  {
+   "id": "B6",
+   "obj": "O1",
+   "type": "choice",
+   "q": "Un determinante uguale a −3 significa che…",
+   "choices": [
+    "l'area è diventata negativa, cioè «meno di niente»",
+    "l'area triplica e il verso si inverte",
+    "l'area si riduce a 1/3"
+   ],
+   "key": 1
+  },
+  {
+   "id": "B7",
+   "obj": "O3",
+   "type": "choice",
+   "q": "Quando il determinante vale zero, che cosa succede al quadrato unitario?",
+   "choices": [
+    "Diventa un segmento o un punto: la matrice ha perso almeno una dimensione",
+    "Ruota di 180°",
+    "Resta un quadrato più piccolo"
+   ],
+   "key": 0
+  },
+  {
+   "id": "B8",
+   "obj": "T",
+   "type": "numeric+choice",
+   "q": "(Trasferimento, nello spazio) La matrice 3×3 ha diagonale [2, -1, 3] e zeri altrove. Di quanto cambia il volume del cubo unitario? La «mano» della terna (destra/sinistra) si conserva?",
+   "key": {
+    "det": -6.0,
+    "volume_factor": 6.0,
+    "mano": "invertita"
+   },
+   "oracle": {
+    "det_numpy": -6.0
+   }
+  }
+ ],
+ "C": [
+  {
+   "id": "C1",
+   "obj": "O1",
+   "type": "numeric+choice",
+   "q": "La matrice ha prima riga [1, 1] e seconda riga [1, 3]. Quanto vale il determinante? Di quanto cambia l'area del quadrato unitario, e il verso (antiorario da e1 a e2) resta lo stesso?",
+   "key": {
+    "det": 2.0,
+    "area_factor": 2.0,
+    "verso": "conservato"
+   },
+   "choices_verso": [
+    "conservato",
+    "invertito",
+    "nessuno: il quadrato si schiaccia"
+   ],
+   "oracle": {
+    "det_numpy": 2.0,
+    "shoelace": 2.0
+   }
+  },
+  {
+   "id": "C2",
+   "obj": "O2",
+   "type": "numeric+choice",
+   "q": "La matrice ha prima riga [2, 3] e seconda riga [3, 1]. Quanto vale il determinante? Di quanto cambia l'area del quadrato unitario, e il verso (antiorario da e1 a e2) resta lo stesso?",
+   "key": {
+    "det": -7.0,
+    "area_factor": 7.0,
+    "verso": "invertito"
+   },
+   "choices_verso": [
+    "conservato",
+    "invertito",
+    "nessuno: il quadrato si schiaccia"
+   ],
+   "oracle": {
+    "det_numpy": -7.0,
+    "shoelace": -7.0
+   }
+  },
+  {
+   "id": "C3",
+   "obj": "O5",
+   "type": "numeric+choice",
+   "q": "La matrice ha prima riga [1, 3] e seconda riga [2, 6]. Quanto vale il determinante? Di quanto cambia l'area del quadrato unitario, e il verso (antiorario da e1 a e2) resta lo stesso?",
+   "key": {
+    "det": 0.0,
+    "area_factor": 0.0,
+    "verso": "nessuno: il quadrato si schiaccia"
+   },
+   "choices_verso": [
+    "conservato",
+    "invertito",
+    "nessuno: il quadrato si schiaccia"
+   ],
+   "oracle": {
+    "det_numpy": 0.0,
+    "shoelace": 0.0
+   }
+  },
+  {
+   "id": "C4",
+   "obj": "O4",
+   "type": "choice",
+   "q": "Una rotazione di 270° fa sembrare il quadrato «girato». Il verso da e1 a e2 resta antiorario?",
+   "choices": [
+    "Sì, il verso resta antiorario",
+    "No, diventa orario",
+    "Dipende dall'angolo"
+   ],
+   "key": 0,
+   "oracle": {
+    "det_rotation": 1.0
+   }
+  },
+  {
+   "id": "C5",
+   "obj": "O3",
+   "type": "choice",
+   "q": "Una animazione trasforma con continuità una matrice con determinante 4 in una con determinante -2. Esiste un percorso continuo che non schiacci mai il piano?",
+   "choices": [
+    "Sì, scegliendo bene il percorso",
+    "No: il determinante varia con continuità e deve passare per zero",
+    "Sì, se la camera ruota"
+   ],
+   "key": 1,
+   "oracle": {
+    "example_path_crosses_zero": true
+   }
+  },
+  {
+   "id": "C6",
+   "obj": "O1",
+   "type": "choice",
+   "q": "Un determinante uguale a −4 significa che…",
+   "choices": [
+    "l'area è diventata negativa, cioè «meno di niente»",
+    "l'area quadruplica e il verso si inverte",
+    "l'area si riduce a 1/4"
+   ],
+   "key": 1
+  },
+  {
+   "id": "C7",
+   "obj": "O3",
+   "type": "choice",
+   "q": "Quando il determinante vale zero, che cosa succede al quadrato unitario?",
+   "choices": [
+    "Diventa un segmento o un punto: la matrice ha perso almeno una dimensione",
+    "Ruota di 180°",
+    "Resta un quadrato più piccolo"
+   ],
+   "key": 0
+  },
+  {
+   "id": "C8",
+   "obj": "T",
+   "type": "numeric+choice",
+   "q": "(Trasferimento, nello spazio) La matrice 3×3 ha diagonale [-1, 3, 1] e zeri altrove. Di quanto cambia il volume del cubo unitario? La «mano» della terna (destra/sinistra) si conserva?",
+   "key": {
+    "det": -3.0,
+    "volume_factor": 3.0,
+    "mano": "invertita"
+   },
+   "oracle": {
+    "det_numpy": -3.0
+   }
+  }
+ ]
+}

@@ -12,6 +12,10 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// D82: an installed plugin lives in a cache folder without the heavy, git-excluded parts. build/ and node_modules/ then come
+// from a stable runtime folder (GABRIELE_RUNTIME, default ~/.neurocinema/companion when it exists), filled by tools/companion_setup.sh.
+const RT_DEFAULT = path.join(process.env.HOME || '', '.neurocinema', 'companion');
+export const runtime = process.env.GABRIELE_RUNTIME ? path.resolve(process.env.GABRIELE_RUNTIME) : (!fs.existsSync(path.join(root, 'build', 'ict')) && fs.existsSync(path.join(RT_DEFAULT, 'build')) ? RT_DEFAULT : root);
 const assets = path.resolve(root, '..', 'assets');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.wasm': 'application/wasm', '.glb': 'model/gltf-binary', '.wav': 'audio/wav',
@@ -21,7 +25,7 @@ const CROSS_OK = /^\/(web\/|node_modules\/three\/|build\/(ict|fit|tex|models|spe
 const CROSS_DENY = /\.(onnx|bin|task)$|^\/build\/models\/(kokoro|voices|face_landmarker)/; // TTS / detector weights are not card assets
 
 export function cardToken() {
-  const f = path.join(root, 'build', '.card_token');
+  const f = path.join(runtime, 'build', '.card_token');
   if (process.env.AVATAR_TOKEN) return process.env.AVATAR_TOKEN;
   try { const t = fs.readFileSync(f, 'utf8').trim(); if (/^[0-9a-f]{32}$/.test(t)) return t; } catch {}
   const t = crypto.randomBytes(16).toString('hex');
@@ -70,7 +74,7 @@ export function startServer({ port = +(process.env.PORT || 8377), quiet = false 
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
     let p;
     if (pathname.startsWith('/assets/')) p = viaToken ? null : safe(assets, pathname.slice(8));
-    else p = safe(root, pathname === '/' ? '/web/index.html' : pathname);
+    else p = safe(/^\/(build|node_modules)\//.test(pathname) ? runtime : root, pathname === '/' ? '/web/index.html' : pathname);
     if (p && path.basename(p).startsWith('.')) p = null; // never serve dotfiles (the token itself, venvs)
     if (!p || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404, cors); return res.end('not found'); }
     const head = { 'content-type': types[path.extname(p)] || 'application/octet-stream', 'cache-control': 'no-store', ...cors };

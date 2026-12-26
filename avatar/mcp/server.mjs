@@ -4,7 +4,8 @@
 //
 // Tools
 //   show_gabriele_contribution  text + provenance (documented / inspired / hypothesis) → inline card with the 3D avatar
-//   set_gabriele_companion      turn the companion off/on (local flag file; off = text only, no card, no audio)
+//   set_gabriele_companion      turn the companion off/on (local flag file; off = text only, no card, no audio); autoplay opt-in
+//   gabriele_perspective        retrieve the documented profile items (G01–G14, P01–P14, method protocol) relevant to a question
 // Resource
 //   ui://gabriele-companion/card.html   (text/html;profile=mcp-app), assets from the local server on 127.0.0.1 only
 //
@@ -15,16 +16,18 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { startServer, cardToken, root } from '../tools/server.mjs';
+import { startServer, cardToken, root, runtime } from '../tools/server.mjs';
 
 const PROJECT = path.resolve(root, '..');
 const PORT = +(process.env.AVATAR_PORT || 8377);
-const DISABLED = path.join(root, 'build', 'companion_disabled');
-const SPEECH = path.join(root, 'build', 'speech', 'mcp');
-const PY = path.join(root, 'tools', '.venv', 'bin', 'python');
+const DISABLED = path.join(runtime, 'build', 'companion_disabled');
+const SETTINGS = path.join(runtime, 'build', 'companion_settings.json'); // { autoplay } — opt-in by Riccardo (D82)
+const settings = () => { try { return JSON.parse(fs.readFileSync(SETTINGS, 'utf8')); } catch { return {}; } };
+const SPEECH = path.join(runtime, 'build', 'speech', 'mcp');
+const PY = path.join(runtime, 'tools', '.venv', 'bin', 'python');
 const UI_URI = 'ui://gabriele-companion/card.html';
 const ORIGIN = `http://127.0.0.1:${PORT}`;
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const err = (...a) => process.stderr.write(a.join(' ') + '\n');
 
 let BASE = null;
@@ -52,6 +55,38 @@ function checkSource(src) {
   if (m[1] === 'D') { const nx = /\bD\d{2}\b/g; nx.lastIndex = at + 4; const n = nx.exec(text); const seg = text.slice(at, n ? n.index : at + 600); if (!/committente|Gabriele/i.test(seg)) return { ok: false, why: `${id} non risulta confermato dal committente: usare kind "inspired" o "hypothesis".` }; excerpt = seg.replace(/\s+/g, ' ').trim(); }
   return { ok: true, source: { id, file: S.file, section: S.section, excerpt: excerpt.slice(0, 220) } };
 }
+// ---------- documented profile retrieval (D82) ----------
+// Claude is the neural network; this grounds it on the bases Gabriele gave: the G/P tables and the cross-domain method.
+// Lexical BM25 with 6-letter Italian stems (no model download); every hit carries its ID and file for attribution.
+function profileItems() {
+  const items = [];
+  for (const [file, re] of [['research/03_GABRIELE_PERSPECTIVE.md', /^\| (G\d{2}) \| (.+?) \| (.+?) \|\s*$/], ['docs/01_PRODUCT.md', /^\| (P\d{2}) \| (.+?) \| (.+?) \|\s*$/]]) {
+    for (const line of fs.readFileSync(path.join(PROJECT, file), 'utf8').split('\n')) { const m = re.exec(line); if (m) items.push({ id: m[1], file, what: m[2].trim(), how: m[3].trim() }); }
+  }
+  const proto = fs.readFileSync(path.join(PROJECT, 'research/02_CROSS_DOMAIN_REASONING.md'), 'utf8').split('\n').filter(l => /^\d+\. /.test(l)).slice(0, 12);
+  proto.forEach((l, i) => items.push({ id: `M${String(i + 1).padStart(2, '0')}`, file: 'research/02_CROSS_DOMAIN_REASONING.md', what: l.replace(/^\d+\. /, '').trim(), how: 'passo del protocollo di ricerca trasversale' }));
+  return items;
+}
+const STOP = new Set('il lo la i gli le un una uno di da in con su per tra fra e o a al allo alla ai agli alle del dello della dei degli delle che chi cui non come cosa quando perche perché piu più anche ma se sono essere ha hanno the and of to is'.split(' '));
+const stem = w => w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '').slice(0, 6);
+// a few synonyms bridge everyday wording to the dossier's vocabulary (lexical retrieval has no semantics of its own)
+const SYN = { pagame: ['gratui', 'costo', 'licenz'], prezzo: ['costo', 'gratui'], soldi: ['costo'], gratis: ['gratui'], realis: ['qualit', 'cinema'], bello: ['qualit', 'bellis'], estetic: ['qualit', 'design'],
+  impara: ['appren'], studia: ['appren'], verifi: ['valida', 'evidenz', 'test'], prova: ['test', 'valida'], veloce: ['ottimi', 'costo'], idea: ['idee', 'latera'], nuovo: ['novita', 'idee'] };
+const toks = t => String(t).split(/[^\p{L}\p{N}]+/u).map(stem).filter(w => w.length > 2 && !STOP.has(w)).flatMap(w => [w, ...(SYN[w] || SYN[w.slice(0, 5)] || [])]);
+function perspective(question, k = 6) {
+  const items = profileItems(), docs = items.map(it => toks(it.what + ' ' + it.how)), N = docs.length, avg = docs.reduce((a, d) => a + d.length, 0) / N;
+  const df = new Map(); for (const d of docs) for (const w of new Set(d)) df.set(w, (df.get(w) || 0) + 1);
+  const q = toks(question); const scored = items.map((it, i) => { let s = 0; const d = docs[i];
+    for (const w of new Set(q)) { const f = d.filter(x => x === w).length; if (!f) continue; const idf = Math.log(1 + (N - df.get(w) + 0.5) / (df.get(w) + 0.5)); s += idf * f * 2.2 / (f + 1.2 * (0.25 + 0.75 * d.length / avg)); }
+    return { ...it, score: +s.toFixed(3) }; }).sort((a, b) => b.score - a.score);
+  const hits = scored.filter(x => x.score > 0).slice(0, k);
+  const always = ['G05', 'G03', 'G14'].map(id => items.find(x => x.id === id)).filter(x => x && !hits.some(h => h.id === x.id)); // evidence-first, lateral search, own ideas
+  return { question, hits, method: always, rules: [
+    '«Gabriele ha indicato…» solo per ID documentati (G/P) o D-id confermati dal committente; parafrasi, non citazioni.',
+    '«Seguendo il metodo di Gabriele, proporrei…» per idee nuove di Claude (kind "inspired").',
+    '«Probabilmente Gabriele esplorerebbe… (ipotesi)» per inferenze (kind "hypothesis"). Mai consenso o opinioni inventate.',
+    'Separare la valutazione indipendente di Claude e le preferenze di Riccardo.'] };
+}
 const HEDGE = /\b(probabilmente|forse|ipotesi|potrebbe|potrebbero|plausibil|presumibil|immagino|suppongo)\b/i;
 
 // ---------- local speech (background) ----------
@@ -65,13 +100,13 @@ const ENGINE = (process.env.GABRIELE_TTS || (OMNI_OK ? 'omnivoice' : 'kokoro')) 
 // Kokoro speed 1.25 = about 6 syllables/s with sentence pauses, a normal Italian speaking rate (1.0 measured 4.96 syll/s, D51)
 const SPEECH_RATE = 1.25;
 let queue = Promise.resolve();
-const run = (cmd, args, env) => new Promise(res => { const p = spawn(cmd, args, { cwd: root, stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, ...env } }); let e = ''; p.stderr.on('data', d => { e += d; }); p.on('exit', code => res({ code, e })); });
+const run = (cmd, args, env) => new Promise(res => { const p = spawn(cmd, args, { cwd: runtime, stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, GABRIELE_RUNTIME: runtime, ...env } }); let e = ''; p.stderr.on('data', d => { e += d; }); p.on('exit', code => res({ code, e })); });
 function speechFor(text) {
   const voice = ENGINE === 'omnivoice' ? 'omnivoice|male, young adult, low pitch|7' : 'kokoro|im_nicola|1.0';
   const id = 'c_' + crypto.createHash('sha256').update(voice + '|' + SPEECH_RATE + '|' + text).digest('hex').slice(0, 16);
   const rel = `build/speech/mcp/${id}`, wav = path.join(SPEECH, id + '.wav'), json = path.join(SPEECH, id + '.json');
   if (fs.existsSync(wav) && fs.existsSync(json)) return { status: 'ready', path: rel, id, engine: JSON.parse(fs.readFileSync(json, 'utf8')).engine || 'kokoro' };
-  if (!fs.existsSync(PY)) return { status: 'none', reason: 'TTS locale non installata', id };
+  if (!fs.existsSync(PY) || !fs.existsSync(path.join(runtime, 'build', 'models', 'kokoro-v1.0-dur.onnx'))) return { status: 'none', reason: 'TTS locale non installata', id };
   const tmp = path.join(SPEECH, 'tmp_' + id);
   if (!fs.existsSync(tmp)) {
     fs.mkdirSync(tmp, { recursive: true });
@@ -106,7 +141,7 @@ const TOOLS = [
       'kind: "documented" solo per preferenze/decisioni documentate (source.id obbligatorio: G01–G14, P01–P14 o D-id confermato); ' +
       '"inspired" per una proposta di Claude ispirata al suo metodo ("Seguendo il metodo di Gabriele, proporrei…"); ' +
       '"hypothesis" per un\'inferenza ("Probabilmente Gabriele esplorerebbe… (ipotesi)"). Non inventare citazioni né consenso; l\'avatar non è Gabriele. ' +
-      'L\'audio parte solo dopo un clic dell\'utente.',
+      'L\'audio parte dopo un clic, oppure da solo se Riccardo ha attivato l\'autoplay (set_gabriele_companion). Prima di comporre il testo consultare gabriele_perspective.',
     inputSchema: {
       type: 'object', additionalProperties: false, required: ['text', 'kind'],
       properties: {
@@ -119,17 +154,33 @@ const TOOLS = [
     _meta: { ui: { resourceUri: UI_URI, visibility: ['model', 'app'] }, 'ui/resourceUri': UI_URI },
   },
   {
+    name: 'gabriele_perspective',
+    title: 'Profilo documentato di Gabriele (consultazione)',
+    description: 'Restituisce le voci del profilo documentato di Gabriele (G01–G14), dei requisiti (P01–P14) e del protocollo di ricerca trasversale (M01–M12) pertinenti a una domanda, con ID e file per l\'attribuzione. ' +
+      'Usarlo prima di formulare un contributo «Gabriele · avatar AI» o quando Riccardo richiama Gabriele (anche con /gabriele): la risposta deve poggiare su queste voci, non su opinioni inventate.',
+    inputSchema: { type: 'object', additionalProperties: false, required: ['question'], properties: { question: { type: 'string', minLength: 2, maxLength: 2000 }, k: { type: 'integer', minimum: 1, maximum: 14 } } },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+    _meta: { ui: { visibility: ['model'] } },
+  },
+  {
     name: 'set_gabriele_companion',
     title: 'Attiva o disattiva Gabriele · avatar AI',
-    description: 'Disattiva (enabled=false) o riattiva il companion su richiesta di Riccardo. Da disattivato, show_gabriele_contribution restituisce solo testo.',
-    inputSchema: { type: 'object', additionalProperties: false, required: ['enabled'], properties: { enabled: { type: 'boolean' } } },
+    description: 'Disattiva (enabled=false) o riattiva il companion su richiesta di Riccardo; autoplay=true/false attiva o toglie l\'avvio automatico della voce. Da disattivato, show_gabriele_contribution restituisce solo testo.',
+    inputSchema: { type: 'object', additionalProperties: false, properties: { enabled: { type: 'boolean' }, autoplay: { type: 'boolean', description: 'true: la voce parte da sola quando la scheda appare (opt-in di Riccardo; se l\'host blocca l\'autoplay serve un tocco).' } } },
     annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
     _meta: { ui: { visibility: ['model'] } },
   },
 ];
 
 async function callTool(name, args = {}) {
+  if (name === 'gabriele_perspective') {
+    const q = String(args.question || '').trim(); if (q.length < 2) return { isError: true, content: [{ type: 'text', text: 'question mancante.' }] };
+    const r = perspective(q, args.k || 6); const fmt = x => `${x.id} (${x.file}): ${x.what} → ${x.how}`;
+    return { content: [{ type: 'text', text: ['Voci pertinenti del profilo documentato:', ...r.hits.map(fmt), 'Metodo sempre valido:', ...r.method.map(fmt), 'Regole:', ...r.rules].join('\n') }], structuredContent: r };
+  }
   if (name === 'set_gabriele_companion') {
+    if ('autoplay' in args) fs.writeFileSync(SETTINGS, JSON.stringify({ ...settings(), autoplay: !!args.autoplay, at: new Date().toISOString() }) + '\n');
+    if (!('enabled' in args) && 'autoplay' in args) return { content: [{ type: 'text', text: args.autoplay ? 'Autoplay attivo: Gabriele · avatar AI parla appena la scheda appare (se l\'host lo consente).' : 'Autoplay disattivato: la voce parte con un clic.' }], structuredContent: { autoplay: !!args.autoplay } };
     if (args.enabled === false) fs.writeFileSync(DISABLED, new Date().toISOString() + '\n'); else fs.rmSync(DISABLED, { force: true });
     return { content: [{ type: 'text', text: args.enabled === false ? 'Gabriele · avatar AI disattivato: i contributi restano solo testo.' : 'Gabriele · avatar AI riattivato.' }], structuredContent: { enabled: args.enabled !== false } };
   }
@@ -150,7 +201,7 @@ async function callTool(name, args = {}) {
   const audio = speechFor(text);
   return {
     content: [{ type: 'text', text: fallback }],
-    structuredContent: { label: 'Gabriele · avatar AI', kind, kindLabel: KIND_LABEL[kind], text, source, audio, warnings, version: VERSION,
+    structuredContent: { label: 'Gabriele · avatar AI', kind, kindLabel: KIND_LABEL[kind], text, source, audio, warnings, version: VERSION, autoplay: settings().autoplay === true,
       asset: { glb: 'build/models/gabriele_companion.glb', runtime: 'three.js 0.188 + ICT-FaceKit rig' } },
   };
 }

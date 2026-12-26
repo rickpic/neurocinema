@@ -6,10 +6,10 @@ import { sampleTrack, CHANNELS } from './visemes.js';
 export const STATES = ['idle', 'listening', 'thinking', 'speaking', 'agreement', 'disagreement', 'discovery'];
 // facial expression per state (left/right kept independent: asymmetry reads as natural)
 const FACE = {
-  idle: { mouthSmile_L: 0.10, mouthSmile_R: 0.13, browInnerUp_L: 0.06, browInnerUp_R: 0.08 },
+  idle: { mouthSmile_L: 0.16, mouthSmile_R: 0.19, cheekSquint_L: 0.06, cheekSquint_R: 0.07, browOuterUp_L: 0.16, browOuterUp_R: 0.14, browInnerUp_L: 0.02, browInnerUp_R: 0.03 }, // D80: reference look: outer brows lifted, warm smile; inner-up read as worried
   listening: { mouthSmile_L: 0.16, mouthSmile_R: 0.20, browInnerUp_L: 0.16, browInnerUp_R: 0.18, browOuterUp_L: 0.10, eyeWide_L: 0.06, eyeWide_R: 0.06 },
   thinking: { browDown_L: 0.32, browDown_R: 0.10, browInnerUp_R: 0.22, mouthPress_L: 0.22, mouthPress_R: 0.16, mouthLeft: 0.10, eyeSquint_L: 0.20, eyeSquint_R: 0.12, cheekSquint_L: 0.1 },
-  speaking: { mouthSmile_L: 0.02, mouthSmile_R: 0.03, browInnerUp_L: 0.10, browInnerUp_R: 0.12 }, // D79: a real speaker barely smiles while talking (MediaPipe on Riccardo's capture: 0.00)
+  speaking: { mouthSmile_L: 0.15, mouthSmile_R: 0.17, cheekSquint_L: 0.04, cheekSquint_R: 0.05, browOuterUp_L: 0.14, browOuterUp_R: 0.12, browInnerUp_L: 0.03, browInnerUp_R: 0.04 }, // D80: friendly, alert (D79 near-zero smile read as blank)
   agreement: { mouthSmile_L: 0.34, mouthSmile_R: 0.38, cheekSquint_L: 0.22, cheekSquint_R: 0.25, eyeSquint_L: 0.16, eyeSquint_R: 0.18, browInnerUp_L: 0.12 },
   disagreement: { browDown_L: 0.42, browDown_R: 0.36, mouthFrown_L: 0.22, mouthFrown_R: 0.18, mouthPress_L: 0.28, mouthPress_R: 0.25, mouthShrugLower: 0.22, noseSneer_L: 0.08 },
   discovery: { browInnerUp_L: 0.60, browInnerUp_R: 0.64, browOuterUp_L: 0.62, browOuterUp_R: 0.55, eyeWide_L: 0.40, eyeWide_R: 0.38, mouthSmile_L: 0.30, mouthSmile_R: 0.34, jawOpen: 0.08 },
@@ -131,9 +131,9 @@ export class Performer {
       w.noseSneer_L = (w.noseSneer_L || 0) + 0.04 * L; w.noseSneer_R = (w.noseSneer_R || 0) + 0.035 * L; }
     w.browInnerUp_L = (w.browInnerUp_L || 0) + 0.12 * browBeat; w.browInnerUp_R = (w.browInnerUp_R || 0) + 0.13 * browBeat; w.browOuterUp_L = (w.browOuterUp_L || 0) + 0.10 * browBeat; // D79: halved
     // relaxed lids at rest (the fitted ICT neutral reads as wide-eyed against the reference); blinks still close fully
-    const lid = (this.speech ? 0.12 : 0.17) + 0.12 * Math.max(0, this.eye.p) * 4 - 0.6 * ((w.eyeWide_L || 0) + (w.eyeWide_R || 0)) / 2;
-    w.eyeBlink_L = Math.max(0, lid) + (1 - Math.max(0, lid)) * blink; w.eyeBlink_R = Math.max(0, lid) + (1 - Math.max(0, lid)) * blink * 0.97;
-    w.eyeSquint_L = (w.eyeSquint_L || 0) + 0.12; w.eyeSquint_R = (w.eyeSquint_R || 0) + 0.12;
+    const lid = (this.speech ? 0.05 : 0.07) + 0.12 * Math.max(0, this.eye.p) * 4 - 0.6 * ((w.eyeWide_L || 0) + (w.eyeWide_R || 0)) / 2;
+    const lidL = Math.max(0, lid - 0.04); /* D80: the left lid sat more closed (MediaPipe 0.19 vs 0.07) */ w.eyeBlink_L = lidL + (1 - lidL) * blink; w.eyeBlink_R = Math.max(0, lid) + (1 - Math.max(0, lid)) * blink * 0.97;
+    w.eyeSquint_L = (w.eyeSquint_L || 0) + 0.05; w.eyeSquint_R = (w.eyeSquint_R || 0) + 0.06; // D80: heavy lids read as sleepy
     // lids follow gaze (ICT eyeLook shapes deform lids only; eyeballs are driven by bones)
     const ly = this.eye.y / 0.42, lp = this.eye.p / 0.3;
     w.eyeLookUp_L = w.eyeLookUp_R = Math.max(0, -lp) * 0.35; w.eyeLookDown_L = w.eyeLookDown_R = Math.max(0, lp) * 0.35;

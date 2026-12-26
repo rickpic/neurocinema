@@ -40,6 +40,11 @@ def main(src, dst, rep=None):
     L16 = blur(A, 16); r = np.log(np.maximum(L16, 1e-3) / np.maximum(tgt, 1e-3)); dev = np.abs(r).max(2)
     wl = np.clip((0.22 - dev) / 0.10, 0, 1)[..., None] * soft[..., None]
     A = np.clip(A * np.exp(-r * wl * 0.85), 0, 1)
+    # under-eye (D80): the reference's lower-lid shading reads as dark bags once the 3D lid shadow is added on top
+    yy, xx = np.mgrid[0:H, 0:W]
+    for (ex, ey) in [(360, 296), (680, 296)]:  # eye centres in atlas px (as in tools/albedo_fix.py)
+        q = np.sqrt(((xx - ex) / 120.0) ** 2 + ((yy - (ey + 40)) / 40.0) ** 2); m = np.clip((1 - q) / 0.5, 0, 1); m = (m * m * (3 - 2 * m))[..., None]
+        Lb = blur(A, 12); corr = np.clip(A * (tgt / np.maximum(Lb, 1e-3)), 0, 1); A = A * (1 - 0.65 * m) + corr * 0.65 * m
     # 3. grain: high-pass of clean reference skin, quilted over the atlas
     low = blur(A, 6); hp = A / np.maximum(low, 1e-3)  # multiplicative detail around 1
     # clean skin only: windows fully inside the face whose detail is fine-grained (no brow hairs, lids, lips, nostrils)

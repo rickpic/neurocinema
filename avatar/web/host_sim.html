@@ -8,6 +8,7 @@ main{max-width:720px;margin:0 auto;padding:18px 20px 60px}
 .user{font:15px/1.5 system-ui,sans-serif;background:#eceae4;border-radius:14px;padding:10px 14px;margin:18px 0 10px auto;max-width:75%}
 p{margin:.6em 0} iframe{display:block;width:100%;border:0;margin:10px 0;height:260px;background:transparent}
 #log{font:11px/1.35 ui-monospace,monospace;white-space:pre-wrap;color:#555;margin-top:24px;border-top:1px solid #ddd;padding-top:8px}
+body.dark{background:#1f1e1d;color:#ececec}.dark .user{background:#2b2a28}
 </style></head><body><main>
 <div class="warn">Simulazione locale di un host MCP Apps (spec 2026-01-26): ogni scheda è caricata in un iframe <code>srcdoc</code> (<span id="mode"></span>) con la CSP ricavata da <code>_meta.ui.csp</code>; gli asset arrivano da un'altra origine (127.0.0.1) con CORS e token. Serve a provare risorsa, protocollo e controlli; <b>non</b> dimostra l'integrazione nel client Claude.</div>
 <div id="chat"></div><div id="log"></div>
@@ -21,6 +22,7 @@ const q = new URLSearchParams(location.search), only = q.has('n') ? [+q.get('n')
 // spec 2026-01-26 (web hosts): the view runs with allow-scripts + allow-same-origin under an origin of its own.
 // ?opaque reproduces the stricter opaque-origin case (sandbox without allow-same-origin), where the browser refuses
 // requests to 127.0.0.1 before they reach the server.
+if (q.get('theme') === 'dark') document.body.classList.add('dark');
 const SANDBOX = q.has('opaque') ? 'allow-scripts' : 'allow-scripts allow-same-origin';
 document.getElementById('mode').textContent = q.has('opaque') ? 'sandbox allow-scripts (origine opaca)' : 'sandbox allow-scripts allow-same-origin, come prescrive la specifica';
 const csp = res._meta?.ui?.csp || {}, rd = (csp.resourceDomains || []).join(' '), cd = (csp.connectDomains || []).join(' ');
@@ -46,7 +48,7 @@ addEventListener('message', e => {
   const reply = result => fr.f.contentWindow.postMessage({ jsonrpc: '2.0', id: m.id, result }, '*');
   switch (m.method) {
     case 'ui/initialize': reply({ protocolVersion: '2026-01-26', hostInfo: { name: 'neurocinema-host-sim', version: '1.0.0' }, hostCapabilities: { openLinks: {}, logging: {} },
-      hostContext: { theme: 'light', displayMode: 'inline', availableDisplayModes: ['inline'], platform: 'desktop', locale: 'it-IT', containerDimensions: { maxWidth: 720 } } }); break;
+      hostContext: { theme: q.get('theme') || 'light', displayMode: 'inline', availableDisplayModes: ['inline'], platform: 'desktop', locale: 'it-IT', containerDimensions: { maxWidth: 720 } } }); break;
     case 'ui/notifications/initialized': fr.inited = true; const r = A06[fr.i].result;
       fr.send('ui/notifications/tool-input', { arguments: A06[fr.i].args }); fr.send('ui/notifications/tool-result', r); break;
     case 'ui/notifications/size-changed': fr.f.style.height = Math.min(900, Math.max(120, m.params.height)) + 'px'; break;

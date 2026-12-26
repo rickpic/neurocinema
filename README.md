@@ -47,3 +47,10 @@ UX desiderata: quando Claude formula un contributo ispirato a Gabriele, l'avatar
 Verifica per prima cosa i meccanismi ufficiali del client Claude effettivamente disponibile. Usa MCP App inline nel flusso se supportato. Non promettere posizionamento arbitrario tra paragrafi o accanto al testo nativo: il client decide dove renderizzare le risorse. Se non supporta l'esatta composizione, realizzare una scheda inline autocontenuta con avatar e suo testo affiancati; se nemmeno quella è disponibile, fornire fallback esplicitamente marcato e NON dichiarare superato il requisito di integrazione. Non sostituire la UX con una sidebar senza approvazione. Configurazione globale solo con consenso di Riccardo, senza DOM injection o bypass. Testare una chat nuova, desktop e mobile se disponibili. La Fase 0 precede la discovery generale; verificare il vero risultato, non un mockup.
 
 > Installazione locale, collaboratori e materiali privati (Google Drive): vedi [SETUP.md](SETUP.md).
+
+## Plugin «Gabriele · avatar AI» (Claude Code)
+```
+/plugin marketplace add rickpic/neurocinema
+/plugin install gabriele-companion@neurocinema
+```
+Poi `bash avatar/tools/companion_setup.sh` per gli asset (dettagli in `avatar/mcp/INSTALL.md`). Contiene il connettore, `/gabriele` e il membro `council-gabriele`.

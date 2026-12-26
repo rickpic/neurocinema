@@ -1,0 +1,13 @@
+{
+  "name": "neurocinema",
+  "owner": { "name": "NeuroCinema (Riccardo)" },
+  "metadata": { "description": "Plugin privati del progetto NeuroCinema." },
+  "plugins": [
+    {
+      "name": "gabriele-companion",
+      "source": "./",
+      "description": "Gabriele · avatar AI: scheda inline 3D che parla, /gabriele e membro del council.",
+      "version": "1.1.0"
+    }
+  ]
+}

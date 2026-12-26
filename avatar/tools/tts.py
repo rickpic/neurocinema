@@ -22,7 +22,7 @@ import onnx, onnxruntime as ort
 from kokoro_onnx.tokenizer import Tokenizer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-MODELS = os.path.join(HERE, '..', 'build', 'models')
+MODELS = os.path.join(os.environ.get('GABRIELE_RUNTIME') or os.path.join(HERE, '..'), 'build', 'models')  # D82: plugin runtime folder
 SRC = os.path.join(MODELS, 'kokoro-v1.0.onnx')
 DUR = os.path.join(MODELS, 'kokoro-v1.0-dur.onnx')
 SR = 24000

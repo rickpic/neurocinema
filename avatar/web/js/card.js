@@ -47,7 +47,7 @@ function show(d) {
   const txt = $('txt'); txt.textContent = '';
   wordEls = (d.text || '').split(/(\s+)/).map(tok => { if (/^\s+$/.test(tok) || !tok) { txt.append(tok); return null; } const s = document.createElement('span'); s.className = 'w'; s.textContent = tok; txt.append(s); return s; }).filter(Boolean);
   const s = d.source; $('src').textContent = kind === 'documented' && s ? `Fonte: ${s.file}${s.section ? ' · ' + s.section : ''}${s.id ? ' · ' + s.id : ''}` : kind === 'documented' ? 'Fonte mancante' : 'Non è una dichiarazione di Gabriele.';
-  if (!d.provisional) { prepareAudio(d.audio).catch(err => { $('err').textContent = 'Audio non disponibile: solo testo.'; log('audio', err.message); }); onData?.(d); }
+  if (!d.provisional) { prepareAudio(d.audio).then(() => { if (d.autoplay) autoplay(); }).catch(err => { $('err').textContent = 'Audio non disponibile: solo testo.'; log('audio', err.message); }); onData?.(d); }
 }
 const norm = w => w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9']/g, '');
 function mapWords(meta) { // align TTS words (no punctuation) to the displayed tokens, in order
@@ -58,14 +58,27 @@ function mapWords(meta) { // align TTS words (no punctuation) to the displayed t
 // ---------------- audio (opt-in by click) ----------------
 let meta = null, actx = null, gain = null, buf = null, src = null, t0 = 0, muted = false, playing = false, wavUrl = null;
 async function prepareAudio(a) {
-  if (!a || a.status === 'none') { $('play').disabled = true; $('play').textContent = 'Solo testo'; return; }
+  if (!a || a.status === 'none') { $('play').disabled = true; label('Solo testo'); return; }
   const jsonUrl = `${BASE}/${a.path}.json`; wavUrl = `${BASE}/${a.path}.wav`;
-  $('play').disabled = true; $('play').textContent = a.status === 'pending' ? 'Sintesi vocale…' : '▶ Ascolta';
-  for (let i = 0; i < 240; i++) { const r = await fetch(jsonUrl, { cache: 'no-store' }).catch(() => null); if (r?.ok) { meta = await r.json(); break; } await new Promise(r => setTimeout(r, 1000)); }
-  if (!meta) throw new Error('no speech meta');
-  mapWords(meta); $('play').disabled = false; $('play').textContent = '▶ Ascolta'; onMeta?.(meta);
+  $('play').disabled = true; label(a.status === 'pending' ? 'Sintesi vocale…' : 'Ascolta');
+  for (let i = 0; i < (a.status === 'ready' ? 2 : 240); i++) { const r = await fetch(jsonUrl, { cache: 'no-store' }).catch(() => null); if (r?.ok) { meta = await r.json(); break; } await new Promise(r => setTimeout(r, 1000)); } // D81: a 'ready' file that 404s is missing, not pending
+  if (!meta) { label('Solo testo'); throw new Error('no speech meta'); }
+  mapWords(meta); $('play').disabled = false; label('Ascolta'); onMeta?.(meta);
 }
 let onMeta = null;
+// autoplay (D82, Riccardo's opt-in via set_gabriele_companion): try to start on arrival; a host or browser that blocks audio
+// without a gesture keeps the context suspended, then the first tap anywhere on the card starts the voice.
+async function autoplay() {
+  if (playing || !meta) return;
+  await Promise.race([avatarReady, new Promise(r => setTimeout(r, 8000))]); // lips must move with the voice
+  try { actx ||= new AudioContext(); const ok = await Promise.race([actx.resume().then(() => actx.state === 'running'), new Promise(r => setTimeout(() => r(false), 700))]);
+    if (ok) return void play();
+  } catch {}
+  label('Tocca per ascoltare'); const go = e => { if (e.target.closest('button')) return; $('card').removeEventListener('pointerdown', go); if (!playing) play().catch(() => {}); }; $('card').addEventListener('pointerdown', go);
+}
+const label = t => { $('playLbl').textContent = t; };
+// thin progress line under the text while speaking (D81)
+const progress = t => { const on = t !== null && t !== undefined && meta?.duration; $('prog').classList.toggle('on', !!on); $('progBar').style.width = on ? Math.min(100, 100 * t / meta.duration).toFixed(2) + '%' : '0%'; };
 async function play() {
   if (!meta) return; stop();
   actx ||= new AudioContext(); if (actx.state === 'suspended') await actx.resume();
@@ -73,26 +86,26 @@ async function play() {
   buf ||= await actx.decodeAudioData(await (await fetch(wavUrl)).arrayBuffer());
   src = actx.createBufferSource(); src.buffer = buf; src.connect(gain); t0 = actx.currentTime + 0.05; src.start(t0); playing = true;
   src.onended = () => { playing = false; };
-  avatar?.speak(); $('play').textContent = '↻ Riascolta';
+  avatar?.speak(); label('Riascolta');
 }
-function stop() { if (src) { try { src.stop(); } catch {} src = null; } playing = false; avatar?.stopSpeak(); for (const w of words) w.el.classList.remove('cur'); }
+function stop() { if (src) { try { src.stop(); } catch {} src = null; } playing = false; avatar?.stopSpeak(); for (const w of words) w.el.classList.remove('cur'); progress(null); }
 const clock = () => (playing && actx ? actx.currentTime - t0 : null);
 let cc = true;
-function highlight(t) { if (!cc) return; for (const w of words) w.el.classList.toggle('cur', t !== null && t >= w.t0 - 0.04 && t < w.t1 + 0.02); }
+function highlight(t) { progress(t); if (!cc) return; for (const w of words) w.el.classList.toggle('cur', t !== null && t >= w.t0 - 0.04 && t < w.t1 + 0.02); }
 
 // ---------------- 3D avatar ----------------
-let avatar = null;
+let avatar = null, avatarReadyResolve; const avatarReady = new Promise(r => { avatarReadyResolve = r; });
 async function initAvatar() {
   const cv = $('c');
   const ch = await loadCharacter({ base: BASE, hairDensity: 1.0, strands: 8 });
   const st = makeStage(cv, { pixelRatio: Math.min(1.5, devicePixelRatio) }); st.scene.add(ch.root);
   const headC = new THREE.Vector3(0, 2.0, 1.0), ctl = new OrbitControls(st.camera, cv);
   ctl.enableZoom = false; ctl.enablePan = false; ctl.enableDamping = true; ctl.rotateSpeed = 0.6;
-  const front = () => { st.camera.position.set(headC.x, headC.y - 2.2, headC.z + 78); ctl.target.set(headC.x, headC.y - 5.0, headC.z); ctl.update(); };
+  const front = () => { st.camera.position.set(headC.x, headC.y - 0.8, headC.z + 86); ctl.target.set(headC.x, headC.y - 3.6, headC.z); ctl.update(); }; // D81: the whole crown of curls in frame
   front(); st.resize(); new ResizeObserver(() => st.resize()).observe(cv);
   const perf = new Performer(ch, { camera: st.camera });
   const rmq = matchMedia('(prefers-reduced-motion: reduce)'); perf.reducedMotion = rmq.matches; $('rm').setAttribute('aria-pressed', perf.reducedMotion);
-  perf.on(s => { $('st').textContent = STATE_IT[s] || s; }); $('st').textContent = STATE_IT.idle;
+  perf.on(s => { $('st').textContent = STATE_IT[s] || s; $('st').dataset.s = s; }); $('st').textContent = STATE_IT.idle; $('st').dataset.s = 'idle';
   const lips = lipModel(ch.ict, ch.head.rest); let track = null;
   onMeta = m => { track = buildTrack(m, lips); }; if (meta) onMeta(meta);
   avatar = {
@@ -109,7 +122,7 @@ async function initAvatar() {
     acc += dt; const fast = playing; if (!fast && acc < 1 / 30) return; const step = acc; acc = 0;
     ctl.update(); perf.update(step); highlight(clock()); st.renderer.render(st.scene, st.camera);
   });
-  window.__card = { ...avatar, ready: true, stats: ch.stats };
+  window.__card = { ...avatar, ready: true, stats: ch.stats }; avatarReadyResolve();
   if (inHost) notify('notifications/message', { level: 'info', logger: 'gabriele-card', data: `avatar ready in ${ch.stats.buildMs} ms` });
 }
 function teardown() { stop(); avatar?.st.renderer.setAnimationLoop(null); actx?.close(); }
@@ -120,7 +133,7 @@ $('stop').onclick = stop;
 $('mute').onclick = () => { muted = !muted; $('mute').setAttribute('aria-pressed', muted); if (gain) gain.gain.value = muted ? 0 : 1; };
 $('cc').onclick = () => { cc = !cc; $('cc').setAttribute('aria-pressed', cc); if (!cc) for (const w of words) w.el.classList.remove('cur'); };
 $('rm').onclick = () => { const v = $('rm').getAttribute('aria-pressed') !== 'true'; $('rm').setAttribute('aria-pressed', v); avatar?.setRM(v); };
-$('big').onclick = () => { const v = !$('card').classList.contains('big'); $('card').classList.toggle('big', v); $('big').setAttribute('aria-pressed', v); $('big').textContent = v ? 'Riduci' : 'Ingrandisci'; };
+$('big').onclick = () => { const v = !$('card').classList.contains('big'); $('card').classList.toggle('big', v); $('big').setAttribute('aria-pressed', v); $('big').setAttribute('aria-label', v ? 'Riduci' : 'Ingrandisci'); $('big').title = v ? 'Riduci' : 'Ingrandisci'; };
 $('front').onclick = () => avatar?.front();
 addEventListener('keydown', e => { if (e.code === 'Escape') stop(); });
 

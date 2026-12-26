@@ -231,3 +231,35 @@ Digital human realmente 3D, CGI stilizzato quasi realistico, dettagli anatomici/
     - La variabilità delle sopracciglia misurata sul companion resta 0,044 contro 0,013 e non scende riducendo i comandi: probabilmente è rumore di misura sulle sopracciglia «dipinte».
     - Velocità del labbro p90 1,19 contro 0,77.
     - Su 12 s il conteggio dei battiti non è affidabile.
+- D80 (26/12, Riccardo: «il render è ancora un fantoccio, voglio renderlo più umano possibile», poi «fai quello più necessario», «è molto inespressivo, sembra un ebete») Render e espressività del companion.
+  - **Pelle:** `tools/skin_texture.py`, texture v2 `build/tex/skin_albedo_v2.png`.
+    - Fuori dal viso il colore era piatto: ora ha grana presa da tasselli di pelle pulita della reference.
+    - Il viso è «de-illuminato»: era circa il 10 % più chiaro della pelle intorno e dava una banda sulla guancia.
+    - Occhiaie schiarite.
+    - Shader: `specularIntensity` 0,24 → 0,50, `roughness` 0,68 → 0,56, pori più marcati, diffusione più ampia.
+  - **Sopracciglia vere:** `web/js/avatar/brows.js`, 1.440 peli 3D sulle zone scure della reference. Sono skinnati e portano le 53 espressioni della testa; lo strato dipinto ora fa solo da ombra.
+  - **Luce:** principale più alta, laterale e calda; luce di riempimento ridotta; ombre morbide (raggio 16). Colore medio della pelle entro il 4 % della reference (`tools/skin_tone.py`).
+  - **Espressività** (misurata con MediaPipe su reference, companion e Riccardo):
+    - palpebre meno chiuse e simmetriche (la sinistra era 0,19 contro 0,07);
+    - esterno delle sopracciglia sollevato invece dell'interno, che dava un'aria preoccupata;
+    - sorriso caldo a riposo e moderato mentre parla.
+  - **Bug corretti:**
+    - un trascinamento nel pannello durante la registrazione muoveva la telecamera: ora i controlli sono disattivati in cattura;
+    - colori per vertice delle sopracciglia fuori dall'intervallo nel GLB (33.204 errori, poi 0).
+  - **Rifatti:** quattro video e GLB (0 errori).
+  - **Limiti onesti:** con un modello statistico del volto, un'immagine AI e un rendering in tempo reale il risultato resta una CGI curata, non un umano vero. Le fonti studiate (Renderpeople, CGTrader, TurboSquid, Digital Domain) ottengono il realismo da scansioni di persone reali e rendering offline. La barra scura di profilo è la frangia, non le sopracciglia.
+  - **Fonti studiate su richiesta di Riccardo:**
+    - leggibili: video YouTube (cbBrFfYjOig, yjxYOIu2NUg, ALJ4GBj_64o, Iwf8S70CbY8), Park e DeSouza 2004, Kung e Liang 2025, MIT News 2024, tesi MIT di Qi He 2020;
+    - non accessibili: ResearchGate 3961962 (403) e Remondino 2006 (errore di certificato).
+- D81 (26/12, Riccardo: «migliora la grafica del connettore… design apple… vedi i vari bug») Scheda inline in stile Apple (`web/card.html`, `web/js/card.js`), dalla skill awesome-design-md (apple).
+  - **Stile:** un solo colore d'azione blu (#0066cc / #2997ff); testo a 17 px; raggi 18 / 11 / pillola; linee sottili invece dei bordi; unica ombra sotto l'avatar; pressione con scala 0,95.
+  - **Controlli:** icone circolari con etichette accessibili, pulsante «Ascolta» a pillola, linea di avanzamento sotto il testo, chip di stato smerigliato, tema scuro, avatar 4:3 su telefono, inquadratura con tutti i capelli.
+  - **Bug:** la scheda cercava per 4 minuti un audio mancante; ora si ferma subito e mostra «Solo testo».
+  - **Verifiche:** simulatore dell'host chiaro, scuro e a 375 px; tutti i controlli provati; protocollo 26/26. Prove in `avatar/evidence/mcp/host_sim_card_d81_*.jpg`.
+- D82 (26/12, Riccardo: connettore su GitHub installabile su altri dispositivi; «se richiamo gabriele inizia a parlare da solo»; «/gabriele… includi gabriele anche in council»)
+  - **Avvio automatico (opt-in di Riccardo):** `set_gabriele_companion` con `autoplay`, impostazione in `build/companion_settings.json`. Se l'host blocca l'audio la scheda chiede un tocco; nel simulatore parte da sola.
+  - **`gabriele_perspective`:** nuovo strumento MCP, ricerca BM25 locale (radici di 6 lettere e qualche sinonimo) su G01–G14, P01–P14 e passi del metodo M01–M12, sempre con ID e file. La «rete neurale» è Claude ancorato a queste basi; nessun modello scaricato.
+  - **Plugin Claude Code** `gabriele-companion` (`.claude-plugin/`, marketplace `neurocinema`, validato): connettore, skill `/gabriele` (`skills/gabriele`) e agente `council-gabriele` (`agents/`).
+  - **Su questo Mac, con il consenso esplicito di Riccardo alla configurazione globale:** `/gabriele` in `~/.claude/skills/gabriele`, agente in `~/.claude/agents/council-gabriele.md`, riga aggiunta al roster di `~/.claude/skills/council/SKILL.md` (membro opzionale, non in `--full` né nei triadi). Backup del roster nello scratchpad.
+  - **Runtime separato** (`GABRIELE_RUNTIME`, predefinito `~/.neurocinema/companion`): build e three.js fuori dalla cache del plugin; `tools/companion_setup.sh` scarica da una release privata e da npm. Provato in una copia con soli file tracciati più il pacchetto runtime (28 MB): avatar caricato.
+  - **In attesa del consenso:** caricare il pacchetto runtime (contiene fit e texture derivati dalla reference) come asset di release nel repository privato.

@@ -47,3 +47,15 @@ File: `~/Library/Application Support/Claude/claude_desktop_config.json`.
 
 ## Dati e cancellazione
 Generati in locale: `avatar/build/speech/mcp/` (voci), `avatar/build/.card_token` (token, permessi 600), `avatar/build/companion_disabled` (interruttore). Cancellazione: `rm -rf avatar/build/speech/mcp avatar/build/.card_token avatar/build/companion_disabled`. Il server non invia nulla in rete.
+
+## Plugin su altri dispositivi (D82)
+Il repository privato `rickpic/neurocinema` è anche un marketplace di Claude Code con il plugin `gabriele-companion`. Il plugin contiene il connettore MCP, il comando `/gabriele` e il membro `council-gabriele`.
+1. Accesso al repository: `gh auth login` con un account che lo vede (Riccardo o GabriSheik).
+2. In Claude Code: `/plugin marketplace add rickpic/neurocinema`, poi `/plugin install gabriele-companion@neurocinema`.
+3. Asset pesanti, esclusi da git: `bash ~/.claude/plugins/marketplaces/neurocinema/avatar/tools/companion_setup.sh` (aggiungere `--voice` per la voce locale).
+   - Scarica dalla release `companion-runtime-v1.1.0` del repository: ICT-FaceKit (MIT), fit, texture e camicia.
+   - Scarica three.js 0.188.0 da npm.
+   - Mette tutto in `~/.neurocinema/companion`, oppure nella cartella indicata da `GABRIELE_RUNTIME`.
+4. Riavviare Claude Code. Senza gli asset la scheda mostra il ponte solo testo; senza la voce, testo e avatar muto.
+- Avvio automatico della voce: `set_gabriele_companion` con `autoplay: true`, oppure `/gabriele autoplay on`. Se l'host blocca l'audio senza un gesto, la scheda chiede un tocco.
+- Claude Desktop (chat) non installa plugin di Claude Code: lì vale la voce `mcpServers` descritta sopra, con il percorso del plugin o di un clone.

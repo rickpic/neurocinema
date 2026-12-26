@@ -56,6 +56,7 @@ try {
   const H = ch.head; const headC = new THREE.Vector3(0, 2.0, 1.0); // head-centre target (cm)
   const ctl = new OrbitControls(st.camera, st.renderer.domElement);
   ctl.target.copy(headC); ctl.enableDamping = true; ctl.minDistance = 14; ctl.maxDistance = 220; ctl.enablePan = false; ctl.zoomSpeed = 0.8;
+  if (q.has('capture')) ctl.enabled = false; // D80: a drag in the pane during a recording moved the camera mid-sentence
   const camAt = (azDeg, el = 0.03, dist = 108) => { const a = azDeg * Math.PI / 180, ty = headC.y - 3.5; st.camera.position.set(headC.x + dist * Math.sin(a) * Math.cos(el), ty + dist * Math.sin(el), headC.z + dist * Math.cos(a) * Math.cos(el)); ctl.target.set(headC.x, ty, headC.z); ctl.update(); };
   camAt(0);
   if (CAPTURE) { const W = +q.get('w') || 1280, Hh = +q.get('h') || 720; st.renderer.setSize(W, Hh, false); st.camera.aspect = W / Hh; st.camera.updateProjectionMatrix(); $('c').style.width = W + 'px'; $('c').style.height = Hh + 'px'; }

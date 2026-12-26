@@ -63,6 +63,15 @@ let d = (await call('tools/call', { name: 'set_gabriele_companion', arguments: {
 r = await tool(A06[2].args); ok('disabled → text only, no audio', r.structuredContent.disabled === true && !r.structuredContent.audio && /disattivato/.test(r.content[0].text));
 d = (await call('tools/call', { name: 'set_gabriele_companion', arguments: { enabled: true } })).result;
 r = await tool(A06[2].args); ok('re-enabled → card data again', !r.structuredContent.disabled && !!r.structuredContent.audio);
+// D82: grounded perspective retrieval and autoplay opt-in
+{ const pr = (await call('tools/call', { name: 'gabriele_perspective', arguments: { question: 'Come verificare se un video insegna davvero, senza ottimizzare il tempo di visione?' } })).result;
+  const ids = (pr.structuredContent?.hits || []).map(h => h.id); ok('gabriele_perspective returns documented IDs', ids.length >= 3 && ids.every(i => /^[GPM]\d{2}$/.test(i)), ids.join(','));
+  ok('gabriele_perspective always adds the evidence-first method', (pr.structuredContent?.method || []).concat(pr.structuredContent?.hits || []).some(h => h.id === 'G05'));
+  const prev = (() => { try { return JSON.parse(fs.readFileSync(path.join(root, 'build', 'companion_settings.json'), 'utf8')).autoplay === true; } catch { return false; } })();
+  await call('tools/call', { name: 'set_gabriele_companion', arguments: { autoplay: true } }); const a1 = (await tool(A06[2].args)).structuredContent.autoplay;
+  await call('tools/call', { name: 'set_gabriele_companion', arguments: { autoplay: false } }); const a0 = (await tool(A06[2].args)).structuredContent.autoplay;
+  await call('tools/call', { name: 'set_gabriele_companion', arguments: { autoplay: prev } });
+  ok('autoplay opt-in reaches the card data', a1 === true && a0 === false); }
 // wait for the local speech of the three messages
 const t0 = Date.now();
 for (const m of results) { const p = path.join(root, m.result.structuredContent.audio.path + '.json'); while (!fs.existsSync(p) && Date.now() - t0 < 420000) await new Promise(s => setTimeout(s, 1000)); m.speech = fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')).duration : null; }

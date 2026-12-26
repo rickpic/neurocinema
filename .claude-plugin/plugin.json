@@ -1,0 +1,29 @@
+{
+  "name": "gabriele-companion",
+  "version": "1.1.0",
+  "description": "Gabriele · avatar AI: connettore MCP con scheda inline 3D che parla (lip-sync locale), comando /gabriele ancorato al profilo documentato e membro council-gabriele per /council. Asset pesanti: bash avatar/tools/companion_setup.sh.",
+  "author": {
+    "name": "NeuroCinema (Riccardo)"
+  },
+  "repository": "https://github.com/rickpic/neurocinema",
+  "license": "UNLICENSED",
+  "keywords": [
+    "mcp-app",
+    "avatar",
+    "neurocinema",
+    "council"
+  ],
+  "skills": "./skills/",
+  "agents": [
+    "./agents/council-gabriele.md"
+  ],
+  "mcpServers": {
+    "gabriele-companion": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/avatar/mcp/server.mjs"
+      ]
+    }
+  },
+  "icon": "./.claude-plugin/icon.png"
+}

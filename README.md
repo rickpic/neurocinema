@@ -53,4 +53,4 @@ Verifica per prima cosa i meccanismi ufficiali del client Claude effettivamente 
 /plugin marketplace add rickpic/neurocinema
 /plugin install gabriele-companion@neurocinema
 ```
-Poi `bash avatar/tools/companion_setup.sh` per gli asset (dettagli in `avatar/mcp/INSTALL.md`). Contiene il connettore, `/gabriele` e il membro `council-gabriele`.
+Poi `bash <(curl -fsSL https://raw.githubusercontent.com/rickpic/neurocinema/main/avatar/tools/companion_setup.sh)` per gli asset (dettagli in `avatar/mcp/INSTALL.md`). Contiene il connettore, `/gabriele` e il membro `council-gabriele`.

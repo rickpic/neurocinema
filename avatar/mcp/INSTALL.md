@@ -52,7 +52,7 @@ Generati in locale: `avatar/build/speech/mcp/` (voci), `avatar/build/.card_token
 Il repository pubblico `rickpic/neurocinema` (D83) è anche un marketplace di Claude Code con il plugin `gabriele-companion`. Il plugin contiene il connettore MCP, il comando `/gabriele` e il membro `council-gabriele`.
 1. Servono Node 24+, npm e curl. Non serve un account GitHub: il repository e la release sono pubblici.
 2. In Claude Code: `/plugin marketplace add rickpic/neurocinema`, poi `/plugin install gabriele-companion@neurocinema`.
-3. Asset pesanti, esclusi da git: `bash ~/.claude/plugins/marketplaces/neurocinema/avatar/tools/companion_setup.sh` (aggiungere `--voice` per la voce locale).
+3. Asset pesanti, esclusi da git, da qualunque cartella: `bash <(curl -fsSL https://raw.githubusercontent.com/rickpic/neurocinema/main/avatar/tools/companion_setup.sh)`. Sul Mac di Riccardo non serve: il connettore gira dalla cartella del progetto.
    - Scarica dalla release pubblica `companion-runtime-v1.1.0` (28 MB, SHA-256 verificato): ICT-FaceKit (MIT), fit, texture e camicia. La voce non è ancora nella release.
    - Scarica three.js 0.188.0 da npm.
    - Mette tutto in `~/.neurocinema/companion`, oppure nella cartella indicata da `GABRIELE_RUNTIME`.

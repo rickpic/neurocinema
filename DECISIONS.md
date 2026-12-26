@@ -273,3 +273,7 @@ Digital human realmente 3D, CGI stilizzato quasi realistico, dettagli anatomici/
   - **Verifica:** il pacchetto riscaricato coincide con l'impronta.
   - **Installazione:** `tools/companion_setup.sh` ora usa `curl` più il controllo SHA-256 (niente `gh`).
   - **Non pubblicati:** reference, render, video, registrazione di Riccardo, voce Kokoro.
+- D85 (26/12, Riccardo: «il problema rimane sempre che gabriele non sta parlando adesso»)
+  - **Causa:** nella scheda Code dell'app desktop la scheda MCP inline non parla. Il connettore caricato nella sessione era la v1.0.0, senza autoplay; e Claude Code, secondo INSTALL.md, non documenta il rendering delle MCP Apps.
+  - **Rimedio:** `web/companion.html?mcp=<id>&autoplay` carica il contributo sintetizzato in `build/speech/mcp/<id>` e lo pronuncia da solo nel pannello del browser dell'app, con lip-sync e sottotitoli; se l'audio è bloccato chiede un tocco. Il comando `/gabriele` ora lo fa da sé quando la scheda inline non c'è.
+  - **Verifica:** il contributo `c_631e91dfcd5c7e4b` è partito da solo nel pannello (stato «parla», sottotitoli in avanzamento, nessuna richiesta di tocco).

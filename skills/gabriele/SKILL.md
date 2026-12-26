@@ -26,6 +26,11 @@ i requisiti (`docs/01_PRODUCT.md`, P01–P14) e il protocollo di ricerca trasver
 4. **Fai parlare l'avatar.** Scegli il punto più utile (max ~600 caratteri, in italiano) e chiama `show_gabriele_contribution`
    con `kind` e, se documentato, `source.id`. Se Riccardo ha attivato l'autoplay (`set_gabriele_companion` con `autoplay: true`)
    la voce parte da sola; altrimenti con un clic. Poi continua la risposta normale.
+   **Se l'host non mostra la scheda inline** (Claude Code, compresa la scheda Code dell'app desktop), fallo parlare nel pannello
+   del browser: prendi `audio.id` dal risultato (es. `c_631e91dfcd5c7e4b`), aspetta che esista
+   `avatar/build/speech/mcp/<id>.wav` (la sintesi locale richiede ~30–60 s), poi apri
+   `http://127.0.0.1:8377/web/companion.html?mcp=<id>&kind=<kind>&autoplay` con gli strumenti del browser integrato e mostra il
+   pannello. Parte da solo; se il browser blocca l'audio compare «Tocca per ascoltare».
 5. **Mai**: consenso o approvazioni inventate, stati mentali certi, la sua voce o il suo volto reali, attribuzioni ornamentali
    in risposte di routine.
 

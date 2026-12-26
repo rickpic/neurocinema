@@ -68,6 +68,10 @@ try {
   const VDIR = { omni: 'speech_omni', kokoro: 'speech' }; let voice = VDIR[q.get('voice')] ? q.get('voice') : 'omni'; $('voice').value = voice;
   const metas = {}, dirs = {}; async function loadMetas() { for (const u of UTTS) { for (const d of [VDIR[voice], 'speech']) { try { const r = await fetch(`/build/${d}/${u}.json`); if (r.ok) { metas[u] = await r.json(); dirs[u] = d; break; } } catch {} } } }
   await loadMetas();
+  // D85: ?mcp=<speech id> plays a contribution synthesized by the MCP server (build/speech/mcp/<id>); &autoplay starts it on load.
+  // Used when the host cannot render the inline card (Claude Code): the viewer in the app's browser pane speaks instead.
+  const MCP = /^c_[0-9a-f]{16}$/.test(q.get('mcp') || '') ? q.get('mcp') : null;
+  if (MCP) { for (let i = 0; i < 180 && !metas[MCP]; i++) { try { const r = await fetch(`/build/speech/mcp/${MCP}.json`, { cache: 'no-store' }); if (r.ok) { metas[MCP] = await r.json(); metas[MCP].kind = q.get('kind') || 'inspired'; dirs[MCP] = 'speech/mcp'; UTTS.unshift(MCP); break; } } catch {} $('load') && ($('load').textContent = 'Gabriele · avatar AI sta preparando la voce…'); await new Promise(r => setTimeout(r, 1000)); } }
   for (const u of Object.keys(metas)) { const o = document.createElement('option'); o.value = u; o.textContent = metas[u].text.slice(0, 38) + '…'; $('utt').appendChild(o); }
   for (const s of STATES) { const o = document.createElement('option'); o.value = s; o.textContent = STATE_IT[s]; $('state').appendChild(o); }
   const LIPO = Object.fromEntries((q.get('lip') || '').split(',').filter(Boolean).map(kv => { const [k, v] = kv.split(':'); return [k, +v]; })); // tuning: ?lip=jawGain:0.4,puckerGain:2
@@ -109,6 +113,7 @@ try {
   }
   // loop
   let capT = 0, last = performance.now(), frames = 0, fpsT = 0, fps = 0;
+  if (MCP && metas[MCP]) { $('utt').value = MCP; if (q.has('autoplay')) setTimeout(async () => { try { await play(MCP); if (actx && actx.state !== 'running') throw new Error('blocked'); } catch { const b = document.createElement('button'); b.textContent = '▶ Tocca per ascoltare Gabriele · avatar AI'; b.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font:17px system-ui;padding:12px 22px;border-radius:999px;border:0;background:#0071e3;color:#fff;z-index:9'; b.onclick = () => { b.remove(); play(MCP); }; document.body.appendChild(b); } }, 400); }
   window.__app = { ch, st, perf, play, stop, camAt, ctl, metas, getTrack, lips, setCapT: v => (capT = v) };
   function frame(dt) {
     if (spin) { const a = Math.atan2(st.camera.position.x - ctl.target.x, st.camera.position.z - ctl.target.z) + dt * 0.35; const d = Math.hypot(st.camera.position.x - ctl.target.x, st.camera.position.z - ctl.target.z); st.camera.position.x = ctl.target.x + d * Math.sin(a); st.camera.position.z = ctl.target.z + d * Math.cos(a); }

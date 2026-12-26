@@ -93,7 +93,14 @@ export class Performer {
     // head: state pose + micro motion + speech beats + gestures
     const P = POSE[this.state] || [0, 0, 0];
     let pitch = P[0] + rm * 0.012 * noise1(t, 1.3), yaw = P[1] + rm * 0.016 * noise1(t, 4.1) + 0.12 * (behind ? 0 : gy) * rm, roll = P[2] + rm * 0.01 * noise1(t, 7.7);
-    let browBeat = 0;
+    let browBeat = 0, loud = 0;
+    if (speechT !== null && this.speech) { // v3: loudness drives small head and brow motion (prosody), not only the stressed-vowel beats
+      const m = this.speech.meta, env = m.env, eh = m.envHop || 0.01;
+      if (env) { if (this.speech.med === undefined) { const sv = env.filter(x => x > -60).sort((a, b) => a - b); this.speech.med = sv.length ? sv[sv.length >> 1] : -20; }
+        let a = 0, k2 = 0; for (let i = Math.max(0, Math.floor((speechT - 0.12) / eh)); i <= Math.min(env.length - 1, Math.floor((speechT + 0.02) / eh)); i++) { a += env[i]; k2++; }
+        loud = k2 ? Math.max(-1, Math.min(1, (a / k2 - this.speech.med) / 9)) : 0; }
+      this.loudS = smooth(this.loudS || 0, loud, 6, dt);
+      pitch -= rm * 0.018 * this.loudS; yaw += rm * 0.012 * noise1(t * 1.7, 2.9) * Math.abs(this.loudS); }
     if (speechT !== null) for (const b of this.beats) { const x = speechT - b.t + 0.05; if (x > 0 && x < 0.6) { const e = Math.sin(Math.PI * x / 0.6) * b.amp; pitch += rm * 0.028 * e; if (b.brow) browBeat = Math.max(browBeat, e); } }
     if (this.state === 'agreement') { const x = this.stateT; pitch += 0.11 * Math.sin(2 * Math.PI * 2.0 * x) * Math.exp(-1.4 * x) * Math.min(1, x * 6) * Math.max(rm, 0.5); }
     if (this.state === 'disagreement') { const x = this.stateT; yaw += 0.14 * Math.sin(2 * Math.PI * 2.4 * x) * Math.exp(-1.2 * x) * Math.min(1, x * 6) * Math.max(rm, 0.5); }
@@ -114,9 +121,13 @@ export class Performer {
     for (const [n, v] of Object.entries(this.face)) w[n] = (w[n] || 0) + v;
     for (const c of CHANNELS) w[c] = (w[c] || 0) + (this.vis[c] || 0);
     if (this.speech) { w.mouthSmile_L = (w.mouthSmile_L || 0) * 0.6; w.mouthSmile_R = (w.mouthSmile_R || 0) * 0.6; }
+    if (this.speech) { const L = Math.max(0, this.loudS || 0); browBeat = Math.max(browBeat, 0.45 * L);
+      // lower lip and chin: the mentalis lifts the chin slightly on closures; the cheeks follow the jaw a little
+      const jo = this.vis.jawOpen || 0; w.mouthShrugLower = (w.mouthShrugLower || 0) + 0.12 * (this.vis.mouthClose || 0); w.cheekSquint_L = (w.cheekSquint_L || 0) + 0.06 * jo + 0.05 * L; w.cheekSquint_R = (w.cheekSquint_R || 0) + 0.05 * jo + 0.05 * L;
+      w.noseSneer_L = (w.noseSneer_L || 0) + 0.04 * L; w.noseSneer_R = (w.noseSneer_R || 0) + 0.035 * L; }
     w.browInnerUp_L = (w.browInnerUp_L || 0) + 0.22 * browBeat; w.browInnerUp_R = (w.browInnerUp_R || 0) + 0.24 * browBeat; w.browOuterUp_L = (w.browOuterUp_L || 0) + 0.18 * browBeat;
     // relaxed lids at rest (the fitted ICT neutral reads as wide-eyed against the reference); blinks still close fully
-    const lid = 0.17 + 0.12 * Math.max(0, this.eye.p) * 4 - 0.6 * ((w.eyeWide_L || 0) + (w.eyeWide_R || 0)) / 2;
+    const lid = (this.speech ? 0.12 : 0.17) + 0.12 * Math.max(0, this.eye.p) * 4 - 0.6 * ((w.eyeWide_L || 0) + (w.eyeWide_R || 0)) / 2;
     w.eyeBlink_L = Math.max(0, lid) + (1 - Math.max(0, lid)) * blink; w.eyeBlink_R = Math.max(0, lid) + (1 - Math.max(0, lid)) * blink * 0.97;
     w.eyeSquint_L = (w.eyeSquint_L || 0) + 0.12; w.eyeSquint_R = (w.eyeSquint_R || 0) + 0.12;
     // lids follow gaze (ICT eyeLook shapes deform lids only; eyeballs are driven by bones)

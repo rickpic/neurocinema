@@ -107,3 +107,8 @@ Capelli v4 (boccoli più grandi e raccolti, colore più scuro), camicia con pieg
 - GLB e i quattro video di `evidence/video/` rifatti con la versione D76. Durate: frase OmniVoice 12,1 s, frase Kokoro 12,1 s, stati 29,0 s, orbita 12 s.
 - GLB: 0 errori al glTF-Validator; reimportato in Blender e nel visore three.js standard. Nel file i nuclei dei capelli sono 2,2 volte più spessi (`export.html?core=`), perché i fili fini lì diventano linee da 1 pixel. Di profilo, nel visore standard, la tempia resta un po' rada.
 - Il GLB non ha più «la bocca v1»: la clip usa i tempi attuali.
+
+## Labiale v3 del 26/12 (D78)
+- Apertura della bocca ridotta: mediana del varco labiale da 1,31 a 0,74 cm, massimo da 3,11 a 1,60 cm. Chiusure bilabiali e oracolo A/V invariati (mediana 35 ms su 22 chiusure).
+- Mimica legata al volume: testa, sopracciglia, guance, mento e narici. Palpebre meno pesanti mentre parla.
+- Rifatti i video parlati, il video degli stati e il GLB. Confronto in `evidence/lipsync/mouth_before_after_v3.png`.

@@ -105,7 +105,9 @@ export function lipModel(ict, rest) {
 }
 
 // Build a sampled track: {fps, n, ch: {name: Float32Array}, segs}
-export function buildTrack(meta, lips, { fps = 60, lead = 0.04, gain = 1.0, stressGain = 1.15, loudGain = 0.04, closeTarget = 0.0, overlapMax = 0.09 } = {}) {
+export function buildTrack(meta, lips, { fps = 60, lead = 0.04, gain = 1.0, stressGain = 1.15, loudGain = 0.04, closeTarget = 0.0, overlapMax = 0.09, jawGain = 0.55, raiseGain = 0.45 } = {}) {
+  // v3 (26/12): jawGain/raiseGain. At v2 levels the inner lips stayed 1.3 cm apart on median during speech (p90 2.0, max 3.1 cm) and
+  // the upper teeth showed on most vowels: a puppet mouth. v3 median 0.8 cm, max about 1.7 cm; bilabial closures unchanged.
   // closeTarget: inner-lip gap at /p b m/ (cm). 0 = contact at the centre pair. It was -0.03 (light compression), but the fitted
   // neutral is slightly asymmetric (one corner pair already touches at rest), so compression pushed that corner 1.45 mm past
   // the other lip (rig test A12); contact keeps the worst corner overlap at about 1.1 mm.
@@ -118,7 +120,7 @@ export function buildTrack(meta, lips, { fps = 60, lead = 0.04, gain = 1.0, stre
   const tgt = segs.map(s => {
     const e = expand(VISEMES[s.v]); let g = s.stress ? stressGain : 1;
     if (med !== null && VOWELS.has(s.v)) { const L = level(s); if (L !== null) g *= Math.min(1.25, Math.max(0.75, 1 + loudGain * (L - med))); }
-    for (const k of Object.keys(e)) if (k === 'jawOpen' || k.startsWith('mouthLowerDown')) e[k] *= g; return e; });
+    for (const k of Object.keys(e)) { if (k === 'jawOpen' || k.startsWith('mouthLowerDown')) e[k] *= g * jawGain; if (k.startsWith('mouthUpperUp')) e[k] *= raiseGain; } return e; });
   for (let f = 0; f < n; f++) {
     const t = f / fps + lead; let den = 1e-3, denJ = 1e-3; const acc = {}; // tiny rest prior keeps silence neutral
     for (let k = 0; k < segs.length; k++) {

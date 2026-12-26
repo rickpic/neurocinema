@@ -1,0 +1,51 @@
+\section{Mappa dei file citati}
+\label{app:file}
+
+Percorsi relativi alla radice \file{neurocinema/}. \enquote{Escluso} = non in git (D67).
+
+{\small
+\begin{longtable}{@{}p{7.2cm}p{7.8cm}@{}}
+\toprule
+File & Ruolo \\
+\midrule\endfirsthead
+\toprule File & Ruolo \\ \midrule\endhead
+\bottomrule\endfoot
+\multicolumn{2}{@{}l}{\textit{Registri e specifiche}}\\
+\file{DECISIONS.md}, \file{STATUS.md} & registro decisioni D20--D79; stato giorno per giorno \\
+\file{avatar/PHASE_ZERO_STATUS.md} & stato della Fase 0, tabella A01--A15, comandi \\
+\file{README.md}, \file{SETUP.md} & mappa del progetto, installazione, verifiche \\
+\file{docs/05_AVATAR_PHASE_ZERO.md}--\file{docs/08_DIGITAL_HUMAN_QUALITY.md} & specifiche del companion \\
+\file{benchmarks/AVATAR_ACCEPTANCE.md} & prove A01--A15 \\
+\file{research/04_PHASE1_KICKOFF.md} & audit dell'ambiente e piano dopo la Fase 0 \\
+\file{research/05_THREAT_MODEL.md} & modello di minaccia dell'app \\
+\file{research/06_RENDERER_COMPARISON.md} & Q08 \\
+\multicolumn{2}{@{}l}{\textit{Studio}}\\
+\file{studio/slices/b01/oracle.py}, \file{render.html}, \file{mix.py}, \file{music.py} & B01: oracolo, renderer, mix, musica \\
+\file{studio/slices/b02/steps.py}, \file{scene.py}, \file{oracle.py} & B02 \\
+\file{studio/q08/oracle_q08.py} & oracolo comune Q08 \\
+\file{studio/evidence/b01/**}, \file{studio/evidence/b02/**} & report degli oracoli, contact sheet (MP4 esclusi) \\
+\file{studio/VOICE_REF_SCRIPT.md} & copione per una registrazione pulita \\
+\file{studio/build/voice_ref/} & audio di riferimento della voce di Riccardo (escluso, privato) \\
+\multicolumn{2}{@{}l}{\textit{App, ingestion, tutor}}\\
+\file{app/server.mjs}, \file{app/cli.mjs}, \file{app/lib/learner.mjs} & app, CLI, modello di apprendimento \\
+\file{app/test/b05.mjs}, \file{app/evidence/b05_report.json} & test B05 \\
+\file{app/data/} & account e credenziali di prova (escluso; non citato nei contenuti) \\
+\file{ingest/}, \file{ingest/evidence/q06_report.json} & ingestion Q06 \\
+\file{tutor/mcp.mjs}, \file{tutor/cards.mjs}, \file{tutor/evidence/*.json} & tutor e report \\
+\multicolumn{2}{@{}l}{\textit{Companion}}\\
+\file{avatar/web/companion.html}, \file{fit.html}, \file{bake.html}, \file{likeness.html} & viewer, fit, bake, confronto \\
+\file{avatar/web/js/avatar/visemes.js}, \file{performer.js}, \file{hair.js}, \file{materials.js}, \file{stage.js}, \file{brows.js} & lip-sync, comportamento, groom, materiali, luci, sopracciglia \\
+\file{avatar/web/record.html}, \file{mocap.html}, \file{avatar/tools/mocap_compare.py} & cattura e analisi D79 \\
+\file{avatar/tools/blender/build_shirt.py} & camicia in Blender \\
+\file{avatar/tools/tts.py}, \file{tts_omnivoice.py}, \file{tools/asr_check.py} & voce e intelligibilità \\
+\file{avatar/tools/hair_metrics.py}, \file{motion_report.py}, \file{skin_texture.py}, \file{skin_tone.py} & misure \\
+\file{avatar/mcp/server.mjs}, \file{avatar/mcp/test_client.mjs} & integrazione MCP Apps \\
+\file{avatar/evidence/lipsync/*_avsync.json} & oracolo A/V \\
+\file{avatar/evidence/video/motion_states.json} & movimento \\
+\file{avatar/evidence/compare/v26/hair_metrics_*.json} & capelli prima/dopo \\
+\file{avatar/evidence/glb/validator_report.json} & validazione GLB \\
+\file{avatar/build/tex/skin_albedo_v2_report.json} & albedo v2 (D80) \\
+\file{avatar/build/private_capture/} & cattura del volto di Riccardo (esclusa, privata, mai condivisa) \\
+\file{assets/gabriele_avatar_reference.png} & reference CGI (esclusa da questo documento) \\
+\end{longtable}
+}

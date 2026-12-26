@@ -1,0 +1,127 @@
+% NeuroCinema -- rapporto tecnico per verifica indipendente
+% Compilazione: vedere paper/README.md (pdflatex + biber).
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[italian,english]{babel}
+\usepackage[babel=true]{microtype}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[italian]{varioref}
+\usepackage{csquotes}
+\usepackage{caption}
+\usepackage{xurl}
+\usepackage[backend=biber,style=numeric,sorting=nyt,maxbibnames=6,urldate=iso,seconds=true]{biblatex}
+\addbibresource{references.bib}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+
+\hypersetup{
+  pdftitle={NeuroCinema: video educativi verificati e companion 3D locale --- rapporto tecnico},
+  pdfauthor={Riccardo (committente: Gabriele); redazione assistita da Claude Code},
+  pdfsubject={Rapporto tecnico per verifica indipendente},
+}
+
+\setlist{itemsep=1pt,topsep=3pt}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\file}[1]{\nolinkurl{#1}}
+\newcommand{\dec}[1]{\textbf{#1}}
+\newcommand{\ipotesi}[1]{\textit{[Ipotesi]}~#1}
+\newcommand{\nonverificato}{\textsc{non verificato}}
+
+\captionsetup{font=small,labelfont=bf}
+
+\begin{document}
+\selectlanguage{italian}
+
+% ---------------------------------------------------------------- title page
+\begin{titlepage}
+\centering
+\vspace*{1.5cm}
+{\LARGE\bfseries NeuroCinema\par}
+\vspace{0.4cm}
+{\Large Video educativi cinematografici con verifica matematica indipendente,\\
+tutor ancorato alla scena e companion 3D \enquote{Gabriele · avatar AI}\\
+costruito in locale su Apple M1 (8~GB)\par}
+\vspace{0.8cm}
+{\large Rapporto tecnico per verifica indipendente\par}
+\vspace{1.2cm}
+{\normalsize
+Progetto di Riccardo; committente Gabriele\\[2pt]
+Implementazione e redazione assistite da Claude Code (Anthropic)\par}
+\vspace{0.8cm}
+{\normalsize Stato al 26 dicembre 2026 (decisioni D1--D80)\par}
+\vfill
+\begin{minipage}{0.88\textwidth}
+\small
+\textbf{Come leggere questo documento.} È scritto perché altri sistemi (umani o AI)
+possano \emph{verificare} il lavoro, non per presentarlo al meglio. Ogni numero
+riportato proviene da un file del repository, indicato tra parentesi con il percorso
+relativo alla radice (\file{neurocinema/}). Le stime e le ipotesi sono marcate come
+tali. I fallimenti misurati (per esempio il 13/20 del tutor su domande nuove, i gate
+artistici A01/A14 ancora FAIL) sono riportati nello stesso modo dei successi.
+Il documento non contiene dati personali, credenziali, la reference CGI di Gabriele
+né materiale della cattura privata del volto di Riccardo; le uniche immagini di
+persona sono render del companion, marcate come \emph{render generati di un avatar AI}.
+\end{minipage}
+\vspace{1cm}
+\end{titlepage}
+
+% ---------------------------------------------------------------- abstract
+\begin{abstract}
+NeuroCinema è un progetto per produrre video educativi originali, di taglio
+cinematografico e matematicamente verificati, in italiano e in inglese, all'interno di
+un'app locale con almeno due account isolati, ingestion delle fonti dell'utente e un
+tutor ancorato al punto del video. Una seconda linea di lavoro, prioritaria per
+mandato del committente, è un companion 3D parlante, \enquote{Gabriele · avatar AI},
+ricostruito in locale da un'unica reference CGI approvata. Tutto è stato eseguito su un
+Apple M1 con 8~GB di memoria unificata, senza CUDA, senza API a pagamento e senza
+upload della reference.
+Riportiamo: (i) due slice video, B01 (determinante negativo; three.js + Blender EEVEE)
+e B02 (integrazione per parti ciclica; Manim CE + SymPy), ciascuno in IT/EN e nei
+formati 16:9 e 9:16, con oracoli indipendenti dal renderer (B01: 17/17 controlli su
+4877 fotogrammi; B02: 18/18 controlli su 21 formule mostrate); (ii) un'app Node senza
+dipendenze con test di sicurezza B05 (81/81); (iii) ingestion PDF/LaTeX (18/18) e un
+tutor a schede verificate, che fallisce il criterio prefissato sul riconoscimento di
+domande nuove (13/20 al primo colpo contro il 75\,\% richiesto); (iv) un companion
+basato su ICT-FaceKit con fit da landmark MediaPipe, groom procedurale, camicia
+modellata in Blender, lip-sync a dominanza (v1--v4) verificato con un oracolo acustico
+(mediana 37,5~ms su 22 chiusure bilabiali, soglia 80~ms) e calibrato statisticamente su
+27,6~s di parlato di Riccardo registrati solo in locale. I gate artistici del companion
+(somiglianza A01, lookdev A14) restano FAIL provvisori in attesa di revisione umana.
+Discutiamo limiti, minacce alla validità, vincoli etici e di consenso (voce clonata solo
+di Riccardo, mai voce o biometria di Gabriele) e il lavoro futuro.
+\end{abstract}
+
+\tableofcontents
+\clearpage
+
+\input{sections/01_introduzione}
+\input{sections/02_lavori_correlati}
+\input{sections/03_architettura}
+\input{sections/04_metodologia}
+\input{sections/05_risultati}
+\input{sections/06_limiti}
+\input{sections/07_etica}
+\input{sections/08_riproducibilita}
+\input{sections/09_lavoro_futuro}
+
+\clearpage
+\printbibliography[heading=bibintoc,title={Bibliografia}]
+
+\clearpage
+\appendix
+\input{sections/A_registro_decisioni}
+\input{sections/B_mappa_file}
+\input{sections/C_uso_fonti}
+
+\end{document}

@@ -1,0 +1,544 @@
+% NeuroCinema -- bibliografia. Data di accesso per le fonti web: 2026-12-26.
+% Campo "note": a che cosa è servita la fonte nel progetto.
+% Dove un URL o un titolo non è stato riverificato, lo dice la nota.
+
+% ---------------------------------------------------------------- metodi
+@incollection{cohen1993coarticulation,
+  author    = {Cohen, Michael M. and Massaro, Dominic W.},
+  title     = {Modeling Coarticulation in Synthetic Visual Speech},
+  booktitle = {Models and Techniques in Computer Animation},
+  editor    = {Magnenat Thalmann, Nadia and Thalmann, Daniel},
+  publisher = {Springer},
+  address   = {Tokyo},
+  year      = {1993},
+  pages     = {139--156},
+  note      = {Uso: modello di coarticolazione a dominanza del lip-sync del companion (D36, D52).}
+}
+
+@article{umeyama1991,
+  author  = {Umeyama, Shinji},
+  title   = {Least-Squares Estimation of Transformation Parameters Between Two Point Patterns},
+  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  volume  = {13},
+  number  = {4},
+  pages   = {376--380},
+  year    = {1991},
+  doi     = {10.1109/34.88573},
+  note    = {Uso: allineamento di similarità landmark--mesh nel fit ICT (\texttt{avatar/web/fit.html}).}
+}
+
+@inproceedings{taubin1995,
+  author    = {Taubin, Gabriel},
+  title     = {A Signal Processing Approach to Fair Surface Design},
+  booktitle = {Proceedings of SIGGRAPH '95},
+  pages     = {351--358},
+  year      = {1995},
+  doi       = {10.1145/218380.218473},
+  note      = {Uso: smoothing mascherato della mesh del volto.}
+}
+
+@article{kajiya1989,
+  author  = {Kajiya, James T. and Kay, Timothy L.},
+  title   = {Rendering Fur with Three Dimensional Textures},
+  journal = {Computer Graphics (Proceedings of SIGGRAPH '89)},
+  volume  = {23},
+  number  = {3},
+  pages   = {271--280},
+  year    = {1989},
+  doi     = {10.1145/74334.74361},
+  note    = {Uso: termine speculare anisotropo dei capelli (\texttt{materials.js}).}
+}
+
+@article{robertson2009bm25,
+  author  = {Robertson, Stephen and Zaragoza, Hugo},
+  title   = {The Probabilistic Relevance Framework: {BM25} and Beyond},
+  journal = {Foundations and Trends in Information Retrieval},
+  volume  = {3},
+  number  = {4},
+  pages   = {333--389},
+  year    = {2009},
+  doi     = {10.1561/1500000019},
+  note    = {Uso: ranking BM25 della ricerca nelle fonti (D61).}
+}
+
+% ---------------------------------------------------------------- software eseguito
+@online{ictfacekit,
+  author  = {{USC Institute for Creative Technologies, Vision and Graphics Lab}},
+  title   = {{ICT-FaceKit}},
+  url     = {https://github.com/ICT-VGL/ICT-FaceKit},
+  urldate = {2026-12-26},
+  note    = {Licenza MIT; commit da5f95a. Uso: mesh e rig facciale del companion (D33).}
+}
+
+@online{mediapipe_facelandmarker,
+  author  = {{Google}},
+  title   = {{MediaPipe Face Landmarker} (pacchetto \texttt{@mediapipe/tasks-vision} 1.5.0)},
+  url     = {https://registry.npmjs.org/@mediapipe/tasks-vision/-/tasks-vision-1.5.0.tgz},
+  urldate = {2026-12-26},
+  note    = {Licenza Apache-2.0. Uso: landmark per fit e confronti; 52 blendshape e posa della testa per la calibrazione D79. URL come registrato nel repository.}
+}
+
+@online{threejs,
+  author  = {{three.js authors}},
+  title   = {three.js, versione 0.188},
+  url     = {https://threejs.org},
+  urldate = {2026-12-26},
+  note    = {Licenza MIT. Uso: runtime del companion, renderer di anteprima, strato 2D e versione interattiva di B01 (D34, D57).}
+}
+
+@online{blender526,
+  author  = {{Blender Foundation}},
+  title   = {Blender 5.2.6 LTS},
+  url     = {https://www.blender.org/},
+  urldate = {2026-12-26},
+  note    = {GPL; DMG ufficiale verificato con SHA-256. Uso: camicia (D40), master 3D EEVEE di B01 (D57), reimport del GLB.}
+}
+
+@online{gltfvalidator,
+  author  = {{The Khronos Group}},
+  title   = {{glTF-Validator} (npm \texttt{gltf-validator} 2.0.0-dev.3.10)},
+  url     = {https://registry.npmjs.org/gltf-validator/-/gltf-validator-2.0.0-dev.3.10.tgz},
+  urldate = {2026-12-26},
+  note    = {Licenza Apache-2.0. Uso: validazione del GLB del companion (D44, D77).}
+}
+
+@online{kokoro,
+  author  = {{hexgrad}},
+  title   = {Kokoro-82M v1.0 (TTS), eseguito via kokoro-onnx 0.4.7},
+  url     = {https://github.com/hexgrad/kokoro},
+  urldate = {2026-12-26},
+  note    = {Licenza Apache-2.0. Uso: voce sintetica \texttt{im\_nicola} del companion e tempi fonemici (D35); riferimento di WER (D72).}
+}
+
+@online{omnivoice,
+  author  = {{k2-fsa}},
+  title   = {{OmniVoice} (pesi \texttt{mlx-community/OmniVoice-bf16}, revisione 8fb0b75)},
+  url     = {https://huggingface.co/mlx-community/OmniVoice-bf16},
+  urldate = {2026-12-26},
+  note    = {Pesi CC-BY-NC (solo uso non commerciale). Uso: voce progettata del companion (D49) e voce narrante clonata da Riccardo con consenso (D60).}
+}
+
+@online{voicestudio,
+  title   = {{VoiceStudio}},
+  urldate = {2026-12-26},
+  note    = {App AGPL-3.0 (Electron), non installata; usata solo per scegliere il motore (OmniVoice) e la revisione dei pesi da essa rivista (D49). L'URL non è registrato nel repository e non è stato riverificato per questo rapporto.}
+}
+
+@online{mlxaudio,
+  author  = {{mlx-audio contributors}},
+  title   = {mlx-audio 0.6.13},
+  url     = {https://github.com/Blaizzy/mlx-audio},
+  urldate = {2026-12-26},
+  note    = {Licenza MIT. Uso: esecuzione di OmniVoice su Apple Silicon (D49).}
+}
+
+@inproceedings{whisper,
+  author    = {Radford, Alec and Kim, Jong Wook and Xu, Tao and Brockman, Greg and McLeavey, Christine and Sutskever, Ilya},
+  title     = {Robust Speech Recognition via Large-Scale Weak Supervision},
+  booktitle = {Proceedings of the 40th International Conference on Machine Learning},
+  year      = {2023},
+  url       = {https://github.com/openai/whisper},
+  urldate   = {2026-12-26},
+  note      = {Uso: Whisper large-v3-turbo (porting MLX, revisione a4aaeec) come oracolo di intelligibilità (D72, D73).}
+}
+
+@online{manim,
+  author  = {{The Manim Community Developers}},
+  title   = {Manim Community Edition 0.22.1},
+  url     = {https://www.manim.community},
+  urldate = {2026-12-26},
+  note    = {Licenza MIT. Uso: render di B02 (D65) e confronto Q08 (D57).}
+}
+
+@article{sympy,
+  author  = {Meurer, Aaron and others},
+  title   = {{SymPy}: Symbolic Computing in {Python}},
+  journal = {PeerJ Computer Science},
+  volume  = {3},
+  pages   = {e103},
+  year    = {2017},
+  doi     = {10.7717/peerj-cs.103},
+  note    = {Versione 1.14.0. Uso: oracolo di B02 e schede del tutor (D65, D75).}
+}
+
+@article{numpy,
+  author  = {Harris, Charles R. and others},
+  title   = {Array Programming with {NumPy}},
+  journal = {Nature},
+  volume  = {585},
+  pages   = {357--362},
+  year    = {2020},
+  doi     = {10.1038/s41586-020-2649-2},
+  note    = {Uso: oracoli di B01 e Q08, musica procedurale, controlli del tutor.}
+}
+
+@online{liveportrait,
+  author  = {Guo, Jianzhu and others},
+  title   = {{LivePortrait}: Efficient Portrait Animation with Stitching and Retargeting Control},
+  url     = {https://github.com/KlingAIResearch/LivePortrait},
+  urldate = {2026-12-26},
+  note    = {Codice MIT; modelli InsightFace solo ricerca non commerciale; commit 9b294b3. Uso: benchmark locale, non adottato (D38).}
+}
+
+@online{mcpapps,
+  author  = {{Model Context Protocol}},
+  title   = {{MCP Apps} extension overview},
+  url     = {https://modelcontextprotocol.io/extensions/apps/overview},
+  urldate = {2026-12-26},
+  note    = {Uso: specifica della scheda inline del companion (D45).}
+}
+
+% ---------------------------------------------------------------- candidati delle specifiche
+@online{talkinghead,
+  author  = {{met4citizen}},
+  title   = {{TalkingHead}},
+  url     = {https://github.com/met4citizen/TalkingHead},
+  urldate = {2026-12-26},
+  note    = {Candidato di runtime citato in docs/05; consultato a livello di documentazione, non adottato.}
+}
+
+@online{rhubarb,
+  author  = {Wolf, Daniel S.},
+  title   = {Rhubarb Lip Sync},
+  url     = {https://github.com/DanielSWolf/rhubarb-lip-sync},
+  urldate = {2026-12-26},
+  note    = {Candidato di allineamento citato in docs/05; non adottato.}
+}
+
+@online{omega,
+  title   = {{OMEGA-Avatar}},
+  url     = {https://arxiv.org/abs/2602.11693},
+  urldate = {2026-12-26},
+  note    = {Avatar gaussiano full-head da singola immagine, citato in docs/06; scartato per CUDA (D33).}
+}
+
+@online{fhavatar,
+  title   = {{FHAvatar}},
+  url     = {https://github.com/ShaelynZ/fhavatar},
+  urldate = {2026-12-26},
+  note    = {Citato in docs/06; scartato per CUDA (D33).}
+}
+
+@online{lam,
+  title   = {{LAM}: Large Avatar Model},
+  url     = {https://aigc3d.github.io/projects/LAM/},
+  urldate = {2026-12-26},
+  note    = {Citato in docs/06; scartato per CUDA (D33).}
+}
+
+@online{trellis2,
+  author  = {{Microsoft}},
+  title   = {{TRELLIS.2}},
+  url     = {https://github.com/microsoft/TRELLIS.2},
+  urldate = {2026-12-26},
+  note    = {Valutato e non adottato: GPU NVIDIA 24 GB o memoria unificata >= 24 GB; mesh statica senza rig (D41).}
+}
+
+@online{higgsfield,
+  title   = {Higgsfield},
+  url     = {https://higgsfield.ai/ai-talking-avatar},
+  urldate = {2026-12-26},
+  note    = {Provato con autorizzazione esplicita (CLI 1.2.5); piano gratuito insufficiente; non adottato (D37, D58).}
+}
+
+% ---------------------------------------------------------------- digital human commerciali (riferimenti)
+@online{epic_mh_hw,
+  author  = {{Epic Games}},
+  title   = {{MetaHuman} Hardware Requirements in {Unreal Engine}},
+  url     = {https://dev.epicgames.com/documentation/en-us/metahuman/metahuman-hardware-requirements-in-unreal-engine},
+  urldate = {2026-12-26},
+  note    = {Uso: requisito di 32 GB di RAM che esclude l'M1 da 8 GB (D78).}
+}
+
+@online{epic_mh_audio,
+  author  = {{Epic Games}},
+  title   = {Audio Driven Animation ({MetaHuman})},
+  url     = {https://dev.epicgames.com/documentation/en-us/metahuman/audio-driven-animation},
+  urldate = {2026-12-26},
+  note    = {Uso: candidato futuro per il lip-sync guidato dall'audio; non provato.}
+}
+
+@online{epic_ue_macos,
+  author  = {{Epic Games}},
+  title   = {{macOS} Development Requirements for {Unreal Engine}},
+  url     = {https://dev.epicgames.com/documentation/en-us/unreal-engine/macos-development-requirements-for-unreal-engine},
+  urldate = {2026-12-26},
+  note    = {Uso: requisiti hardware/software di Unreal su macOS, per valutare la fattibilità sull'M1.}
+}
+
+@online{hyper3d,
+  title   = {Hyper3D (Rodin)},
+  url     = {https://hyper3d.ai},
+  urldate = {2026-12-26},
+  note    = {Uso: riferimento di servizio cloud per avatar 3D; non usato (D78).}
+}
+
+@online{hyper3d_pricing,
+  title   = {Hyper3D --- Pricing},
+  url     = {https://hyper3d.ai/pricing},
+  urldate = {2026-12-26},
+  note    = {Uso: verifica che il servizio sia a pagamento; serve consenso e budget.}
+}
+
+@online{hyper3d_chatavatar,
+  title   = {Hyper3D --- {ChatAvatar}},
+  url     = {https://hyper3d.ai/features/chatavatar},
+  urldate = {2026-12-26},
+  note    = {Uso: riferimento di generazione di avatar 3D da testo/immagine; richiederebbe upload della reference; non usato.}
+}
+
+@online{renderpeople,
+  title   = {Renderpeople},
+  url     = {https://renderpeople.com},
+  urldate = {2026-12-26},
+  note    = {Uso: riferimento di qualità per personaggi rigged commerciali; non acquistato.}
+}
+
+@online{renderpeople_beatrice,
+  title   = {Renderpeople --- {Beatrice Rigged 004}},
+  url     = {https://renderpeople.com},
+  urldate = {2026-12-26},
+  note    = {Pagina prodotto del sito Renderpeople; l'URL diretto della pagina non è registrato nel repository. Uso: esempio di personaggio rigged come riferimento di dettaglio; non acquistato.}
+}
+
+@online{cgtrader_woman,
+  title   = {{CGTrader} --- Photorealistic Young Woman},
+  url     = {https://www.cgtrader.com/3d-models/character/woman/photorealistic-young-woman},
+  urldate = {2026-12-26},
+  note    = {Uso: riferimento di qualità per un personaggio fotorealistico commerciale; non acquistato.}
+}
+
+@online{turbosquid_2259538,
+  title   = {{TurboSquid}, modello 2259538 (Character Creator 4.4 + ZBrush, 47k poligoni, render Iray)},
+  url     = {https://www.turbosquid.com},
+  urldate = {2026-12-26},
+  note    = {Prodotto identificato dall'ID 2259538; ritrae un personaggio pubblico reale ed è citato solo come esempio di pipeline e densità di dettaglio, senza alcun uso del modello. L'URL diretto non è registrato nel repository.}
+}
+
+@online{sketchfab_realistic,
+  title   = {Sketchfab --- tag \enquote{realistic}},
+  url     = {https://sketchfab.com/tags/realistic},
+  urldate = {2026-12-26},
+  note    = {Uso: galleria di riferimento visivo; nessun modello scaricato.}
+}
+
+@online{pinterest_webneel,
+  title   = {Pinterest, pin 422282902564305117 (galleria webneel di render 3D realistici)},
+  url     = {https://www.pinterest.com/pin/422282902564305117/},
+  urldate = {2026-12-26},
+  note    = {Uso: riferimento visivo indicato da Riccardo.}
+}
+
+@online{scalespot,
+  title   = {{ScaleSpot} --- guida \enquote{3D using AI}},
+  urldate = {2026-12-26},
+  note    = {Uso: indicata da Riccardo; non tratta l'animazione facciale (D78). L'URL esatto non è registrato nel repository.}
+}
+
+@online{yt_dandingle,
+  author  = {{Dan Dingle}},
+  title   = {{BREAKING} The Most Realistic {AI} Chatbot},
+  url     = {https://www.youtube.com/watch?v=cbBrFfYjOig},
+  urldate = {2026-12-26},
+  note    = {Video YouTube indicato da Riccardo; non tratta l'animazione facciale (D78).}
+}
+
+@online{yt_neural4d,
+  author  = {{AI PIPELINE}},
+  title   = {Tutorial {Neural4D}},
+  url     = {https://www.youtube.com/watch?v=yjxYOIu2NUg},
+  urldate = {2026-12-26},
+  note    = {Video YouTube sponsorizzato indicato da Riccardo; non tratta l'animazione facciale (D78).}
+}
+
+@online{yt_digitaldomain,
+  author  = {{Digital Domain}},
+  title   = {Accelerating Facial Motion Capture with Video-driven Animation Transfer},
+  url     = {https://www.youtube.com/watch?v=ALJ4GBj_64o},
+  urldate = {2026-12-26},
+  note    = {Uso: riferimento di realismo per la cattura facciale da video; ha motivato la calibrazione D79.}
+}
+
+@online{yt_gnm,
+  author  = {{DIY Smart Code}},
+  title   = {Mocap facciale da webcam con {Google GNM}},
+  url     = {https://www.youtube.com/watch?v=Iwf8S70CbY8},
+  urldate = {2026-12-26},
+  note    = {Titolo descrittivo, non quello originale. Uso: alternativa futura (729 punti), richiede un download da autorizzare (D78).}
+}
+
+% ---------------------------------------------------------------- ricostruzione 3D
+@techreport{park2004modeling,
+  author      = {Park, Johnny and DeSouza, Guilherme N.},
+  title       = {{3D} Modeling of Real-World Objects Using Range and Intensity Images},
+  institution = {Purdue University, Robot Vision Laboratory},
+  year        = {2004},
+  url         = {https://engineering.purdue.edu/RVL/Publications/Park043DModeling.pdf},
+  urldate     = {2026-12-26},
+  note        = {Uso: inquadramento della modellazione 3D da sensori; nessun metodo adottato.}
+}
+
+@online{rg3961962,
+  title   = {{3D} reality modelling: photo-realistic {3D} models of real world scenes},
+  url     = {https://www.researchgate.net/publication/3961962},
+  urldate = {2026-12-26},
+  note    = {NON ACCESSIBILE: HTTP 403. Nessun contenuto usato.}
+}
+
+@article{remondino2006review,
+  author  = {Remondino, Fabio and El-Hakim, Sabry},
+  title   = {Image-based {3D} Modelling: A Review},
+  journal = {The Photogrammetric Record},
+  volume  = {21},
+  number  = {115},
+  pages   = {269--291},
+  year    = {2006},
+  doi     = {10.1111/j.1477-9730.2006.00383.x},
+  urldate = {2026-12-26},
+  note    = {Recupero del testo FALLITO (errore di certificato TLS); citata solo per i metadati.}
+}
+
+@article{kung2025,
+  author  = {Kung and Liang},
+  title   = {[titolo non riverificato per questo rapporto]},
+  journal = {Computer-Aided Design and Applications},
+  volume  = {22},
+  number  = {5},
+  pages   = {782--804},
+  year    = {2025},
+  doi     = {10.14733/cadaps.2025.782-804},
+  urldate = {2026-12-26},
+  note    = {Uso: inquadramento recente della modellazione 3D; nessun metodo adottato.}
+}
+
+@online{mitnews2024,
+  author  = {{MIT News}},
+  title   = {Creating realistic {3D} shapes using generative {AI}},
+  date    = {2024-12-04},
+  url     = {https://news.mit.edu/},
+  urldate = {2026-12-26},
+  note    = {Articolo del 4/12/2024 sul lavoro arXiv 2405.15891; URL diretto non registrato nel repository. Uso: inquadramento dei metodi generativi.}
+}
+
+@online{arxiv240515891,
+  author     = {Lukoianov, Artem and others},
+  title      = {Score Distillation via Reparametrized {DDIM}},
+  eprint     = {2405.15891},
+  eprinttype = {arXiv},
+  url        = {https://arxiv.org/abs/2405.15891},
+  year       = {2024},
+  urldate    = {2026-12-26},
+  note       = {Uso: inquadramento; produce forme statiche, non una testa riggata.}
+}
+
+@thesis{he2020thesis,
+  author      = {He, Qi},
+  title       = {{3D} Reconstruction of Human Body via Machine Learning},
+  type        = {mathesis},
+  institution = {Massachusetts Institute of Technology, Department of Mechanical Engineering},
+  year        = {2020},
+  note        = {Tesi di Master of Science, relatore Ju Li. PDF locale fornito da Riccardo. Uso: inquadramento (SMPL con GAN, modello facciale PCA su LS3D-W, Multi-Garment Net, AMASS, XPBD); nessun codice usato.}
+}
+
+% ---------------------------------------------------------------- letteratura del dossier (non riverificata)
+@article{tversky2002animation,
+  author  = {Tversky, Barbara and Morrison, Julie Bauer and B{\'e}trancourt, Mireille},
+  title   = {Animation: Can It Facilitate?},
+  journal = {International Journal of Human-Computer Studies},
+  volume  = {57},
+  number  = {4},
+  pages   = {247--262},
+  year    = {2002},
+  doi     = {10.1006/ijhc.2002.1017},
+  note    = {Dal dossier (docs/00): congruenza e comprensibilità delle animazioni. Non riverificata.}
+}
+
+@article{berney2016animation,
+  author  = {Berney, Sandra and B{\'e}trancourt, Mireille},
+  title   = {Does Animation Enhance Learning? {A} Meta-Analysis},
+  journal = {Computers \& Education},
+  volume  = {101},
+  pages   = {150--167},
+  year    = {2016},
+  doi     = {10.1016/j.compedu.2016.06.005},
+  note    = {Dal dossier (docs/00). Non riverificata.}
+}
+
+@article{szpunar2013interpolated,
+  author  = {Szpunar, Karl K. and Khan, Novall Y. and Schacter, Daniel L.},
+  title   = {Interpolated Memory Tests Reduce Mind Wandering and Improve Learning of Online Lectures},
+  journal = {Proceedings of the National Academy of Sciences},
+  volume  = {110},
+  number  = {16},
+  pages   = {6313--6317},
+  year    = {2013},
+  doi     = {10.1073/pnas.1221764110},
+  note    = {Dal dossier di ricerca (evidenza storica). Non riverificata.}
+}
+
+@inproceedings{guo2014mooc,
+  author    = {Guo, Philip J. and Kim, Juho and Rubin, Rob},
+  title     = {How Video Production Affects Student Engagement: An Empirical Study of {MOOC} Videos},
+  booktitle = {Proceedings of the First ACM Conference on Learning @ Scale},
+  pages     = {41--50},
+  year      = {2014},
+  doi       = {10.1145/2556325.2566239},
+  note      = {Dal dossier: engagement osservazionale, non apprendimento. Non riverificata.}
+}
+
+@article{gruber2014curiosity,
+  author  = {Gruber, Matthias J. and Gelman, Bernard D. and Ranganath, Charan},
+  title   = {States of Curiosity Modulate Hippocampus-Dependent Learning via the Dopaminergic Circuit},
+  journal = {Neuron},
+  volume  = {84},
+  number  = {2},
+  pages   = {486--496},
+  year    = {2014},
+  doi     = {10.1016/j.neuron.2014.08.060},
+  note    = {Dal dossier: curiosità e memoria; non prova l'effetto degli hook. Non riverificata.}
+}
+
+@article{magliano2011continuity,
+  author  = {Magliano, Joseph P. and Zacks, Jeffrey M.},
+  title   = {The Impact of Continuity Editing in Narrative Film on Event Segmentation},
+  journal = {Cognitive Science},
+  volume  = {35},
+  number  = {8},
+  pages   = {1489--1517},
+  year    = {2011},
+  doi     = {10.1111/j.1551-6709.2011.01202.x},
+  note    = {Dal dossier (docs/00): tagli semanticamente motivati. Non riverificata.}
+}
+
+@article{brame2016video,
+  author  = {Brame, Cynthia J.},
+  title   = {Effective Educational Videos: Principles and Guidelines for Maximizing Student Learning from Video Content},
+  journal = {CBE---Life Sciences Education},
+  volume  = {15},
+  number  = {4},
+  year    = {2016},
+  url     = {https://pmc.ncbi.nlm.nih.gov/articles/PMC5132380/},
+  urldate = {2026-12-26},
+  note    = {Dal dossier: carico cognitivo e apprendimento attivo. Non riverificata.}
+}
+
+@article{sailer2020gamification,
+  author  = {Sailer, Michael and Homner, Lisa},
+  title   = {The Gamification of Learning: A Meta-Analysis},
+  journal = {Educational Psychology Review},
+  volume  = {32},
+  pages   = {77--112},
+  year    = {2020},
+  doi     = {10.1007/s10648-019-09498-w},
+  note    = {Dal dossier: effetti eterogenei della gamification. Non riverificata.}
+}
+
+@online{pueyo2024cinempc,
+  author     = {Pueyo, Pablo and others},
+  title      = {{CineMPC}},
+  eprint     = {2401.05272},
+  eprinttype = {arXiv},
+  url        = {https://arxiv.org/abs/2401.05272},
+  urldate    = {2026-12-26},
+  note       = {Dal dossier: controllo di camera con MPC come pista laterale per la regia di B01; non implementato.}
+}

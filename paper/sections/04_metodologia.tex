@@ -1,0 +1,114 @@
+\section{Metodologia e verifica}
+\label{sec:metodo}
+
+Principio comune: ogni affermazione quantitativa deve essere controllata da un
+procedimento indipendente da quello che l'ha prodotta, con soglie fissate prima della
+misura quando possibile. Dove questo non è stato fatto lo dichiariamo.
+
+\subsection{Oracoli matematici indipendenti dal renderer}
+\paragraph{B01 (NumPy).} \file{studio/slices/b01/oracle.py} legge il log per fotogramma
+scritto dal renderer e ricalcola tutto con NumPy (\file{studio/evidence/b01/README.md}):
+\begin{itemize}
+  \item ai campioni $t\in\{0;\,0{,}25;\,0{,}5;\,0{,}75;\,1\}$: vertici, $\det$ della pagina
+    contro $\det$ NumPy, area di Gauss (shoelace) di $A\cdot\square$ uguale a $\det A$,
+    $\operatorname{rank}A(0{,}5)=1$, $\det A(0)=1$ e $\det A(1)=-2$;
+  \item su tutti i fotogrammi: errore fra vertici e $A\cdot v$, etichetta corretta al
+    centesimo, verso a schermo uguale al segno di $\det$, rotazione che conserva il verso,
+    variazione massima di $\det$ fra fotogrammi (soglia 0,06), nessun salto oltre lo zero,
+    origine fissa, sosta $\geq2$~s sul fotogramma singolare;
+  \item regia: tre tagli ciascuno su nero, pause di previsione $\geq2$~s dopo la domanda e
+    $\geq3{,}5$~s dopo l'esercizio;
+  \item esercizio: $\det B=-3$ mostrato con la faccia rovesciata, sosta di 1~s esatto sul
+    punto singolare $s=\tfrac12$ di $(1-s)I+sB$.
+\end{itemize}
+Lo strato Blender è controllato a parte (\file{studio/evidence/b01/blender_layer_check.json}:
+proiezione dei vertici e facce con il verso sbagliato).
+
+\paragraph{Q08 (pixel).} \file{studio/q08/oracle_q08.py} controlla, oltre ai log, i pixel
+reali: al centro del quadrato con $\det<0$ deve esserci il colore del rovescio, e ai
+fotogrammi singolari la lastra deve sparire. Il classificatore di colore ha
+\emph{controlli positivi} su fotogrammi veri con $\det=+1$ e $\det=-2$; questi hanno trovato
+un difetto del test stesso (soglia di saturazione troppo alta), corretto prima del verdetto.
+
+\paragraph{B02 (SymPy).} Le formule mostrate e quelle verificate vengono dalla stessa
+fonte; l'oracolo controlla con SymPy le 21 formule mostrate e deve rilevare tre errori
+inseriti apposta (D65).
+
+\paragraph{Validazione dei test con errori inseriti.} Il metodo è stato applicato anche
+all'app: due bug inseriti apposta (CSRF disattivato, IDOR sui media) fanno fallire 10 test
+B05 (\file{app/README.md}).
+
+\subsection{Sincronia audio/video del lip-sync}
+\label{sec:avsync}
+Il lip-sync non è valutato con la stessa informazione che lo genera (le durate del TTS).
+L'oracolo (\file{avatar/evidence/lipsync/*_avsync.json}, campo \texttt{method}):
+\begin{enumerate}
+  \item eventi visivi: fotogrammi in cui il varco interno delle labbra sulla mesh è chiuso
+    (esportato da \file{web/lipsync.html}, esatto per morph lineari);
+  \item oracolo acustico: per ogni chiusura visiva, il minimo dell'energia nella banda
+    1,5--6~kHz entro una finestra di $\pm120$~ms (le occlusive e le nasali sopprimono le
+    alte frequenze); i fotogrammi di pausa sono esclusi;
+  \item scarto = centro della chiusura visiva $-$ minimo acustico; si riporta lo scarto
+    assoluto mediano, con soglia 80~ms fissata in \file{benchmarks/AVATAR_ACCEPTANCE.md}
+    (A03).
+\end{enumerate}
+
+\subsection{Intelligibilità della voce narrante}
+\file{tools/asr_check.py} trascrive ogni frase con Whisper large-v3-turbo MLX (revisione
+bloccata \texttt{a4aaeec}) e calcola il WER con normalizzazione di accenti, numeri e
+apostrofi (D72; \texttt{ASR\_LANG=en} per l'inglese, D73). Kokoro sulla stessa frase dà il
+\enquote{pavimento} dovuto alla notazione (per esempio \enquote{e uno} trascritto
+\enquote{E1}).
+
+\subsection{Confronti con lo stesso rilevatore (MediaPipe)}
+Le misure di somiglianza e di movimento usano lo stesso rilevatore su entrambe le parti
+del confronto, così gli errori sistematici del rilevatore tendono a cancellarsi:
+\begin{itemize}
+  \item \textbf{Proporzioni}: MediaPipe sulla reference e sul render alla camera del fit;
+    RMS sui 468 landmark e rapporti locali (zigomi, mandibola, naso)
+    (\file{avatar/web/likeness.html} $\rightarrow$ \file{avatar/evidence/compare/likeness_landmarks.json}).
+    Sono misure di proporzione e colore, \emph{non} un punteggio di somiglianza (D43).
+  \item \textbf{Colore}: patch allineati al pixel (\file{avatar/evidence/compare/skin_patches.json}).
+  \item \textbf{Capelli}: IoU del contorno, profilo della frangia, lunghezza d'onda della
+    trama e luminanza (\file{avatar/tools/hair_metrics.py}).
+  \item \textbf{Movimento della bocca e della testa}: blendshape MediaPipe, varco labiale
+    normalizzato per la distanza fra gli occhi e posa della testa sul video di Riccardo e
+    sul video del companion; percentili 10/50/90 durante il parlato (D79).
+\end{itemize}
+
+\subsection{Movimento della testa e stati}
+Ogni fotogramma registrato ha un log (stato, pitch/yaw/roll, sguardo, palpebre, mandibola)
+analizzato da \file{avatar/tools/motion_report.py}: ampiezza e frequenza di cenno e
+scuotimento, neutralità in silenzio, limiti anatomici (25/35/15° per pitch/yaw/roll),
+jitter come RMS della seconda differenza (°/fotogramma²), battiti
+(\file{avatar/evidence/video/motion_states.json}).
+
+\subsection{Rig e compenetrazioni}
+\file{avatar/web/rig.html} produce un foglio di 24 espressioni e misura sovrapposizioni
+labbra--labbra e palpebra--bulbo (\file{avatar/evidence/rig/rig_clipping.json}); soglia per
+le labbra fissata prima a 1,2~mm.
+
+\subsection{GLB}
+Il GLB è validato con il glTF-Validator Khronos (npm \texttt{gltf-validator} 2.0.0-dev.3.10,
+versione bloccata) e reimportato in Blender 5.2.6 e in un visore three.js standard senza gli
+shader del progetto (\file{avatar/evidence/glb/}).
+
+\subsection{Test held-out del tutor}
+\label{sec:holdout}
+Il riconoscimento delle domande del tutor è stato tarato su 34 parafrasi. Per valutarlo
+sono state scritte 20 domande nuove, non usate per la taratura, con un criterio fissato
+\emph{prima} dell'esecuzione: risposta giusta al primo colpo in almeno il 75\,\% dei casi
+(\file{tutor/evidence/tutor_cards_report.json}, test \texttt{matcher\_holdout}). Il test è
+fallito ed è riportato come tale; non è stato ritoccato dopo.
+
+\subsection{Sicurezza dell'app (B05)}
+\file{app/test/b05.mjs} avvia un server reale su dati temporanei e prova: isolamento fra
+account (ID diretti, HEAD, Range, cancellazione), traversal, CSRF, DNS rebinding, header di
+sicurezza, limite del corpo, logout, scadenza, cookie falsi, cestino, throttling, assenza di
+password in chiaro e di segreti nei log, permessi dei file, upload, tutor (isolamento, CSRF,
+input non validi, spoiler, file sconosciuto) (\file{app/README.md}).
+
+\subsection{Giudizio umano}
+I gate artistici (A01 somiglianza, A14 lookdev) richiedono per specifica una revisione di
+Gabriele e Riccardo; le autovalutazioni di Claude sono riportate come tali e non chiudono
+il gate (\file{benchmarks/AVATAR_ACCEPTANCE.md}).

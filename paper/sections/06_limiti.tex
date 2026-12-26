@@ -1,0 +1,88 @@
+\section{Limiti e minacce alla validità}
+\label{sec:limiti}
+
+\subsection{Validità di costrutto}
+\begin{itemize}
+  \item \textbf{Nessuna misura di apprendimento.} Nessun video è stato provato con
+    studenti; non esistono dati su comprensione, ritenzione o motivazione. Gli oracoli
+    provano la \emph{correttezza} di ciò che è mostrato, non l'efficacia didattica. Le fonti
+    di scienze dell'apprendimento del dossier non sono state riverificate.
+  \item \textbf{Somiglianza non misurata.} RMS dei landmark, IoU del contorno e rapporti di
+    colore sono misure di proporzione e colore, non un punteggio di somiglianza percepita
+    (D43). Il gate A01/A14 dipende da una revisione umana che non è ancora avvenuta.
+  \item \textbf{Sincronia, non naturalezza.} L'oracolo A/V misura il tempo delle chiusure
+    bilabiali, non la naturalezza complessiva del labiale. La mediana passa la soglia, ma i
+    massimi (fino a 119,2~ms) la superano, e alcuni eventi cadono al bordo della finestra di
+    $\pm120$~ms (Tab.~\ref{tab:avsync}): per quegli eventi lo scarto reale potrebbe essere
+    maggiore di quello registrato. Una sola frase (\texttt{test\_ai}, OmniVoice) è stata
+    rimisurata dopo v3/v4.
+  \item \textbf{WER come intelligibilità.} Whisper è un modello, non un ascoltatore; il
+    WER residuo è in parte notazione (\enquote{E1}, \enquote{2x}). Il timbro (\enquote{memo
+    vocale} da un riferimento WhatsApp a 16~kHz) non è misurato da nessun indicatore.
+  \item \textbf{Autovalutazioni.} I punteggi A14 e i giudizi estetici di Claude (per esempio
+    nella scelta del groom v4, che peggiora l'IoU) non sono indipendenti. In D59 Claude
+    riporta che alcune sue stime a occhio (tonalità della pelle, dimensione degli occhi)
+    erano sbagliate rispetto alla misura.
+\end{itemize}
+
+\subsection{Validità interna}
+\begin{itemize}
+  \item \textbf{Stesso autore per codice e test.} Codice, oracoli e test sono stati scritti
+    dallo stesso agente. Mitigazioni: oracoli che ricalcolano da zero con librerie diverse
+    (NumPy, SymPy), controlli positivi e errori inseriti apposta (Q08, B02, B05), criteri
+    fissati prima (tutor held-out, soglia labbra 1,2~mm). Resta il rischio di errori comuni
+    di specifica.
+  \item \textbf{Tutor tarato e valutato su domande scritte dallo stesso autore.} Anche le
+    20 domande held-out sono state scritte da Claude, non da studenti: il 65\,\% è
+    probabilmente ottimista rispetto a domande reali (\emph{ipotesi}).
+  \item \textbf{Calibrazione su un solo parlante.} D79 usa circa 30~s di un solo parlante
+    che legge; è una taratura di distribuzioni, non un labiale appreso fonema per fonema.
+    Le sopracciglia del companion restano 3 volte più variabili del parlante, probabilmente
+    rumore di misura sulle sopracciglia dipinte (ipotesi di D79); la velocità del labbro
+    p90 è 1,19 contro 0,77; su 12~s il conteggio dei battiti non è affidabile.
+  \item \textbf{Evidenze rigenerate durante la stesura.} Una sessione parallela (D80) sta
+    rigenerando render, GLB e report in \file{avatar/evidence/} (timestamp del 26/12 dopo
+    le 14:56, ora dell'ultima modifica di \file{DECISIONS.md}). I valori di questo rapporto
+    sono quelli dei file letti il 26/12 intorno alle 15:45 e di \file{DECISIONS.md}; una
+    rilettura successiva potrebbe trovare numeri diversi per il companion.
+  \item \textbf{File di evidenza di date diverse.} Alcuni JSON (lip-sync Kokoro,
+    \texttt{test\_phon}, \texttt{intro}) risalgono alla bocca v2; il rapporto lo indica in
+    Tab.~\ref{tab:avsync}.
+\end{itemize}
+
+\subsection{Validità esterna}
+\begin{itemize}
+  \item Un solo hardware (M1, 8~GB); iPad e mobile non provati (eccetto la pagina del tutor
+    a 375~px nel browser). Due soli argomenti matematici, entrambi a una variabile o 2$\times$2.
+  \item L'integrazione con Claude è stata provata solo nella scheda Code di Claude Desktop;
+    la scheda Chat, una chat non pertinente e il companion disattivato non sono stati
+    provati (A07, A08). Il widget \texttt{show\_widget} accetta solo quattro CDN pubblici e
+    non può caricare il personaggio locale (D46).
+  \item La voce OmniVoice ha pesi CC-BY-NC: risultati non trasferibili a un uso commerciale
+    senza cambiare motore (D49).
+\end{itemize}
+
+\subsection{Difetti noti aperti}
+Da D54, D76, D79 e \file{avatar/PHASE_ZERO_STATUS.md}:
+\begin{itemize}
+  \item B01: battuta 3 statica per 13~s; revisione artistica e d'ascolto umane non fatte;
+    formule come testo (non LaTeX) in B01.
+  \item B02: revisione umana non fatta; il terzo inferiore del 9:16 è lasciato vuoto per i
+    controlli delle app.
+  \item Companion: capelli più chiari e lucidi della reference e frangia compatta; colletto
+    aperto e punte meno verticali; collo e pelle più arancioni; sopracciglia
+    \enquote{dipinte} (oggetto di D80); texture della pelle a scalini nei primi piani macro;
+    palpebre oltre la soglia numerica all'angolo con lo sguardo laterale massimo; nel
+    visore GLB standard la tempia è rada di profilo; 90~s di attesa prima della voce
+    OmniVoice nella scheda reale.
+  \item App: autenticazione solo con primitive \texttt{node:crypto}; coda di render,
+    memoria, export e backup non implementati; interfaccia delle fonti non provata nel
+    browser.
+\end{itemize}
+
+\subsection{Incidenti registrati}
+Due interruzioni del render Blender di B01 (note registrate in \file{DECISIONS.md} dopo D64 e dopo D66): un log spostato durante la
+ricattura (circa 2,2~h di ritardo) e uno stallo al fotogramma 2767, probabilmente per
+contesa sulla GPU con Manim, risolto con la regola \enquote{mai due render GPU in
+parallelo}. Un bug a fine frase introdotto dal labiale v3 è stato trovato e corretto prima
+del rilascio (D78).

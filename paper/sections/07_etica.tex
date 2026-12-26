@@ -1,0 +1,59 @@
+\section{Etica, privacy e consenso}
+\label{sec:etica}
+
+\subsection{Identità rappresentate}
+\begin{itemize}
+  \item \textbf{Gabriele.} L'unica fonte visiva è la reference CGI approvata da Gabriele
+    per il progetto (\file{docs/05_AVATAR_PHASE_ZERO.md}). Per specifica non si cercano
+    fotografie personali né altre informazioni biometriche; la sua voce non è mai stata
+    clonata e il companion usa una voce sintetica progettata da attributi (D35, D49, D60).
+    Il companion è etichettato \enquote{Gabriele · avatar AI}; il server MCP rifiuta
+    attribuzioni \texttt{documented} senza fonte esistente e confermata, e i contributi non
+    documentati portano \enquote{Non è una dichiarazione di Gabriele} (D45, A06). Non
+    rappresenta approvazione o consenso di Gabriele.
+  \item \textbf{Riccardo --- voce.} Consenso esplicito alla clonazione della propria voce
+    per la voce narrante dei video del progetto (24/12/2026, D60). Il consenso non copre
+    altri usi; i riferimenti restano locali; la CLI rifiuta di clonare senza
+    \texttt{--consent} e ne annota i metadati.
+  \item \textbf{Riccardo --- volto.} Consenso esplicito a registrare e analizzare
+    \emph{sul Mac} un video del proprio viso mentre legge, solo per ricavarne il movimento
+    (D79). Video e audio sono in \file{avatar/build/private_capture/}, esclusa da git e
+    dalla copia su Drive; nel repository e in questo rapporto compaiono solo statistiche
+    aggregate (Tab.~\ref{tab:mocap}), nessun fotogramma.
+\end{itemize}
+
+\subsection{Costi, servizi esterni e download}
+\begin{itemize}
+  \item Nessuna API a pagamento, nessun acquisto. Servizi a pagamento consultati solo come
+    riferimento (MetaHuman, Hyper3D, asset di Renderpeople/CGTrader/TurboSquid).
+  \item Higgsfield (D58): su richiesta e con autorizzazione esplicita all'invio
+    (\enquote{Video e companion}) sono stati caricati sei file (una copia di revisione di
+    B01, quattro viste del turnaround del companion, un fotogramma di B01) --- non la
+    reference. Restano sul CDN di Higgsfield con URL non indovinabili ma pubblici, perché la
+    CLI non permette di cancellarli; nessun credito è stato consumato dal progetto.
+  \item Download autorizzati e bloccati per versione e hash: Blender dal DMG ufficiale
+    (SHA-256 verificato, notarizzato), Manim e SymPy in un ambiente isolato, pesi OmniVoice
+    alla revisione 8fb0b75 con SHA-256, Whisper alla revisione \texttt{a4aaeec} (D49, D57,
+    D72). LivePortrait è stato eseguito con pesi verificati e caricati con
+    \texttt{weights\_only=True}; i suoi modelli InsightFace sono solo per ricerca non
+    commerciale (\file{avatar/PHASE_ZERO_STATUS.md}).
+\end{itemize}
+
+\subsection{Condivisione dei materiali}
+Il repository GitHub privato esclude per default dati personali, password di prova, audio
+di riferimento, la reference e tutto ciò che ne deriva (D67). I materiali privati sono in
+una cartella Drive di Riccardo; su scelta di Riccardo, contro il consiglio registrato di
+Claude, la cartella è condivisa con chiunque abbia il link in sola lettura (D68). Questo
+rapporto non riporta il link né alcuna credenziale. La copia del token della scheda
+(\file{avatar/build/.card_token}) è stata esclusa dalla sincronizzazione e la copia già
+caricata spostata nel cestino (D79).
+
+\subsection{Rischi residui}
+\begin{itemize}
+  \item Un companion fotorealistico fedele a una persona reale può essere scambiato per la
+    persona: mitigato da etichetta, badge di provenienza e stile CGI dichiarato, ma non
+    eliminato.
+  \item La cartella Drive \enquote{chiunque con il link} contiene il volto CGI di Gabriele e
+    la voce di Riccardo: il rischio di diffusione è accettato da Riccardo, non annullato.
+  \item I sei file su Higgsfield restano pubblicamente raggiungibili da chi conosce gli URL.
+\end{itemize}

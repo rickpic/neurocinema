@@ -1,0 +1,85 @@
+\section{Introduzione e requisiti}
+\label{sec:intro}
+
+\subsection{Contesto}
+NeuroCinema nasce come pacchetto di trasferimento (\enquote{handoff}) di specifiche
+scritte per il committente, Gabriele, e consegnate a Riccardo, che è l'interlocutore
+operativo di Claude Code. Al momento del trasferimento (23 dicembre 2026) il repository
+era solo documentale: \enquote{Nessun prodotto NeuroCinema costruito in questa consegna},
+con una maturità progettuale indicativa del 35\,\% (\file{STATUS.md}). Questo rapporto
+documenta quanto è stato costruito e misurato fra il 23 e il 26 dicembre 2026,
+ricostruito dal registro delle decisioni (\file{DECISIONS.md}, D20--D79, più D80 in
+corso), dallo stato (\file{STATUS.md}, \file{avatar/PHASE_ZERO_STATUS.md}) e dai report
+JSON delle verifiche.
+
+Il progetto ha due linee:
+\begin{enumerate}
+  \item \textbf{Video e piattaforma.} Video educativi originali e \enquote{cinematografici}
+    su argomenti matematici, verificati con oracoli indipendenti, in italiano e in
+    inglese; un'app locale con account isolati, fonti dell'utente e un tutor legato al
+    timecode del video.
+  \item \textbf{Fase 0: companion 3D.} Un digital human \enquote{Gabriele · avatar AI}
+    che appare come interlocutore visivo nella chat di Claude quando un contributo deriva
+    dal profilo metodologico di Gabriele, ricostruito esclusivamente dalla reference CGI
+    approvata (\file{assets/gabriele_avatar_reference.png}, non inclusa in questo
+    documento). La Fase 0 ha precedenza sulla discovery generale per mandato
+    (\file{CLAUDE.md}, \file{docs/05_AVATAR_PHASE_ZERO.md}).
+\end{enumerate}
+
+\subsection{Requisiti non negoziabili}
+Dalle istruzioni permanenti (\file{CLAUDE.md}) e dalla sintesi in
+\file{research/04_PHASE1_KICKOFF.md}, §(a):
+\begin{itemize}
+  \item \textbf{Video}: originali, curati, scientificamente fedeli; slide generiche non
+    contano come risultato.
+  \item \textbf{Account}: almeno due, con dati, memoria, fonti, job e media isolati e
+    test negativi (B05).
+  \item \textbf{Fonti e verifica}: fonti dell'utente con pagina e passo; matematica
+    verificata con oracoli indipendenti; separare fatti, ipotesi, simulazioni e metafore;
+    non inventare citazioni, benchmark o risultati.
+  \item \textbf{Lingue e voci}: italiano e inglese; nessuna clonazione di voce senza
+    consenso.
+  \item \textbf{Costi e sicurezza}: nessuna API a pagamento o acquisto senza
+    autorizzazione; nessun segreto nel repository; non scaricare o eseguire codice o pesi
+    indiscriminatamente; versioni e licenze bloccate.
+  \item \textbf{Motivazione}: ottimizzare curiosità e apprendimento, non watch time;
+    nessun dark pattern.
+\end{itemize}
+
+\subsection{Requisiti del companion (Fase 0)}
+Da \file{docs/05}--\file{docs/08} e \file{benchmarks/AVATAR_ACCEPTANCE.md}:
+geometria realmente 3D ispezionabile a 360° (orbita di camera, non rotazione del collo);
+stile CGI stilizzato quasi realistico, fedele alla sola reference; ricci anche su tempie e
+nuca, due orecchini per orecchio (cerchietto d'oro e brillante), camicia bianca aperta,
+nessuna barba; lip-sync italiano con timing fonetico (non ampiezza audio), chiusure
+/p b m/ verificate; stati idle, listening, thinking, speaking, agreement, disagreement,
+discovery; etichetta persistente \enquote{Gabriele · avatar AI} e distinzione fra
+dichiarazioni documentate e inferenze; integrazione inline nella chat tramite MCP App
+dove il client lo consente. Le prove A01--A15 separano PASS/FAIL/BLOCKED/NOT RUN; il
+gate estetico resta provvisorio senza revisione umana.
+
+\subsection{Vincoli dell'ambiente}
+Audit misurato il 24/12 (\file{research/04_PHASE1_KICKOFF.md}, §(b)): Apple M1, CPU a
+8 core, GPU a 7 core, 8~GB di memoria unificata, nessuna CUDA, 9,2~GB di disco liberi
+su 228 (96\,\% pieno), portatile a batteria. Questi vincoli hanno determinato molte
+scelte (D33, D38, D41, D78): i metodi neurali per avatar o ricostruzione 3D che
+richiedono GPU NVIDIA o $\geq$24~GB di memoria non sono eseguibili.
+
+\subsection{Contributi di questo rapporto}
+\begin{enumerate}
+  \item Una descrizione dell'architettura effettivamente implementata, con i percorsi dei
+    file (§\ref{sec:arch}).
+  \item Il metodo di verifica usato per ogni componente: oracoli matematici, oracolo
+    acustico per la sincronia A/V, confronti con lo stesso rilevatore MediaPipe, test
+    held-out con criteri fissati prima (§\ref{sec:metodo}).
+  \item Tabelle di risultati tracciabili ai file di evidenza (§\ref{sec:risultati}).
+  \item Un'analisi esplicita di limiti e minacce alla validità (§\ref{sec:limiti}), dei
+    vincoli di consenso (§\ref{sec:etica}) e delle istruzioni di riproduzione
+    (§\ref{sec:repro}).
+\end{enumerate}
+
+\paragraph{Nota sull'autore.} Il codice, le misure e questo testo sono stati prodotti da
+Claude Code su richiesta di Riccardo. Le valutazioni estetiche presenti nei file di
+stato sono autovalutazioni di Claude, non giudizi di Gabriele o Riccardo, salvo dove
+è citata una loro frase. Le citazioni testuali di Riccardo riportate qui sono quelle già
+registrate in \file{DECISIONS.md}.

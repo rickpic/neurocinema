@@ -1,0 +1,74 @@
+\section{Riproducibilità}
+\label{sec:repro}
+
+\subsection{Hardware e software}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+\toprule
+Componente & Versione (fonte) \\
+\midrule
+Macchina & Apple M1, CPU 8 core, GPU 7 core, 8~GB memoria unificata, macOS 26.5 \\
+Node.js & v24.18.1 (\file{app/evidence/b05_report.json}) \\
+Python & 3.13 (Manim, OmniVoice) e 3.14 (strumenti avatar), con \texttt{uv} \\
+ffmpeg & 9.0.2 \\
+TeX Live & 2025 (pdflatex, xelatex; LaTeX $\rightarrow$ SVG con \texttt{dvisvgm}) \\
+three.js & 0.188 (\file{avatar/node_modules}, via \texttt{npm ci}) \\
+Blender & 5.2.6 LTS, copia portatile in \file{~/NeuroCinema/runtime/blender} \\
+Manim CE / SymPy & 0.22.1 / 1.14.0 (\file{~/NeuroCinema/runtime/manim/requirements.lock.txt}) \\
+Kokoro & Kokoro-82M v1.0 ONNX via kokoro-onnx 0.4.7 (\file{avatar/tools/requirements.lock.txt}) \\
+OmniVoice & mlx-audio 0.6.13, \texttt{mlx-community/OmniVoice-bf16}@8fb0b75 \\
+Whisper & large-v3-turbo MLX, revisione \texttt{a4aaeec} \\
+ICT-FaceKit & commit da5f95a \\
+MediaPipe & FaceLandmarker 1.5.0 (modello in locale) \\
+glTF-Validator & npm \texttt{gltf-validator} 2.0.0-dev.3.10 \\
+LivePortrait & commit 9b294b3 (solo benchmark) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Comandi di verifica}
+Dalla radice del repository (\file{SETUP.md}, \file{avatar/PHASE_ZERO_STATUS.md}):
+\begin{small}
+\begin{verbatim}
+node app/test/b05.mjs                       # app: 81 test
+python3 -I ingest/test_q06.py               # ingestion: 18 test
+node tutor/test_tutor.mjs                   # strumenti tutor: 19 test
+node tutor/test_cards.mjs                   # schede tutor: 21 test (1 FAIL atteso)
+node tools/validate_schema.mjs schemas/scene_spec.schema.json \
+     studio/slices/b01/scene.json
+python3 -I studio/slices/b01/oracle.py verify \
+     studio/build/b01/frames/log.json studio/evidence/b01/oracle_report.json
+<python di Manim> -I studio/slices/b02/oracle.py /tmp/b02.json   # 18 controlli
+cd avatar && node mcp/test_client.mjs       # MCP companion: 23 controlli
+cd avatar && node tools/validate_glb.mjs    # GLB, glTF-Validator
+\end{verbatim}
+\end{small}
+
+\subsection{Rigenerazione dei media}
+\begin{itemize}
+  \item Viewer del companion: \texttt{node avatar/tools/server.mjs}, poi
+    \url{http://127.0.0.1:8377/web/companion.html}; video con
+    \file{?capture&u=test_ai}, \file{?capture&seq=states}, \file{?capture&seq=orbit&orbit=360}
+    e ffmpeg (\file{avatar/evidence/video/README.md}).
+  \item B01: \texttt{node studio/server.mjs}, cattura da
+    \file{slices/b01/render.html?style=cinema&capture&fps=30}, oracolo, mix, loudnorm e
+    codifica (\file{studio/evidence/b01/README.md}); B02: \file{studio/evidence/b02/README.md}.
+  \item Voce: \file{avatar/tools/tts.py} (Kokoro) e \file{avatar/tools/tts_omnivoice.py};
+    intelligibilità con \file{tools/asr_check.py}.
+\end{itemize}
+
+\subsection{Cosa un verificatore non può rifare dal solo repository}
+I materiali esclusi da git (reference, render del companion, video, audio di riferimento
+della voce, cattura privata) non sono nel repository. Senza di essi si possono rieseguire
+tutti i test dell'app, dell'ingestion, del tutor e degli oracoli su log rigenerati, ma non
+il fit sulla reference né la calibrazione D79. La cattura privata del volto di Riccardo
+\emph{non} deve essere condivisa per la verifica: per D79 si possono controllare solo le
+statistiche aggregate e il codice (\file{avatar/web/mocap.html},
+\file{avatar/tools/mocap_compare.py}).
+
+\subsection{Tempi di esecuzione misurati}
+three.js circa 0,07~s per fotogramma, Manim 0,18~s, Blender EEVEE 3,0~s (Q08); B01 master
+Blender di 4877 fotogrammi circa 3,4~h (\file{STATUS.md}); render Manim di B02 in 23--40~s
+(D65, D72); OmniVoice RTF 1,5--1,8 con picco di 3,3~GB; Kokoro circa 2$\times$ il tempo
+reale (A05); LivePortrait 885~s per 7~s di video (D38). Cattura dello strato 2D: circa 5~min
+con il pannello del browser visibile contro circa 5~h se nascosto (D73).

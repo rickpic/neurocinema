@@ -1,0 +1,66 @@
+\section{Uso delle fonti esterne}
+\label{app:fonti}
+
+Per ogni fonte: a che cosa è servita e con quale profondità. \enquote{Doc.} = consultata
+la documentazione; \enquote{Eseguita} = software eseguito in locale; \enquote{Rif.} =
+riferimento di qualità o di costo, non usato nel prodotto. Data di accesso per le fonti
+web: 26/12/2026 (alcune consultate già il 23--24/12, come indicato in \file{docs/05} e
+\file{docs/06}). Le fonti visitate durante la sessione del 26/12 e non registrate in
+\file{DECISIONS.md} sono riportate secondo il brief della sessione che ha commissionato
+questo rapporto.
+
+{\small
+\begin{longtable}{@{}p{3.6cm}p{1.5cm}p{9.7cm}@{}}
+\toprule
+Fonte & Tipo & Uso nel progetto \\
+\midrule\endfirsthead
+\toprule Fonte & Tipo & Uso \\ \midrule\endhead
+\bottomrule\endfoot
+\multicolumn{3}{@{}l}{\textit{Software e modelli eseguiti}}\\
+ICT-FaceKit~\cite{ictfacekit} & Eseguita & mesh, 100 modi di identità, 53 blendshape, occhi, denti, lingua (D33) \\
+MediaPipe Face Landmarker~\cite{mediapipe_facelandmarker} & Eseguita & landmark per il fit e per i confronti; blendshape e posa per la calibrazione D79 \\
+three.js~\cite{threejs} & Eseguita & runtime del companion; renderer di anteprima e strato 2D di B01 \\
+Blender 5.2.6~\cite{blender526} & Eseguita & camicia (D40), master 3D di B01 (D57), reimport del GLB \\
+glTF Validator~\cite{gltfvalidator} & Eseguita & validazione del GLB (D44, D77) \\
+Kokoro TTS~\cite{kokoro} & Eseguita & voce del companion e tempi fonemici (D35) \\
+OmniVoice~\cite{omnivoice} / mlx-audio~\cite{mlxaudio} & Eseguita & voce progettata del companion (D49); voce narrante clonata con consenso (D60) \\
+VoiceStudio~\cite{voicestudio} & Doc. & solo la scelta del motore e della revisione dei pesi; l'app non è installata (D49) \\
+Whisper~\cite{whisper} & Eseguita & oracolo di intelligibilità (D72) \\
+Manim CE~\cite{manim}, SymPy~\cite{sympy}, NumPy~\cite{numpy} & Eseguita & B02, oracoli B01/B02, schede del tutor \\
+LivePortrait~\cite{liveportrait} & Eseguita & benchmark locale, non adottato (D38) \\
+MCP Apps~\cite{mcpapps} & Doc. + impl. & specifica della scheda inline (D45) \\
+\multicolumn{3}{@{}l}{\textit{Metodi}}\\
+Cohen \& Massaro 1993~\cite{cohen1993coarticulation} & Metodo & modello di coarticolazione a dominanza del lip-sync (D36, D52) \\
+Umeyama 1991~\cite{umeyama1991} & Metodo & allineamento di similarità nel fit \\
+Taubin 1995~\cite{taubin1995} & Metodo & smoothing mascherato della mesh \\
+Kajiya \& Kay 1989~\cite{kajiya1989} & Metodo & ombreggiatura anisotropa dei capelli \\
+Robertson \& Zaragoza 2009~\cite{robertson2009bm25} & Metodo & ranking BM25 nell'ingestion (D61) \\
+\multicolumn{3}{@{}l}{\textit{Digital human e asset (riferimenti)}}\\
+Epic MetaHuman~\cite{epic_mh_hw,epic_mh_audio,epic_ue_macos} & Rif. & requisiti hardware (32~GB) che escludono l'M1; animazione da audio come candidato futuro (D78) \\
+Hyper3D Rodin/ChatAvatar~\cite{hyper3d,hyper3d_pricing,hyper3d_chatavatar} & Rif. & servizio cloud a pagamento; non usato senza consenso e budget (D78) \\
+Renderpeople~\cite{renderpeople,renderpeople_beatrice} & Rif. & esempio di personaggio rigged commerciale \\
+CGTrader~\cite{cgtrader_woman} & Rif. & esempio di personaggio fotorealistico commerciale \\
+TurboSquid 2259538~\cite{turbosquid_2259538} & Rif. & esempio di pipeline CC4.4 + ZBrush, 47k poligoni, Iray; nessun uso del modello \\
+Sketchfab~\cite{sketchfab_realistic} & Rif. & galleria di modelli \enquote{realistic} come riferimento visivo \\
+Pinterest/webneel~\cite{pinterest_webneel} & Rif. & raccolta di render realistici come riferimento visivo \\
+ScaleSpot~\cite{scalespot} & Rif. & guida \enquote{3D using AI}; non tratta l'animazione facciale (D78) \\
+YouTube cbBrFfYjOig~\cite{yt_dandingle} & Rif. & test di un chatbot realistico; non tratta l'animazione facciale (D78) \\
+YouTube yjxYOIu2NUg~\cite{yt_neural4d} & Rif. & tutorial sponsorizzato Neural4D; non tratta l'animazione facciale (D78) \\
+YouTube ALJ4GBj\_64o~\cite{yt_digitaldomain} & Rif. & obiettivo di realismo: cattura facciale da video (D78) \\
+YouTube Iwf8S70CbY8~\cite{yt_gnm} & Rif. & mocap da webcam con Google GNM; alternativa futura che richiede un download (D78) \\
+Higgsfield~\cite{higgsfield} & Provato & CLI provata con autorizzazione; piano free insufficiente (D58) \\
+\multicolumn{3}{@{}l}{\textit{Ricostruzione 3D (letteratura)}}\\
+Park \& DeSouza 2004~\cite{park2004modeling} & Letto & inquadramento: modellazione da distanza e intensità \\
+ResearchGate 3961962~\cite{rg3961962} & \textbf{Non accessibile} & HTTP 403; nessun contenuto usato \\
+Remondino \& El-Hakim 2006~\cite{remondino2006review} & \textbf{Fetch fallito} & errore di certificato TLS; citata solo per i metadati \\
+Kung \& Liang 2025~\cite{kung2025} & Doc. & inquadramento recente; titolo non riverificato \\
+MIT News 2024 / arXiv 2405.15891~\cite{mitnews2024,arxiv240515891} & Letto & generazione di forme 3D con score distillation; non applicabile alla testa riggata \\
+Qi He 2020 (tesi MIT)~\cite{he2020thesis} & Letto (PDF locale) & ricostruzione del corpo da una RGB con SMPL, PCA facciale, MGN, XPBD; nessun codice usato \\
+\multicolumn{3}{@{}l}{\textit{Candidati delle specifiche (documentazione, non eseguiti)}}\\
+TalkingHead~\cite{talkinghead}, Rhubarb~\cite{rhubarb} & Doc. & candidati di runtime e lip-sync (\file{docs/05}) \\
+OMEGA-Avatar, FHAvatar, LAM~\cite{omega,fhavatar,lam} & Doc. & avatar neurali a singola immagine, scartati per CUDA (D33) \\
+TRELLIS.2~\cite{trellis2} & Doc. & non eseguibile con 8~GB (D41) \\
+\multicolumn{3}{@{}l}{\textit{Letteratura del dossier (requisiti, non riverificata)}}\\
+\cite{tversky2002animation,berney2016animation,szpunar2013interpolated,guo2014mooc,gruber2014curiosity,magliano2011continuity,brame2016video,sailer2020gamification,pueyo2024cinempc} & Dossier & principi di animazione, previsione, test intervallati, curiosità, montaggio, camera; elencati in \file{docs/00_DOSSIER_STORICO.md} e \file{research/LEARNREEL_EVIDENCE_STORICA.md} \\
+\end{longtable}
+}

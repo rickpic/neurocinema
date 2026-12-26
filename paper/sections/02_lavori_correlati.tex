@@ -1,0 +1,88 @@
+\section{Lavori correlati e fonti consultate}
+\label{sec:related}
+
+Questa sezione colloca le scelte rispetto alle fonti effettivamente consultate. L'uso di
+ciascuna fonte è riassunto nell'Appendice~\ref{app:fonti}. Quando una fonte è stata
+consultata solo a livello di documentazione (senza esecuzione) lo indichiamo.
+
+\subsection{Animazione facciale e lip-sync}
+Il lip-sync del companion usa un modello di coarticolazione a dominanza nello spirito di
+Cohen e Massaro~\cite{cohen1993coarticulation}: ogni segmento fonetico esercita sui
+parametri articolatori una funzione di dominanza che decresce nel tempo, e il valore
+risultante è la media pesata dei bersagli. Nel progetto la mandibola ha una dominanza
+separata da quella delle labbra (D52), così una bilabiale chiude le labbra senza
+bloccare l'apertura della mandibola nella vocale vicina.
+Come riferimenti di realismo Riccardo ha indicato pipeline di cattura da video
+(Digital Domain~\cite{yt_digitaldomain}) e il mocap da webcam con il modello GNM di Google
+illustrato in~\cite{yt_gnm}; altri due video indicati~\cite{yt_dandingle,yt_neural4d} e
+la guida ScaleSpot~\cite{scalespot} non trattano l'animazione facciale (D78).
+Candidati elencati nelle specifiche e non adottati, consultati solo a livello di
+documentazione: TalkingHead~\cite{talkinghead}, Rhubarb Lip Sync~\cite{rhubarb},
+LivePortrait~\cite{liveportrait} (questo invece eseguito come benchmark locale, D38),
+MuseTalk e SadTalker (\file{docs/05_AVATAR_PHASE_ZERO.md}).
+
+\subsection{Modelli di testa parametrici, landmark e rendering in tempo reale}
+La testa deriva da ICT-FaceKit~\cite{ictfacekit} (licenza MIT): un modello lineare con
+100 modi di identità e 53 blendshape in stile ARKit, con occhi, denti e lingua separati
+(\file{avatar/PHASE_ZERO_STATUS.md}). Il fit sulla reference usa i landmark di MediaPipe
+Face Landmarker~\cite{mediapipe_facelandmarker} (Apache-2.0), un allineamento di
+similarità ai minimi quadrati alla Umeyama~\cite{umeyama1991} e una regressione ridge
+vincolata sui coefficienti. Lo smoothing della mesh è un filtro di Taubin~\cite{taubin1995}
+mascherato; i capelli usano un termine speculare di Kajiya--Kay~\cite{kajiya1989}. Il
+runtime è three.js~\cite{threejs} (WebGL). Blender~\cite{blender526} è usato come
+strumento di authoring (camicia, D40), come renderer del master 3D di B01 (EEVEE, D57) e
+come importatore di verifica del GLB, validato con il glTF-Validator di
+Khronos~\cite{gltfvalidator}.
+
+\subsection{Ricostruzione 3D da immagini e metodi generativi}
+La letteratura classica separa la modellazione da sensori di distanza e intensità
+(Park e DeSouza~\cite{park2004modeling}) dalla modellazione basata solo su immagini
+(rassegna di Remondino e El-Hakim~\cite{remondino2006review}: il recupero del testo
+integrale è fallito per un errore di certificato TLS; la citazione si basa sui
+metadati). Una terza fonte su \enquote{3D reality modelling}~\cite{rg3961962} non era
+accessibile (HTTP 403). Più recenti: un articolo di Kung e Liang su
+\emph{Computer-Aided Design and Applications}~\cite{kung2025} (citato dal DOI; il
+titolo non è stato riverificato per questo rapporto), il lavoro MIT sulla \emph{score distillation} via DDIM
+riparametrizzato~\cite{mitnews2024,arxiv240515891}, e una tesi MIT sulla ricostruzione
+del corpo umano da singola immagine RGB con SMPL, modelli morfabili del volto (PCA) e
+Multi-Garment Net~\cite{he2020thesis}. Nessuno di questi metodi è stato eseguito: la
+reference è una sola vista CGI, e i metodi generativi danno al più una mesh statica senza
+rig facciale. Per lo stesso motivo TRELLIS.2/ComfyUI non è stato adottato (richiede una
+GPU NVIDIA da 24~GB o $\geq$24~GB di memoria unificata, D41). Gli avatar neurali a singola
+immagine elencati nelle specifiche (OMEGA-Avatar, FHAvatar, LAM, FateAvatar; \file{docs/06_FULL_HEAD_3D_GATE.md})
+richiedono CUDA e sono stati scartati per l'hardware (D33).
+
+\subsection{Digital human commerciali e asset di riferimento}
+Sono stati consultati, come riferimenti di qualità e di costo e \emph{non} come asset
+usati: Epic MetaHuman (requisiti hardware~\cite{epic_mh_hw}, animazione guidata
+dall'audio~\cite{epic_mh_audio}, requisiti di sviluppo su macOS~\cite{epic_ue_macos}),
+che secondo Epic richiede 32~GB di RAM e quindi non gira su questo M1 (D78);
+Hyper3D Rodin/ChatAvatar~\cite{hyper3d,hyper3d_pricing,hyper3d_chatavatar}, servizio cloud a
+pagamento, non usato; personaggi rigged a pagamento o di terzi su
+Renderpeople~\cite{renderpeople,renderpeople_beatrice}, CGTrader~\cite{cgtrader_woman},
+TurboSquid~\cite{turbosquid_2259538} (un modello Character Creator 4.4 + ZBrush,
+47k poligoni, render Iray, citato solo come esempio di pipeline e densità di dettaglio),
+la galleria Sketchfab \enquote{realistic}~\cite{sketchfab_realistic} e una raccolta di
+render realistici su Pinterest/webneel~\cite{pinterest_webneel}. Higgsfield è stato
+provato con autorizzazione esplicita (D58) ma il piano gratuito non permetteva nessuno dei
+lavori richiesti.
+
+\subsection{Sintesi vocale e intelligibilità}
+La voce del companion è sintetica: Kokoro-82M~\cite{kokoro} (Apache-2.0), con il grafo
+ONNX modificato per esporre le durate dei fonemi, e OmniVoice~\cite{omnivoice} (pesi
+CC-BY-NC), il motore predefinito di VoiceStudio~\cite{voicestudio}, eseguito tramite
+mlx-audio~\cite{mlxaudio} senza installare l'app VoiceStudio (D49). L'intelligibilità
+della voce narrante è misurata con Whisper large-v3-turbo~\cite{whisper} come oracolo
+ASR (D72).
+
+\subsection{Produzione matematica, verifica e apprendimento}
+Per B02 si usano Manim Community~\cite{manim} e SymPy~\cite{sympy}; per gli oracoli di
+B01 NumPy~\cite{numpy}. La ricerca nelle fonti usa BM25~\cite{robertson2009bm25}.
+L'integrazione con Claude usa l'estensione MCP Apps del Model Context
+Protocol~\cite{mcpapps}. Il dossier di specifica (\file{docs/00_DOSSIER_STORICO.md},
+\file{research/LEARNREEL_EVIDENCE_STORICA.md}) cita letteratura su apprendimento con
+video, animazione, curiosità e regia, ad esempio
+\cite{tversky2002animation,berney2016animation,szpunar2013interpolated,guo2014mooc,gruber2014curiosity,magliano2011continuity,brame2016video,sailer2020gamification,pueyo2024cinempc};
+queste fonti hanno informato i requisiti (domanda di previsione, silenzio protetto,
+esercizio di trasferimento) ma \emph{non} sono state riverificate in questa fase e
+nessun effetto di apprendimento è stato misurato (§\ref{sec:limiti}).

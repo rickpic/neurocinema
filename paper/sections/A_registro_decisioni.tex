@@ -1,0 +1,68 @@
+\section{Sintesi del registro delle decisioni}
+\label{app:decisioni}
+
+Fonte: \file{DECISIONS.md}. D01--D19 sono nel dossier storico
+(\file{docs/00_DOSSIER_STORICO.md}) e P01--P14 in \file{docs/01_PRODUCT.md}; qui si riassumono
+D20--D80. \enquote{Stato} come nel file: le decisioni della Fase 0 sono proposte di Claude
+con stato \emph{assumed} salvo conferma esplicita di Riccardo, riportata tra virgolette
+quando citata nel registro.
+
+{\small
+\begin{longtable}{@{}p{1.1cm}p{1.6cm}p{12.2cm}@{}}
+\toprule
+ID & Data & Sintesi \\
+\midrule\endfirsthead
+\toprule ID & Data & Sintesi \\ \midrule\endhead
+\bottomrule\endfoot
+D20--D27 & handoff & handoff a Claude; pacchetto modulare; pipeline locale prima; separare codec/timeline/DSP/render; gate scientifici, artistici e audio indipendenti; runtime/costi aperti; TRIBE differito; documentazione senza limiti arbitrari. \\
+D28--D32 & handoff & trasferire il metodo di Gabriele anche ad account senza memoria; gate cross-domain; Riccardo destinatario; distinguere attribuzioni documentate, ipotesi, proposte. \\
+D33 & 23/12 & base del volto ICT-FaceKit (MIT) con fit MediaPipe; avatar neurali scartati per mancanza di CUDA. \\
+D34 & 23/12 & runtime three.js/WebGL con shader propri (SSS, Kajiya--Kay); esportabile in GLB. \\
+D35 & 23/12 & voce Kokoro-82M \texttt{im\_nicola}, non clonata; grafo ONNX modificato per le durate. \\
+D36 & 23/12 & lip-sync a dominanza, chiusura bilabiale sulla mesh, oracolo acustico indipendente. \\
+D37 & 23/12 & Higgsfield non adottato (crediti, upload della reference). \\
+D38 & 23/12 & LivePortrait solo benchmark: 126$\times$ più lento del tempo reale, 2D. \\
+D39 & 23/12 & capelli: groom procedurale a ringlet. \\
+D40 & 24/12 & Blender 5.2.6 LTS come strumento di authoring della camicia. \\
+D41 & 24/12 & TRELLIS.2/ComfyUI non adottato (24~GB GPU o memoria; upload non autorizzato; mesh statica). \\
+D42 & 24/12 & capelli v3: nucleo più fili fini vincolati dal contorno. \\
+D43 & 24/12 & delighting SH; taratura su patch e landmark; misure non equivalenti a somiglianza. \\
+D44 & 24/12 & export GLB unico, validato Khronos, reimportato in Blender e visore standard. \\
+D45 & 24/12 & server MCP stdio con MCP Apps; regole di provenienza; non provato nel client. \\
+D46 & 24/12 & rischio aperto: origine opaca blocca 127.0.0.1; ponte solo testo; proposta \texttt{resources/read}. \\
+D47 & 24/12 & correzioni dal test del rig: bulbi, limiti dello sguardo, chiusura a contatto. \\
+D48 & 24/12 & allineamento monotono parole fonetiche/scritte in \file{tools/tts.py}. \\
+D49 & 24/12 & voce OmniVoice (motore di VoiceStudio, non l'app), pesi CC-BY-NC; DTW per i tempi; 54~ms. \\
+D50 & 24/12 & connettore registrato in Claude Desktop con consenso (\enquote{Sì, registralo}). \\
+D51 & 24/12 & velocità 1,25: 5,94 sillabe/s. \\
+D52 & 24/12 & visemi v2: mandibola separata, volume, limite di compenetrazione 0,9~mm. \\
+D53 & 24/12 & spike B01 in \file{studio/}; oracolo NumPy 14/14 su 1800 fotogrammi. \\
+D54 & 24/12 & B01 v2 cinematografico, 13 battute, 17/17 su 4877 fotogrammi, 162,6~s. \\
+D55 & 24/12 & validatore JSON Schema senza dipendenze; trovato un errore reale in \file{scene.json}. \\
+D56 & 24/12 & modello di minaccia e app locale; B05 35/35. \\
+D57 & 24/12 & Q08: three.js, Manim, Blender; 7/7 ciascuno; three.js anteprima, Blender master. \\
+D58 & 24/12 & prova Higgsfield con autorizzazione: piano free insufficiente; 6 file caricati, non la reference; revisione manuale. \\
+D59 & 24/12 & companion v2.1: RMS landmark 5,13 $\rightarrow$ 4,46~px. \\
+D60 & 24/12 & voce narrante clonata da Riccardo con consenso (\enquote{È mia, acconsento}). \\
+D61 & 24/12 & ingestion Q06: PDFKit + BM25; 18/18. \\
+D62 & 24/12 & tutor MCP con tre strumenti; 19/19. \\
+D63 & 24/12 & fonti nell'app; B05 47/47. \\
+D64 & 24/12 & modello di apprendimento a regole; B05 59/59. \\
+D65 & 24/12 & B02 Manim + SymPy; 18/18; voce di Riccardo. \\
+D66 & 24/12 & accesso remoto via rete privata HTTPS (proposta, non attiva); B05 65/65. \\
+D67 & 24/12 & repository GitHub privato; esclusioni per dati personali e reference. \\
+D68 & 24/12 & condivisione con il collaboratore (GitHub, Drive). \\
+D69 & 24/12 & \file{tools/sync_share.sh}: commit/push con controllo segreti e copia Drive. \\
+D70 & 24/12 & musica procedurale di B01, solo NumPy. \\
+D71 & 24/12 & cambio password; B05 71/71. \\
+D72 & 25/12 & intelligibilità della voce clonata: WER B01 33,7 $\rightarrow$ circa 6\,\%; B02 37,8 $\rightarrow$ 5,1\,\%. \\
+D73 & 25/12 & B01 e B02 in inglese; oracoli PASS. \\
+D74 & 25/12 & tagli 9:16 IT/EN di B01 e B02; oracoli PASS. \\
+D75 & 26/12 & tutor nella pagina video; schede 20/21; held-out 13/20 FAIL. \\
+D76 & 26/12 & groom v4, camicia, occhi; misure in \file{avatar/evidence/compare/v26/}. \\
+D77 & 26/12 & riesportati GLB (96,7~MB, 0 errori) e video. \\
+D78 & 26/12 & labiale v3; fonti di realismo consultate; MetaHuman 32~GB. \\
+D79 & 26/12 & labiale v4 calibrato sulla cattura locale di Riccardo (consenso \enquote{Sì, autorizzo}). \\
+D80 & 26/12 & \emph{in corso, non ancora registrata}: lookdev/render (sopracciglia a geometria, albedo v2, luce, speculare), vedi §\ref{sec:companion}. \\
+\end{longtable}
+}

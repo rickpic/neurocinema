@@ -1,0 +1,15 @@
+# Render of the companion: derived from Gabriele's CGI reference, kept out of git like avatar/evidence/ (D67).
+figures/mouth_before_after_v4_render.jpg
+# The compiled PDF embeds that render: share it privately, not through the repository.
+main.pdf
+# LaTeX build files
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.log
+*.out
+*.run.xml
+*.toc
+*.fdb_latexmk
+*.fls

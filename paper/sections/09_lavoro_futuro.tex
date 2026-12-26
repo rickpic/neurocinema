@@ -1,0 +1,46 @@
+\section{Lavoro futuro}
+\label{sec:futuro}
+
+In ordine di dipendenza, con il consenso o l'hardware richiesto. Le stime sono ipotesi
+salvo dove indicato.
+
+\begin{enumerate}
+  \item \textbf{Revisione umana} di Gabriele e Riccardo su video, turnaround e scheda: è
+    l'unico modo per chiudere A01, A04, A10, A13, A14 (\file{avatar/PHASE_ZERO_STATUS.md}).
+  \item \textbf{Cattura completa (36 frasi) e labiale per fonema.} Registrare tutte le 36
+    frasi di \file{avatar/web/record.html} (oggi 5), allineare i fonemi con DTW sul TTS e
+    imparare curve di bocca, sopracciglia e testa suono per suono invece di una taratura
+    statistica globale (\file{STATUS.md}, D79). Resta valido il vincolo: solo in locale,
+    solo con il consenso già dato da Riccardo per il proprio volto. Alternativa: Google GNM
+    (729 punti, anche dentro la bocca), che richiede un download da autorizzare
+    (\file{STATUS.md}, D78).
+  \item \textbf{Chiusura di D80} (sopracciglia a geometria, albedo v2, luce e speculare) e
+    registrazione in \file{DECISIONS.md} con misure prima/dopo.
+  \item \textbf{Render offline con Blender Cycles} del companion e delle scene 3D: in Q08
+    è stato provato solo EEVEE; Cycles non è stato provato (\file{research/06_RENDERER_COMPARISON.md}).
+    \ipotesi{Su M1 8~GB i tempi per fotogramma saranno sensibilmente maggiori di EEVEE
+    (3,0~s); va misurato prima di pianificare un master.}
+  \item \textbf{GLB}: riesportazione dopo D80 e validazione Khronos; prova in visori terzi
+    con fili dei capelli più spessi solo nel file (D77).
+  \item \textbf{Unreal Engine / MetaHuman} come confronto di qualità: secondo la
+    documentazione Epic richiede 32~GB di RAM~\cite{epic_mh_hw,epic_ue_macos}, quindi un
+    altro computer; l'animazione guidata dall'audio di MetaHuman~\cite{epic_mh_audio} è
+    un candidato per il lip-sync, non provato.
+  \item \textbf{Hyper3D Rodin/ChatAvatar} o altri servizi cloud a pagamento: solo con
+    consenso esplicito di Riccardo all'upload della reference (e di Gabriele per la sua
+    immagine) e un budget approvato~\cite{hyper3d_pricing,hyper3d_chatavatar}.
+  \item \textbf{Host}: prova nella scheda Chat di Claude Desktop, in una chat non pertinente
+    e con il companion disattivato; se l'host blocca la rete locale, consegnare un pacchetto
+    leggero del personaggio via MCP \texttt{resources/read} (D46); ripiego immediato su
+    Kokoro per ridurre i 90~s di attesa.
+  \item \textbf{Tutor}: un modello linguistico vero (locale con consenso al download, o
+    Claude via MCP) per le domande fuori dalle schede; ripetere il test held-out con domande
+    di persone reali.
+  \item \textbf{Voce narrante}: registrazione pulita del riferimento secondo
+    \file{studio/VOICE_REF_SCRIPT.md} per correggere il timbro da memo vocale.
+  \item \textbf{Prodotto}: coda di render, memoria del tutor, export e backup; una libreria
+    di autenticazione mantenuta (per esempio Argon2id) prima dell'uso reale
+    (\file{research/05_THREAT_MODEL.md}); SceneSpec v0.2 (D55); B01 battuta 3 animata.
+  \item \textbf{Valutazione didattica}: un primo test con studenti, con ipotesi e misure
+    fissate prima; oggi nessun effetto di apprendimento è misurato.
+\end{enumerate}

@@ -1,0 +1,249 @@
+\section{Architettura del sistema}
+\label{sec:arch}
+
+\subsection{Panoramica}
+Il repository è organizzato per responsabilità (\file{README.md}):
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}lYY@{}}
+\toprule
+Cartella & Contenuto & Verifica principale \\
+\midrule
+\file{avatar/} & companion 3D (three.js + rig ICT, 53 morph, lip-sync, voce), server MCP con scheda inline & rig, sincronia A/V, landmark vs reference \\
+\file{studio/slices/b01/} & B01 \enquote{determinante negativo}: three.js (anteprima, strato 2D, interattivo) + Blender (3D finale) & oracolo NumPy, 17 controlli \\
+\file{studio/slices/b02/} & B02 \enquote{integrazione per parti ciclica}: Manim + SymPy & oracolo SymPy, 18 controlli \\
+\file{studio/q08/} & confronto dei renderer sulla stessa inquadratura & oracolo comune con controllo dei pixel \\
+\file{app/} & app locale: account isolati, libreria, fonti, esercizi, tutor & \file{app/test/b05.mjs} (81 test) \\
+\file{ingest/} & lettura di PDF e LaTeX con pagina e passo & \file{ingest/test_q06.py} (18) \\
+\file{tutor/} & tutor MCP e schede verificate per la pagina video & \file{tutor/test_tutor.mjs} (19), \file{tutor/test_cards.mjs} (21) \\
+\file{schemas/}, \file{tools/} & SceneSpec JSON Schema, validatore, ASR, sincronizzazione & \file{tools/validate_schema.mjs} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Tutti i server ascoltano solo su \texttt{127.0.0.1}: companion 8377, studio 8378,
+app 8380. Nessun componente chiama API remote a runtime.
+
+\subsection{App locale e account (Q04/Q05, Q02, Q06 web, Q22--Q26)}
+\label{sec:app}
+L'app (\file{app/server.mjs}, Node 24, nessuna dipendenza npm) implementa la
+configurazione \enquote{A} di \file{docs/02_ARCHITECTURE.md}: CLI, cartelle e un viewer
+autenticato (D56). Il modello di minaccia è in \file{research/05_THREAT_MODEL.md}. Controlli:
+cartella dei media ricavata dalla sessione e mai dall'URL; ID opachi da 128 bit; 404
+uniforme anche per oggetti di altri account; nomi di file fissi (nessun path
+dall'utente); cookie \texttt{SameSite=Strict} più header CSRF legato alla sessione e
+controllo di \texttt{Origin}; rifiuto di \texttt{Host} estranei (DNS rebinding, 421); CSP
+\texttt{default-src 'self'} e \texttt{frame-ancestors 'none'}; password con scrypt
+($N=2^{15}$, $r=8$) e confronto a tempo costante; token di sessione da 256 bit conservati
+come hash; limite di 5 tentativi al minuto; cancellazione verso un cestino per account;
+import con clone APFS.
+Estensioni successive: upload di PDF e \texttt{.tex} con coda di ingestion in serie
+(D63); modello di apprendimento a regole con evidenze in sola aggiunta e stati senza
+percentuali (\file{app/lib/learner.mjs}, D64); modalità remota opzionale dietro HTTPS di
+una rete privata (\texttt{APP\_PUBLIC\_ORIGIN}, D66, non attiva); cambio password (D71);
+tutor nella pagina dei video (D75). Il collaboratore lavora tramite un repository GitHub
+privato e una cartella Drive per i materiali esclusi da git (D67--D69).
+
+\subsection{Pipeline video dello studio}
+\label{sec:studio}
+\paragraph{Contratto scena/timeline.} La scena è un dato (\file{schemas/scene_spec.schema.json},
+validato con \file{tools/validate_schema.mjs}, D55) e il renderer è sostituibile: ogni
+renderer legge gli stessi istanti $t$ per fotogramma e scrive un log nello stesso
+formato (vertici, etichetta, vertici proiettati in pixel, verso a schermo), che l'oracolo
+controlla (\file{research/06_RENDERER_COMPARISON.md}).
+
+\paragraph{Confronto dei renderer (Q08, D57).} Su un'inquadratura di B01 (318 fotogrammi,
+1920$\times$1080) three.js 0.188, Manim CE 0.22.1 e Blender 5.2.6 EEVEE superano lo
+stesso oracolo (7/7); i tempi sono circa 22~s, 56~s e 955~s
+(Fig.~\ref{fig:q08}). Proposta adottata: three.js per animatic, anteprima, strato 2D e
+versione interattiva; Blender EEVEE per il master 3D; Manim per B02.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/q08_confronto.jpg}
+\caption{Q08: stessa inquadratura di B01 resa da three.js, Manim CE e Blender EEVEE con
+una timeline condivisa (\file{studio/evidence/q08/q08_confronto.jpg}).}
+\label{fig:q08}
+\end{figure}
+
+\paragraph{B01 --- determinante negativo (D53, D54, D72--D74).} La deformazione
+$A(t)$ porta il quadrato unitario da $\det A(0)=1$ a $\det A(1)=-2$ passando per
+$\det A(1/2)=0$ (rango 1); il racconto in 13 battute include un hook con risposta nello
+stesso video, una domanda di previsione seguita da 2,6~s di silenzio, la spiegazione
+del perché lo zero è obbligatorio (continuità del determinante), il confronto con la
+rotazione ($\det R(\theta)=1$) e un esercizio su $B=\begin{psmallmatrix}1&2\\2&1\end{psmallmatrix}$
+(\file{studio/evidence/b01/README.md}). L'orientamento è reso fisicamente: la faccia
+posteriore della lastra appare se e solo se $\det<0$, con la camera sempre sopra il piano.
+Il master compone uno strato 2D catturato da three.js con lo strato 3D di Blender alla
+stessa camera. La sonificazione mappa $|\det|$ sul volume di un pad (silenzio esatto al
+collasso). La musica è sintetizzata proceduralmente con solo NumPy (D70).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/b01_contact_sheet.jpg}
+\caption{B01, contact sheet della versione italiana 16:9
+(\file{studio/evidence/b01/contact_sheet.jpg}).}
+\label{fig:b01}
+\end{figure}
+
+\paragraph{B02 --- integrazione per parti ciclica (D65).} Una sola fonte
+(\file{studio/slices/b02/steps.py}) definisce sia le formule mostrate sia quelle
+verificate, costruite senza valutazione automatica perché ordine e parentesi didattiche
+restino visibili. Render Manim, verifica SymPy 1.14.0.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/b02_contact_sheet.jpg}
+\caption{B02, contact sheet (\file{studio/evidence/b02/contact_sheet.jpg}).}
+\label{fig:b02}
+\end{figure}
+
+\paragraph{Lingue e formati (D73, D74).} Le versioni inglesi riusano la timeline
+italiana (B01) o rigenerano la scena Manim (B02, \texttt{B02\_LANG=en}). I tagli 9:16
+1080$\times$1920 di B01 riusano i fotogrammi Blender con un ritaglio fisso 1080$\times$780
+da (75,\,150), possibile perché la lastra resta sempre fra $x$ 339--891 e $y$ 303--745 px;
+lo strato 2D è reimpaginato (\texttt{render.html?format=vertical}). B02 verticale è un
+nuovo render Manim (quadro di 8$\times$14,2 unità).
+
+\subsection{Voce e TTS, con vincoli di consenso}
+\label{sec:voce}
+Due voci distinte, con regole diverse:
+\begin{itemize}
+  \item \textbf{Companion \enquote{Gabriele · avatar AI}}: voce \emph{sintetica non clonata}.
+    Kokoro-82M v1.0 (\texttt{im\_nicola}, Apache-2.0) via kokoro-onnx 0.4.7, con il grafo
+    ONNX modificato per esporre le durate dei fonemi (D35); OmniVoice via mlx-audio 0.6.13
+    con \file{mlx-community/OmniVoice-bf16} alla revisione 8fb0b75, voce progettata da
+    attributi (\enquote{male, young adult, low pitch}, seed 7), pesi CC-BY-NC (D49).
+    OmniVoice non espone i tempi fonemici: la timeline di Kokoro sulla stessa frase viene
+    mappata con DTW (MFCC + delta + delta-delta, passo 5~ms). Velocità Kokoro 1,25,
+    circa 5,94 sillabe/s misurate (D51). La voce di Gabriele non è mai stata clonata.
+  \item \textbf{Voce narrante dei video}: clonazione della voce di \emph{Riccardo}, con il
+    suo consenso registrato il 24/12/2026 (\enquote{È mia, acconsento}, D60), tramite
+    OmniVoice \texttt{--ref-audio}; l'opzione rifiuta di partire senza \texttt{--consent} e
+    i metadati di ogni frase registrano il consenso. I file di riferimento restano locali
+    (\file{studio/build/voice_ref/}, escluso da git). Dopo la critica di Riccardo
+    sull'intelligibilità, la sintesi usa anche \texttt{--ref-text}, durata libera e una
+    selezione best-of-3 semi basata sul WER di Whisper (D72).
+\end{itemize}
+
+\subsection{Ingestion delle fonti (Q06)}
+\file{ingest/}: estrazione PDF con PDFKit di macOS via Swift (nessun download) e Python
+standard; frammenti con pagina e intervallo di caratteri; le istruzioni nascoste nel testo
+sono segnalate come dati non fidati; ricerca BM25 per account (D61).
+
+\subsection{Tutor ancorato alla scena (Q27, Q27b)}
+\label{sec:tutor}
+\paragraph{Strumenti MCP (D62).} \file{tutor/mcp.mjs} espone \texttt{scene\_context}
+(stato reale della scena all'istante $t$, con risposta nascosta durante l'esercizio),
+\texttt{simulate\_matrix} (det, area orientata via shoelace, rango, orientamento e punti
+singolari del cammino $(1-s)I+sM$) e \texttt{search\_sources} (fonti dell'account fissato
+da chi avvia il server, non dal modello). Non registrato in alcuna configurazione.
+
+\paragraph{Pannello nella pagina video (D75).} Nessun modello linguistico locale è
+installato (scaricarlo richiede consenso e disco). Le risposte vengono da 23 schede
+IT/EN (\file{tutor/cards.mjs}) i cui numeri sono ricontrollati con NumPy (B01) e SymPy
+(B02), da un calcolo eseguito se la domanda contiene una matrice, o dalle fonti
+dell'account. Il riconoscimento della domanda è a parole chiave. Il tutor si aggancia
+solo agli 8 render registrati per SHA-256 e non rivela la soluzione dell'esercizio prima
+del capitolo \enquote{Soluzione}, salvo richiesta esplicita.
+
+\subsection{Companion 3D \enquote{Gabriele · avatar AI}}
+\label{sec:companion}
+\paragraph{Scelta del percorso.} Fra i percorsi A (mesh 3D riggata locale), B (animazione
+di ritratto 2D) e C (servizio commerciale) di \file{docs/05}, è stato scelto A con
+ICT-FaceKit (commit da5f95a) come base (D33). LivePortrait (B) è stato eseguito come
+benchmark locale e scartato: 885~s per 7~s di video, circa 126 volte più lento del tempo
+reale, e solo 2D frontale (D38). Higgsfield (C) non è stato adottato (D37, D58).
+
+\paragraph{Fit sulla reference.} MediaPipe FaceLandmarker 1.5.0 sulla reference e su un
+render ICT; allineamento di Umeyama più ridge con vincoli $[0,1]$ sui coefficienti,
+prior di simmetria, labbra annotate a mano (\file{avatar/web/fit.html}). Correzioni locali
+di proporzione in \texttt{likeness()} (\file{avatar/web/js/avatar/head.js}) guidate dagli
+stessi landmark (D43, D59).
+
+\paragraph{Texture e delighting.} Proiezione UV dalla reference con visibilità, maschera
+della pelle e pull-push; delighting con irradianza ad armoniche sferiche del 2° ordine,
+per canale e in luce lineare, stimata sulle normali del fit (D43); correzioni a
+separazione di frequenza per occhiaie e attaccatura (\file{avatar/tools/albedo_fix.py}).
+
+\paragraph{Capelli (groom).} Groom procedurale originale: dalla v2 a tubi pieni (scartata,
+\enquote{pasta}) alla v3 a nucleo scuro più circa 18 fili fini come linee GL, vincolati dal
+contorno dei capelli della reference e da un involucro di profondità per settore (D42),
+alla v4 (D76) con 1143 radici invece di 1704, boccoli di raggio 0,85--1,5~cm e 32 fili per
+ciocca (\file{avatar/web/js/avatar/hair.js}). Ombreggiatura Kajiya--Kay e inerzia
+secondaria.
+
+\paragraph{Camicia in Blender.} \file{avatar/tools/blender/build_shirt.py} costruisce
+busto e camicia (volumi anatomici fusi con remesh voxel, drappeggio riportato sul collo
+ICT, collarino e vela ripiegata, V fino al secondo bottone) ed esporta
+\file{build/models/shirt.glb}, poi skinnato sulle ossa del runtime (D40). In D76: pieghe
+di tensione di 1,5--6~mm, bordi rilassati, albedo e sheen ritarati.
+
+\paragraph{Materiali e rendering.} three.js 0.188 con SSS approssimato a wrap per canale,
+micro-normali, Kajiya--Kay per i capelli, tone mapping ACES, luci a tre punti, ombre VSM
+(\file{avatar/web/js/avatar/materials.js}, \file{stage.js}). Occhi con cornea a riflessi,
+ombra della palpebra superiore nel bulbo e ciglia opache (D59, D76).
+
+\paragraph{Lip-sync v1--v4.} Fonemi IPA $\rightarrow$ 15 classi di visemi; coarticolazione
+a dominanza; chiusura bilabiale risolta sulla mesh e /f v/ forzate labiodentali
+(\file{avatar/web/js/avatar/visemes.js}).
+\begin{description}[style=nextline,leftmargin=1.2em]
+  \item[v1 (23--24/12, D36, D47)] Timeline monotona dalle durate del modello; chiusura
+    /p b m/ a contatto (gap 0) dopo il test del rig; bulbi arretrati di 1~mm, sguardo
+    limitato a $\pm0{,}34$~rad orizzontali e $\pm0{,}30$ verticali.
+  \item[v2 (24/12, D52)] Dominanza separata per la mandibola; limite della mandibola nelle
+    bilabiali 0,22; bersagli vocalici +25\,\% circa; apertura modulata dall'inviluppo RMS
+    a 100~Hz ($\pm6$~dB $\rightarrow$ $\pm24$\,\%); compenetrazione delle labbra limitata a
+    0,9~mm (\texttt{closeLimit}).
+  \item[v3 (26/12, D78)] \texttt{jawGain} 0,55 e \texttt{raiseGain} 0,45 dopo la misura di
+    una bocca \enquote{da pupazzo}; testa, sopracciglia, guance, mento e narici seguono il
+    volume; palpebre meno pesanti (0,12 invece di 0,17).
+  \item[v4 (26/12, D79)] Calibrazione statistica su un volto reale (sotto).
+\end{description}
+
+\paragraph{Calibrazione da mocap (D79).} Con il consenso esplicito di Riccardo
+(\enquote{Sì, autorizzo}), è stato registrato sul Mac un video del suo viso mentre legge
+(\file{avatar/web/record.html}, 36 frasi più una parte libera; registrati 44~s: pausa
+iniziale e frasi 1--5). I fotogrammi estratti con ffmpeg sono analizzati con MediaPipe Face
+Landmarker già presente in locale (\file{avatar/web/mocap.html}: 52 blendshape, posa della
+testa, geometria delle labbra), su 27,6~s di parlato. Il companion è misurato con lo
+stesso strumento sul proprio video e confrontato con \file{avatar/tools/mocap_compare.py}.
+Tre tarature provate (A, B, C), scelta C: \texttt{jawGain} 0,6, \texttt{jawGamma} 2,2
+(\texttt{jawRef} 0,35), \texttt{puckerGain} 3, \texttt{funnelGain} 0,25; durante il
+parlato sorriso quasi nullo, testa in moto continuo, sopracciglia dimezzate, circa 15
+battiti al minuto. Video e audio restano in \file{avatar/build/private_capture/}, esclusa
+da git e dalla copia su Drive; nel repository entrano solo statistiche aggregate.
+
+\paragraph{Comportamento.} Macchina a stati (\file{avatar/web/js/avatar/performer.js})
+con idle, listening, thinking, speaking, agreement, disagreement, discovery; battito non
+periodico, saccadi, palpebre che seguono lo sguardo, respiro, cenni prosodici sulle
+sillabe accentate.
+
+\paragraph{Integrazione host (D45, D46, D50).} Server MCP stdio senza dipendenze
+(\file{avatar/mcp/server.mjs}) con estensione MCP Apps: lo strumento
+\texttt{show\_gabriele\_contribution} è collegato a \texttt{ui://gabriele-companion/card.html}.
+Il server applica regole di provenienza: \texttt{documented} richiede un ID esistente
+(G01--G14, P01--P14 o una D confermata dal committente); \texttt{inspired} e
+\texttt{hypothesis} producono avvisi se la formulazione non lo dichiara. Gli asset passano
+solo sotto \texttt{/k/<token>/}, mai la reference. Il connettore è stato registrato in
+Claude Desktop con il consenso di Riccardo (D50), con backup e rollback.
+
+\paragraph{Export GLB (D44, D77).} Il personaggio completo è esportato dal runtime in un
+solo GLB (\file{avatar/web/export.html} $\rightarrow$
+\file{avatar/build/models/gabriele_companion.glb}) con scheletro root $\rightarrow$ neck $\rightarrow$ head $\rightarrow$
+eyeL/eyeR, 53 morph target e una clip di parlato; nel file l'iride procedurale è cotta nei
+colori di vertice e i nuclei dei capelli sono 2,2 volte più spessi perché i visori standard
+disegnano i fili come linee da 1 pixel.
+
+\paragraph{Lookdev e render D80 (in corso).} Al momento della stesura un'altra sessione sta
+lavorando su \file{avatar/} e la decisione D80 non è ancora registrata in
+\file{DECISIONS.md}. Dai commenti marcati \enquote{D80} nel codice risultano: sopracciglia
+come geometria di peli invece che dipinte (\file{avatar/web/js/avatar/brows.js}, con gli
+stessi 53 morph); albedo della pelle v2 che rimuove il riempimento piatto fuori dalla
+proiezione del viso (\file{avatar/tools/skin_texture.py}; report
+\file{avatar/build/tex/skin_albedo_v2_report.json}: frazione di viso 0,299, 24 patch,
+guadagno $[0{,}994;\,1{,}0;\,1{,}0]$, deviazione standard del riempimento da 0,0167 a
+0,0184); luce key più alta, laterale e calda con ombre più morbide (\file{stage.js});
+speculare della pelle con $F_0\approx0{,}028$ (IOR 1,4) e micro-normali a scala 0,10
+(\file{materials.js}); preset di espressione con sorriso e sopracciglia esterne sollevate
+(\file{performer.js}); controllo per il tono della pelle (\file{avatar/tools/skin_tone.py}).
+Nessun risultato di D80 è riportato come misurato in questo rapporto.

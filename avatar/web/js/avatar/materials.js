@@ -58,11 +58,11 @@ export function skinDetailNormal(size = 512) {
 
 export function skinMaterial(albedo, detail, browMap = null) {
   const m = new THREE.MeshPhysicalMaterial({
-    map: albedo, roughness: 0.68, specularIntensity: 0.24, specularColor: new THREE.Color(1, 1, 1),
+    map: albedo, roughness: 0.56, specularIntensity: 0.50, specularColor: new THREE.Color(1, 1, 1), // D80: skin F0 is about 0.028 (IOR 1.4); 0.24/0.68 read as clay
     sheen: 0.10, sheenRoughness: 0.8, sheenColor: new THREE.Color(0.9, 0.55, 0.42),
-    normalMap: detail, normalScale: new THREE.Vector2(0.045, 0.045),
+    normalMap: detail, normalScale: new THREE.Vector2(0.10, 0.10), // D80: pores must break up the highlight
   });
-  m.userData.skinUniforms = { skinWrap: { value: new THREE.Vector3(0.48, 0.26, 0.16) }, skinScatter: { value: 0.6 }, detailRepeat: { value: 48.0 }, browMap: { value: browMap } };
+  m.userData.skinUniforms = { skinWrap: { value: new THREE.Vector3(0.56, 0.30, 0.18) }, skinScatter: { value: 0.7 }, detailRepeat: { value: 48.0 }, browMap: { value: browMap } };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, m.userData.skinUniforms);
     sh.defines = sh.defines || {}; sh.defines.SKIN_SSS = '';
@@ -74,16 +74,16 @@ export function skinMaterial(albedo, detail, browMap = null) {
       .replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace('texture2D( normalMap, vNormalMapUv )', 'texture2D( normalMap, vNormalMapUv * detailRepeat )'))
       // lips (redder, low-melanin) glossier; slight T-zone sheen; roughness varies with albedo
       .replace('#include <map_fragment>', `#include <map_fragment>
-        { float l = dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ); diffuseColor.rgb = diffuseColor.rgb * vec3( 0.75, 0.77, 0.75 ) * ( 1.0 + 0.0 * vLift );
+        { float l = dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ); diffuseColor.rgb = diffuseColor.rgb * vec3( 0.74, 0.86, 0.80 ) * ( 1.0 + 0.0 * vLift );
           { vec3 a0 = max( diffuseColor.rgb, vec3( 1e-4 ) ); float rl = smoothstep( 1.45, 1.22, a0.g / a0.b ) * smoothstep( 3.7, 4.3, a0.r / a0.g ); diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.97, 0.80, 0.83 ), rl ); } // lips: deeper rose (lip mask: low g/b and high r/g in linear albedo; skin g/b ~1.7) // gain measured on pixel-aligned patches vs the reference (evidence/compare/skin_patches.json)
           // eyebrows: dense dark hairs over the baked brow (fine anisotropic grain from the atlas UV)
           float bw = texture2D( browMap, vMapUv ).r;
-          diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.040, 0.023, 0.015 ), smoothstep( 0.08, 0.55, bw ) * 0.70 ); // dark brown, crisper edge (v2 24/12: v1 0.52 linear read as painted/blurred; 0.80 too heavy in the turnaround)
+          diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.040, 0.023, 0.015 ), smoothstep( 0.08, 0.55, bw ) * 0.42 ); // D80: hairs are geometry now, the painted layer is only the skin shadow under them // dark brown, crisper edge (v2 24/12: v1 0.52 linear read as painted/blurred; 0.80 too heavy in the turnaround)
           diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.032, 0.019, 0.012 ), vScalp * 0.88 ); }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         { vec3 a = max( diffuseColor.rgb, vec3( 1e-4 ) ); float red = smoothstep( 1.45, 1.22, a.g / a.b ) * smoothstep( 3.4, 4.2, a.r / a.g ); roughnessFactor = mix( roughnessFactor, 0.36, red * 0.85 ); } // only the lips are glossy`);
   };
-  m.customProgramCacheKey = () => 'skin-sss-v11';
+  m.customProgramCacheKey = () => 'skin-sss-v15';
   return m;
 }
 

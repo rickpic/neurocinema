@@ -38,6 +38,7 @@ try {
     bones.forEach((b, k) => b.quaternion.toArray(quats[k], f * 4)); H.bones.root.position.toArray(rootP, f * 3);
   }
   const tracks = [new THREE.NumberKeyframeTrack(`${mesh.name}.morphTargetInfluences`, times, morph),
+    ...(ch.brows ? [new THREE.NumberKeyframeTrack(`${ch.brows.name}.morphTargetInfluences`, times, morph)] : []), // D80: the eyebrow hairs carry the same 53 morphs
     ...bones.map((b, k) => new THREE.QuaternionKeyframeTrack(`${b.name}.quaternion`, times, quats[k])),
     new THREE.VectorKeyframeTrack(`${H.bones.root.name}.position`, times, rootP)];
   const clip = new THREE.AnimationClip(`speak_${U}`, -1, tracks);

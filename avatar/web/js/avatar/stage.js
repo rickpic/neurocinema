@@ -19,10 +19,10 @@ export function makeStage(canvas, { transparent = false, shadows = true, pixelRa
   const camera = new THREE.PerspectiveCamera(22, 1, 1, 2000);
   // matched to the reference: soft warm key camera-left and fairly frontal (the jaw side stays lit), generous frontal
   // fill, warm rim back-left, faint cool kicker back-right
-  const key = new THREE.DirectionalLight(0xfff0e0, 2.1); key.position.set(-45, 40, 110);
+  const key = new THREE.DirectionalLight(0xffe9cf, 2.6); key.position.set(-62, 66, 96); // D80: higher and more lateral, warmer (reference: lit left cheek, shadowed chin/neck)
   key.castShadow = shadows; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0002; key.shadow.normalBias = 0.04;
   Object.assign(key.shadow.camera, { left: -30, right: 30, top: 30, bottom: -40, near: 10, far: 300 }); key.shadow.radius = 7; key.shadow.blurSamples = 16;
-  const fill = new THREE.DirectionalLight(0xf0eeff, 1.1); fill.position.set(40, 10, 110);
+  const fill = new THREE.DirectionalLight(0xf0eeff, 0.75); fill.position.set(40, 10, 110);
   const rim = new THREE.DirectionalLight(0xffc896, 1.5); rim.position.set(-80, 60, -90);
   const kick = new THREE.DirectionalLight(0x8aa0ff, 0.6); kick.position.set(90, 30, -70);
   const bounce = new THREE.HemisphereLight(0xa8b0cc, 0x4a3a30, 0.55);

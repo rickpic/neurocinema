@@ -267,3 +267,9 @@ Digital human realmente 3D, CGI stilizzato quasi realistico, dettagli anatomici/
   - **Correzione di D67:** `rickpic/neurocinema` è pubblico dalla creazione (24/12 20:40, evento PublicEvent), non privato come scritto in D67. L'errore di registrazione è di Claude.
   - **Scelta di Riccardo:** «Lascia pubblico».
   - **Conseguenza:** il pacchetto runtime del companion (fit e texture ricavati dalla reference) NON va in una release del repository finché Riccardo non autorizza esplicitamente la pubblicazione pubblica di quei materiali. Restano esclusi da git reference, render, registrazioni e dati dell'app.
+- D84 (26/12, Riccardo: «Release pubblica», dopo aver scelto di lasciare pubblico il repository) Pacchetto runtime del companion pubblicato.
+  - **Release pubblica:** https://github.com/rickpic/neurocinema/releases/tag/companion-runtime-v1.1.0, file `companion-runtime-1.1.0.tar.gz` (28.286.356 byte, SHA-256 `aa67ec98…7dc1`).
+  - **Contenuto:** buffer ICT-FaceKit (MIT); fit e texture ricavati dalla reference CGI; camicia; nota di licenza.
+  - **Verifica:** il pacchetto riscaricato coincide con l'impronta.
+  - **Installazione:** `tools/companion_setup.sh` ora usa `curl` più il controllo SHA-256 (niente `gh`).
+  - **Non pubblicati:** reference, render, video, registrazione di Riccardo, voce Kokoro.

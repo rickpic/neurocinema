@@ -112,3 +112,7 @@ Capelli v4 (boccoli più grandi e raccolti, colore più scuro), camicia con pieg
 - Apertura della bocca ridotta: mediana del varco labiale da 1,31 a 0,74 cm, massimo da 3,11 a 1,60 cm. Chiusure bilabiali e oracolo A/V invariati (mediana 35 ms su 22 chiusure).
 - Mimica legata al volume: testa, sopracciglia, guance, mento e narici. Palpebre meno pesanti mentre parla.
 - Rifatti i video parlati, il video degli stati e il GLB. Confronto in `evidence/lipsync/mouth_before_after_v3.png`.
+
+## Labiale v4 del 26/12 (D79)
+- Calibrato con MediaPipe sulla registrazione di Riccardo (solo in locale): il varco labiale p10/50/90 passa da 0,021/0,119/0,174 a 0,010/0,041/0,123, contro 0,011/0,037/0,121 del parlante reale. Deviazione della testa mentre parla 2,0°/1,4° (reale 2,1°/1,6°).
+- Oracolo A/V: mediana 37,5 ms (pass). Rifatti video parlati, video degli stati e GLB. Confronto in `evidence/lipsync/mouth_before_after_v4.png`.

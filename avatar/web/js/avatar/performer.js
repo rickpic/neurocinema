@@ -9,7 +9,7 @@ const FACE = {
   idle: { mouthSmile_L: 0.10, mouthSmile_R: 0.13, browInnerUp_L: 0.06, browInnerUp_R: 0.08 },
   listening: { mouthSmile_L: 0.16, mouthSmile_R: 0.20, browInnerUp_L: 0.16, browInnerUp_R: 0.18, browOuterUp_L: 0.10, eyeWide_L: 0.06, eyeWide_R: 0.06 },
   thinking: { browDown_L: 0.32, browDown_R: 0.10, browInnerUp_R: 0.22, mouthPress_L: 0.22, mouthPress_R: 0.16, mouthLeft: 0.10, eyeSquint_L: 0.20, eyeSquint_R: 0.12, cheekSquint_L: 0.1 },
-  speaking: { mouthSmile_L: 0.10, mouthSmile_R: 0.12, browInnerUp_L: 0.10, browInnerUp_R: 0.12 },
+  speaking: { mouthSmile_L: 0.02, mouthSmile_R: 0.03, browInnerUp_L: 0.10, browInnerUp_R: 0.12 }, // D79: a real speaker barely smiles while talking (MediaPipe on Riccardo's capture: 0.00)
   agreement: { mouthSmile_L: 0.34, mouthSmile_R: 0.38, cheekSquint_L: 0.22, cheekSquint_R: 0.25, eyeSquint_L: 0.16, eyeSquint_R: 0.18, browInnerUp_L: 0.12 },
   disagreement: { browDown_L: 0.42, browDown_R: 0.36, mouthFrown_L: 0.22, mouthFrown_R: 0.18, mouthPress_L: 0.28, mouthPress_R: 0.25, mouthShrugLower: 0.22, noseSneer_L: 0.08 },
   discovery: { browInnerUp_L: 0.60, browInnerUp_R: 0.64, browOuterUp_L: 0.62, browOuterUp_R: 0.55, eyeWide_L: 0.40, eyeWide_R: 0.38, mouthSmile_L: 0.30, mouthSmile_R: 0.34, jawOpen: 0.08 },
@@ -71,7 +71,7 @@ export class Performer {
 
     // blink: 2.5-5.5 s, more frequent while speaking, occasional double blink
     const B = this.blink; B.next -= dt;
-    if (B.next <= 0 && B.t < 0) { B.t = 0; B.dbl = this.rand() < 0.15; B.next = (this.speech ? 2.2 : 3.2) + this.rand() * 2.8; }
+    if (B.next <= 0 && B.t < 0) { B.t = 0; B.dbl = this.rand() < 0.15; B.next = (this.speech ? 3.0 : 3.2) + this.rand() * 2.8; /* D79: about 15 blinks/min while speaking, as measured */ }
     let blink = 0;
     if (B.t >= 0) { B.t += dt; const x = B.t; blink = x < 0.07 ? x / 0.07 : x < 0.2 ? 1 - (x - 0.07) / 0.13 : 0; blink = Math.max(0, Math.min(1, blink)); if (x > 0.2) { if (B.dbl) { B.dbl = false; B.t = 0.0; } else B.t = -1; } }
 
@@ -100,7 +100,11 @@ export class Performer {
         let a = 0, k2 = 0; for (let i = Math.max(0, Math.floor((speechT - 0.12) / eh)); i <= Math.min(env.length - 1, Math.floor((speechT + 0.02) / eh)); i++) { a += env[i]; k2++; }
         loud = k2 ? Math.max(-1, Math.min(1, (a / k2 - this.speech.med) / 9)) : 0; }
       this.loudS = smooth(this.loudS || 0, loud, 6, dt);
-      pitch -= rm * 0.018 * this.loudS; yaw += rm * 0.012 * noise1(t * 1.7, 2.9) * Math.abs(this.loudS); }
+      pitch -= rm * 0.018 * this.loudS; yaw += rm * 0.012 * noise1(t * 1.7, 2.9) * Math.abs(this.loudS);
+      // D79: a real speaker's head keeps moving while talking (capture: pitch and roll SD about 2 and 1.6 deg); v3 stayed under 1 deg
+      const sp = this.speechAmt = smooth(this.speechAmt || 0, 1, 3, dt);
+      pitch += rm * sp * 0.07 * noise1(t * 1.6, 5.3); yaw += rm * sp * 0.09 * noise1(t * 1.3, 8.1); roll += rm * sp * 0.06 * noise1(t * 1.5, 3.3); }
+    else this.speechAmt = smooth(this.speechAmt || 0, 0, 2, dt);
     if (speechT !== null) for (const b of this.beats) { const x = speechT - b.t + 0.05; if (x > 0 && x < 0.6) { const e = Math.sin(Math.PI * x / 0.6) * b.amp; pitch += rm * 0.028 * e; if (b.brow) browBeat = Math.max(browBeat, e); } }
     if (this.state === 'agreement') { const x = this.stateT; pitch += 0.11 * Math.sin(2 * Math.PI * 2.0 * x) * Math.exp(-1.4 * x) * Math.min(1, x * 6) * Math.max(rm, 0.5); }
     if (this.state === 'disagreement') { const x = this.stateT; yaw += 0.14 * Math.sin(2 * Math.PI * 2.4 * x) * Math.exp(-1.2 * x) * Math.min(1, x * 6) * Math.max(rm, 0.5); }
@@ -121,11 +125,11 @@ export class Performer {
     for (const [n, v] of Object.entries(this.face)) w[n] = (w[n] || 0) + v;
     for (const c of CHANNELS) w[c] = (w[c] || 0) + (this.vis[c] || 0);
     if (this.speech) { w.mouthSmile_L = (w.mouthSmile_L || 0) * 0.6; w.mouthSmile_R = (w.mouthSmile_R || 0) * 0.6; }
-    if (this.speech) { const L = Math.max(0, this.loudS || 0); browBeat = Math.max(browBeat, 0.45 * L);
+    if (this.speech) { const L = Math.max(0, this.loudS || 0); browBeat = Math.max(browBeat, 0.15 * L); browBeat *= 0.6; // D79: a real speaker's brows move less (capture SD 0.013)
       // lower lip and chin: the mentalis lifts the chin slightly on closures; the cheeks follow the jaw a little
       const jo = this.vis.jawOpen || 0; w.mouthShrugLower = (w.mouthShrugLower || 0) + 0.12 * (this.vis.mouthClose || 0); w.cheekSquint_L = (w.cheekSquint_L || 0) + 0.06 * jo + 0.05 * L; w.cheekSquint_R = (w.cheekSquint_R || 0) + 0.05 * jo + 0.05 * L;
       w.noseSneer_L = (w.noseSneer_L || 0) + 0.04 * L; w.noseSneer_R = (w.noseSneer_R || 0) + 0.035 * L; }
-    w.browInnerUp_L = (w.browInnerUp_L || 0) + 0.22 * browBeat; w.browInnerUp_R = (w.browInnerUp_R || 0) + 0.24 * browBeat; w.browOuterUp_L = (w.browOuterUp_L || 0) + 0.18 * browBeat;
+    w.browInnerUp_L = (w.browInnerUp_L || 0) + 0.12 * browBeat; w.browInnerUp_R = (w.browInnerUp_R || 0) + 0.13 * browBeat; w.browOuterUp_L = (w.browOuterUp_L || 0) + 0.10 * browBeat; // D79: halved
     // relaxed lids at rest (the fitted ICT neutral reads as wide-eyed against the reference); blinks still close fully
     const lid = (this.speech ? 0.12 : 0.17) + 0.12 * Math.max(0, this.eye.p) * 4 - 0.6 * ((w.eyeWide_L || 0) + (w.eyeWide_R || 0)) / 2;
     w.eyeBlink_L = Math.max(0, lid) + (1 - Math.max(0, lid)) * blink; w.eyeBlink_R = Math.max(0, lid) + (1 - Math.max(0, lid)) * blink * 0.97;

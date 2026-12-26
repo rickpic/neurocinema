@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>Registrazione del movimento del viso (locale)</title>
+<style>
+html,body{margin:0;height:100%;background:#0d0f1c;color:#e9ecf4;font:16px system-ui,-apple-system,sans-serif}
+#wrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;height:100%;padding:16px;box-sizing:border-box}
+video{width:100%;max-height:calc(100vh - 32px);background:#000;border-radius:10px;transform:scaleX(-1);object-fit:contain}
+#side{display:flex;flex-direction:column;gap:12px;overflow:auto}
+#prompt{font-size:26px;line-height:1.35;min-height:150px;background:#151926;border:1px solid #ffffff22;border-radius:10px;padding:16px}
+#meta{color:#9aa3b8;font-size:14px}
+button{font:inherit;padding:10px 14px;border-radius:8px;border:1px solid #ffffff33;background:#1f2638;color:#e9ecf4;cursor:pointer}
+button:disabled{opacity:.4;cursor:default} .rec{background:#7a1f2b} .row{display:flex;gap:8px;flex-wrap:wrap}
+#note{font-size:13px;color:#9aa3b8;line-height:1.45}
+</style></head><body>
+<div id="wrap"><video id="v" autoplay muted playsinline></video>
+<div id="side">
+  <div id="note"><b>Solo sul Mac.</b> Video e audio vengono salvati in <code>avatar/build/private_capture/</code>, esclusa da GitHub e da Drive, e usati solo per ricavare il movimento del viso.<br>
+  Consigli: luce frontale, viso dritto verso la camera a circa 50 cm, voce e ritmo naturali (come in una conversazione). All'inizio resta 3 secondi fermo con la bocca chiusa.</div>
+  <div class="row"><button id="cam">1 · Avvia camera</button><button id="rec" disabled>2 · Registra</button><button id="stop" disabled>Fine e salva</button></div>
+  <div id="prompt">Premi «Avvia camera».</div>
+  <div class="row"><button id="prev" disabled>← Indietro</button><button id="next" disabled>Avanti → (spazio)</button></div>
+  <div id="meta"></div>
+</div></div>
+<script>
+// Phonetically varied Italian sentences: bilabials (p b m), labiodentals (f v), rounded vowels, sibilants, geminates, questions.
+const S = [
+  '(Resta fermo 3 secondi con la bocca chiusa e lo sguardo in camera.)',
+  'Ciao, sono qui per spiegarti come funziona questo progetto.',
+  'Mamma mia, che bella giornata per passeggiare al parco.',
+  'Papà ha comprato il pane, il burro e un po\' di marmellata.',
+  'Il bambino ha bevuto un bicchiere di latte prima di dormire.',
+  'Fammi vedere il video, voglio capire dove sbaglia la bocca.',
+  'Una volta, in Francia, ho visto un fuoco d\'artificio favoloso.',
+  'Ogni ora il sole si sposta un po\' più verso ovest.',
+  'Uno, due, tre: tutti pronti, si comincia subito.',
+  'Le onde del mare rompono contro lo scoglio con un rumore cupo.',
+  'Secondo me la soluzione più semplice è anche la più elegante.',
+  'Sei sicuro? Io farei una prova in più, giusto per scrupolo.',
+  'Scusa, mi passi lo zucchero e un cucchiaino, per favore?',
+  'Gli gnocchi della nonna erano morbidissimi, una meraviglia.',
+  'Quattro gatti grigi giocavano in giardino sotto la pioggia.',
+  'La matematica non è difficile se la guardi dal lato giusto.',
+  'Immagina un drone che segue una persona mentre corre.',
+  'Prima osserviamo il problema, poi proviamo a cambiare punto di vista.',
+  'Ah, adesso ho capito! Era molto più semplice del previsto.',
+  'Hmm, non ne sono convinto. Proviamo a ragionarci insieme.',
+  'Perché il cielo è blu? Per come la luce si diffonde nell\'aria.',
+  'Abbiamo misurato tutto due volte, e il risultato è lo stesso.',
+  'Vorrei un caffè lungo, senza zucchero, con un po\' di latte freddo.',
+  'Il professore ha scritto la formula alla lavagna, lentamente.',
+  'Bravo, ottimo lavoro! Si vede che ci hai messo impegno.',
+  'Riccardo probabilmente Gabriele esplorerebbe anche la robotica.',
+  'Potremmo confrontare un metodo più semplice con un modello predittivo.',
+  'E verificare come cambia il movimento della camera.',
+  'Oggi piove, domani forse esce il sole, vedremo.',
+  'Mi piacerebbe imparare a suonare il pianoforte, prima o poi.',
+  'Buonasera a tutti, benvenuti a questa nuova puntata.',
+  'Allora, ricapitoliamo: tre passaggi, un solo obiettivo.',
+  'Non è magia, è fisica: basta guardare con attenzione.',
+  'Vuoi un esempio? Prendi una palla e lasciala cadere.',
+  'Chiudi gli occhi e prova a immaginare la scena.',
+  'Grazie per l\'attenzione, ci vediamo alla prossima.',
+  '(Ora una frase libera: racconta per venti secondi cosa hai fatto oggi.)',
+  '(Fine. Premi «Fine e salva».)',
+];
+const $ = id => document.getElementById(id); let stream, rec, chunks = [], t0 = 0, i = 0; const marks = [];
+function show() { $('prompt').textContent = S[i]; $('meta').textContent = `Frase ${i + 1} di ${S.length}` + (rec ? ` · registrazione ${((performance.now() - t0) / 1000).toFixed(0)} s` : ''); }
+$('cam').onclick = async () => {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+    $('v').srcObject = stream; $('rec').disabled = false; const s = stream.getVideoTracks()[0].getSettings(); $('prompt').textContent = `Camera pronta (${s.width}×${s.height}, ${s.frameRate} fps). Premi «Registra».`;
+  } catch (e) { $('prompt').textContent = 'Camera non disponibile: ' + e.message; }
+};
+$('rec').onclick = () => {
+  const type = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find(t => MediaRecorder.isTypeSupported(t));
+  rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 6e6, audioBitsPerSecond: 160e3 }); chunks = [];
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data); rec.start(1000); t0 = performance.now(); i = 0; marks.length = 0; marks.push({ i, t: 0, text: S[i] });
+  $('rec').disabled = true; $('rec').classList.add('rec'); $('stop').disabled = $('next').disabled = $('prev').disabled = false; show(); window.__type = type;
+  setInterval(() => rec && rec.state === 'recording' && show(), 1000);
+};
+const go = d => { if (!rec) return; i = Math.max(0, Math.min(S.length - 1, i + d)); marks.push({ i, t: +((performance.now() - t0) / 1000).toFixed(3), text: S[i] }); show(); };
+$('next').onclick = () => go(1); $('prev').onclick = () => go(-1);
+addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'ArrowRight') { e.preventDefault(); go(1); } if (e.code === 'ArrowLeft') go(-1); });
+$('stop').onclick = async () => {
+  $('stop').disabled = true; const dur = (performance.now() - t0) / 1000; await new Promise(r => { rec.onstop = r; rec.stop(); });
+  const blob = new Blob(chunks, { type: rec.mimeType }); const id = 'session_' + new Date().toISOString().replace(/[:.]/g, '-'); const ext = rec.mimeType.includes('mp4') ? 'mp4' : 'webm';
+  $('prompt').textContent = `Salvataggio (${(blob.size / 1e6).toFixed(0)} MB)…`;
+  const r1 = await fetch(`/save?path=build/private_capture/${id}.${ext}`, { method: 'POST', body: blob });
+  const r2 = await fetch(`/save?path=build/private_capture/${id}.json`, { method: 'POST', body: JSON.stringify({ id, mimeType: rec.mimeType, duration: dur, settings: stream.getVideoTracks()[0].getSettings(), marks }, null, 1) });
+  $('prompt').textContent = r1.ok && r2.ok ? `Salvato: ${id} (${dur.toFixed(0)} s). Puoi chiudere la pagina.` : 'Errore nel salvataggio.';
+  stream.getTracks().forEach(t => t.stop()); rec = null; document.title = 'RECORD SAVED';
+};
+</script></body></html>

@@ -69,7 +69,8 @@ try {
   await loadMetas();
   for (const u of Object.keys(metas)) { const o = document.createElement('option'); o.value = u; o.textContent = metas[u].text.slice(0, 38) + '…'; $('utt').appendChild(o); }
   for (const s of STATES) { const o = document.createElement('option'); o.value = s; o.textContent = STATE_IT[s]; $('state').appendChild(o); }
-  let tracks = {}; const getTrack = u => tracks[u] || (tracks[u] = buildTrack(metas[u], lips));
+  const LIPO = Object.fromEntries((q.get('lip') || '').split(',').filter(Boolean).map(kv => { const [k, v] = kv.split(':'); return [k, +v]; })); // tuning: ?lip=jawGain:0.4,puckerGain:2
+  let tracks = {}; const getTrack = u => tracks[u] || (tracks[u] = buildTrack(metas[u], lips, LIPO));
   // audio (opt-in: only after a click)
   let actx = null, gain = null, src = null, t0 = 0, muted = false, playingId = null;
   const buffers = {};

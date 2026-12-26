@@ -105,7 +105,9 @@ export function lipModel(ict, rest) {
 }
 
 // Build a sampled track: {fps, n, ch: {name: Float32Array}, segs}
-export function buildTrack(meta, lips, { fps = 60, lead = 0.04, gain = 1.0, stressGain = 1.15, loudGain = 0.04, closeTarget = 0.0, overlapMax = 0.09, jawGain = 0.55, raiseGain = 0.45 } = {}) {
+export function buildTrack(meta, lips, { fps = 60, lead = 0.04, gain = 1.0, stressGain = 1.15, loudGain = 0.04, closeTarget = 0.0, overlapMax = 0.09, jawGain = 0.6, raiseGain = 0.45, puckerGain = 3.0, funnelGain = 0.25, jawGamma = 2.2, jawRef = 0.35 } = {}) {
+  // v4 (D79): calibrated with MediaPipe on Riccardo's face capture (same measure on both): inner-lip gap / eye distance
+  // p10/50/90 human 0.011/0.037/0.121, companion v3 0.021/0.119/0.174, v4 0.010/0.041/0.123; more lip rounding, less funnel.
   // v3 (26/12): jawGain/raiseGain. At v2 levels the inner lips stayed 1.3 cm apart on median during speech (p90 2.0, max 3.1 cm) and
   // the upper teeth showed on most vowels: a puppet mouth. v3 median 0.8 cm, max about 1.7 cm; bilabial closures unchanged.
   // closeTarget: inner-lip gap at /p b m/ (cm). 0 = contact at the centre pair. It was -0.03 (light compression), but the fitted
@@ -120,7 +122,7 @@ export function buildTrack(meta, lips, { fps = 60, lead = 0.04, gain = 1.0, stre
   const tgt = segs.map(s => {
     const e = expand(VISEMES[s.v]); let g = s.stress ? stressGain : 1;
     if (med !== null && VOWELS.has(s.v)) { const L = level(s); if (L !== null) g *= Math.min(1.25, Math.max(0.75, 1 + loudGain * (L - med))); }
-    for (const k of Object.keys(e)) { if (k === 'jawOpen' || k.startsWith('mouthLowerDown')) e[k] *= g * jawGain; if (k.startsWith('mouthUpperUp')) e[k] *= raiseGain; } return e; });
+    for (const k of Object.keys(e)) { if (k === 'jawOpen' || k.startsWith('mouthLowerDown')) e[k] *= g * jawGain; if (k.startsWith('mouthUpperUp')) e[k] *= raiseGain; if (k === 'mouthPucker') e[k] = Math.min(1, e[k] * puckerGain); if (k === 'mouthFunnel') e[k] *= funnelGain; } return e; });
   for (let f = 0; f < n; f++) {
     const t = f / fps + lead; let den = 1e-3, denJ = 1e-3; const acc = {}; // tiny rest prior keeps silence neutral
     for (let k = 0; k < segs.length; k++) {
@@ -130,6 +132,9 @@ export function buildTrack(meta, lips, { fps = 60, lead = 0.04, gain = 1.0, stre
       for (const [kk, x] of Object.entries(tgt[k])) acc[kk] = (acc[kk] || 0) + (JAW_CH.has(kk) ? DJ : D) * x;
     }
     for (const c of CHANNELS) ch[c][f] = Math.min(1, gain * (acc[c] || 0) / (JAW_CH.has(c) ? denJ : den));
+    // contrast (D79): a real mouth is nearly shut on most consonants and opens fully only on strong vowels; dominance blending
+    // alone leaves it half open. x -> ref * (x / ref)^gamma keeps openings at ref and pulls the small ones down.
+    if (jawGamma !== 1) for (const c of JAW_CH) { const x = ch[c][f]; ch[c][f] = jawRef * Math.pow(Math.max(0, x) / jawRef, jawGamma); }
   }
   // labiodental /f v/: keep the jaw nearly closed so the lower lip can meet the upper incisors
   for (const s of segs) {

@@ -214,3 +214,20 @@ Digital human realmente 3D, CGI stilizzato quasi realistico, dettagli anatomici/
   - **Bug trovato e corretto nel corso del lavoro:** a fine frase il nuovo codice leggeva la frase già chiusa e bloccava la registrazione; nel visore avrebbe dato un errore a ogni fine frase.
   - **Limite:** il labiale resta fatto a regole. Per avvicinarsi al realismo dei video indicati da Riccardo (Digital Domain, Google GNM) serve una cattura del movimento da un volto reale: vedi la proposta in STATUS.
   - **Fonti viste:** due video YouTube indicati da Riccardo (un test di chatbot e una sponsorizzazione di Neural4D) e la pagina ScaleSpot: nessuno tratta l'animazione facciale. Hyper3D ChatAvatar: cloud, a pagamento, quindi non usato. Unreal MetaHuman: secondo Epic richiede 32 GB di RAM, quindi non gira su questo M1 da 8 GB.
+- D79 (26/12, Riccardo: «Sì, autorizzo» a registrare e analizzare sul Mac un video del suo viso mentre legge, solo per ricavarne il movimento) Labiale v4 calibrato su un volto reale.
+  - **Privacy:** video e audio in `avatar/build/private_capture/`, esclusa da git (`.gitignore`) e dalla copia su Drive (`--exclude` in `tools/sync_share.sh`). Nel repo vanno solo statistiche aggregate. Escluso dalla copia anche `avatar/build/.card_token`; la copia già su Drive è stata spostata nel cestino.
+  - **Strumenti nuovi:** `avatar/web/record.html` (registrazione con testo da leggere, 36 frasi più una parte libera), `avatar/web/mocap.html` (MediaPipe Face Landmarker già presente in locale, su fotogrammi estratti con ffmpeg: 52 blendshape, posa della testa, geometria delle labbra), `avatar/tools/mocap_compare.py` (statistiche durante il parlato), parametro `?lip=` di `companion.html` per la taratura.
+  - **Dati:** registrazione di 44 s (pausa iniziale e frasi 1–5); 27,6 s di parlato analizzati. Il companion è misurato con lo stesso strumento sul proprio video.
+  - **Taratura** (tre prove A, B, C; scelta C): `jawGain` 0,6, curva di contrasto `jawGamma` 2,2 (`jawRef` 0,35), `puckerGain` 3, `funnelGain` 0,25. Mentre parla: sorriso quasi nullo, movimento della testa continuo, sopracciglia dimezzate, circa 15 battiti al minuto.
+  - **Risultati, umano → companion:**
+    - varco labiale/distanza occhi p10/50/90: umano 0,011/0,037/0,121; v3 0,021/0,119/0,174; v4 0,010/0,041/0,123.
+    - pucker p90: umano 0,58; v3 0,10; v4 0,34.
+    - funnel p90: umano 0,04; v3 0,13; v4 0,08.
+    - sorriso: umano 0,00; v3 0,12; v4 0,05.
+    - deviazione della testa (beccheggio/rollio): umano 2,1°/1,6°; v3 0,8°/0,2°; v4 2,0°/1,4°. Lo yaw umano (8,8°) non è usato, perché Riccardo leggeva un testo a lato.
+  - **Controlli:** oracolo A/V mediana 37,5 ms, massimo 117,5 ms su 22 chiusure (soglia 80 ms, pass); varco massimo alle bilabiali 0,11 mm. Gesti degli stati invariati. GLB 0 errori. Prima/dopo in `avatar/evidence/lipsync/mouth_before_after_v4.png`.
+  - **Limiti:**
+    - È una taratura statistica su circa 30 s di un solo parlante che legge, non un labiale imparato suono per suono: per quello servono la registrazione completa e l'allineamento dei fonemi (non ancora fatto).
+    - La variabilità delle sopracciglia misurata sul companion resta 0,044 contro 0,013 e non scende riducendo i comandi: probabilmente è rumore di misura sulle sopracciglia «dipinte».
+    - Velocità del labbro p90 1,19 contro 0,77.
+    - Su 12 s il conteggio dei battiti non è affidabile.

@@ -34,7 +34,7 @@ if command -v rclone >/dev/null && rclone listremotes 2>/dev/null | grep -qx 'gd
   DEST="gdrive:NeuroCinema — materiali privati/cartelle"
   for p in assets avatar/build avatar/evidence studio/evidence studio/build/voice_ref studio/build/b01/speech studio/build/b02/speech; do
     [ -e "$p" ] || continue
-    rclone sync "$p" "$DEST/$p" --exclude ".DS_Store" --drive-chunk-size 64M --transfers 2 2>&1 | grep -v "shared Google Drive client_id" | grep -v '^\s*$'
+    rclone sync "$p" "$DEST/$p" --exclude ".DS_Store" --exclude "private_capture/**" --exclude ".card_token" --drive-chunk-size 64M --transfers 2 2>&1 | grep -v "shared Google Drive client_id" | grep -v '^\s*$'
   done
   echo "drive: mirrored"
 else

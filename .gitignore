@@ -22,3 +22,6 @@ __pycache__/
 *.pyc
 .DS_Store
 .claude/settings.local.json
+
+# Riccardo face-capture (D79): raw video/audio of his face, local only
+avatar/build/private_capture/

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>Gabriele · avatar AI — face motion extraction (local)</title>
+<style>html,body{margin:0;background:#0d0f1c;color:#cde;font:12px monospace} video{width:480px} #log{white-space:pre;padding:8px}</style></head>
+<body><div id="log"></div>
+<script type="module">
+// Offline face-motion extraction from a local video (D79): MediaPipe FaceLandmarker (Apache-2.0, model already in build/models)
+// per frame -> 52 ARKit-named blendshape scores, head pose (from the facial transformation matrix) and inner-lip geometry.
+// ?frames=/build/private_capture/<id>_frames/&n=<count>&out=build/private_capture/<id>_mocap.json&fps=30
+// frames are JPEGs extracted by ffmpeg (f00001.jpg ...): deterministic, and independent of video decoding in a background tab
+import { FaceLandmarker, FilesetResolver } from '/node_modules/@mediapipe/tasks-vision/vision_bundle.mjs';
+const log = t => document.getElementById('log').textContent += t + '\n';
+const q = new URLSearchParams(location.search), SRC = q.get('frames'), OUT = q.get('out'), FPS = +(q.get('fps') || 30), N = +q.get('n');
+try {
+  const fileset = await FilesetResolver.forVisionTasks('/node_modules/@mediapipe/tasks-vision/wasm');
+  const fl = await FaceLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath: '/build/models/face_landmarker.task', delegate: 'CPU' },
+    runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: true, outputFacialTransformationMatrixes: true });
+  let W = 0, Hh = 0; log(`${SRC}: ${N} frames`);
+  let names = null; const bs = [], pose = [], lip = [], ok = [];
+  const d = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * Hh / W, a.z - b.z);
+  for (let f = 0; f < N; f++) {
+    const img = await createImageBitmap(await (await fetch(`${SRC}f${String(f + 1).padStart(5, '0')}.jpg`)).blob()); W = img.width; Hh = img.height;
+    const res = fl.detectForVideo(img, Math.round(1000 * f / FPS)); img.close();
+    if (!res.faceBlendshapes?.length) { ok.push(0); bs.push(null); pose.push(null); lip.push(null); continue; }
+    const cats = res.faceBlendshapes[0].categories; if (!names) names = cats.map(c => c.categoryName);
+    bs.push(cats.map(c => +c.score.toFixed(4)));
+    const m = res.facialTransformationMatrixes[0].data; // column-major 4x4
+    const pitch = Math.atan2(-m[9], m[10]), yaw = Math.asin(Math.max(-1, Math.min(1, m[8]))), roll = Math.atan2(-m[4], m[0]);
+    pose.push([pitch, yaw, roll, m[12], m[13], m[14]].map(x => +x.toFixed(4)));
+    const L = res.faceLandmarks[0], eye = d(L[33], L[263]);
+    lip.push([d(L[13], L[14]) / eye, d(L[78], L[308]) / eye].map(x => +x.toFixed(4))); ok.push(1);
+    if (f % 300 === 0) { log(`frame ${f}/${N}`); document.title = `MOCAP ${f}/${N}`; }
+  }
+  const out = { src: SRC, fps: FPS, n: N, width: W, height: Hh, model: 'MediaPipe FaceLandmarker (build/models/face_landmarker.task)',
+    names, blendshapes: bs, pose, poseNote: 'pitch, yaw, roll (rad) + translation (cm) from the facial transformation matrix', lip, lipNote: 'inner-lip gap and mouth width, divided by the outer eye-corner distance', detected: ok };
+  const r = await fetch(`/save?path=${OUT}`, { method: 'POST', body: JSON.stringify(out) }); log(await r.text());
+  log(`detected ${ok.reduce((a, b) => a + b, 0)}/${N}`); document.title = 'MOCAP DONE';
+} catch (e) { log('ERROR ' + e.stack); document.title = 'MOCAP ERROR'; }
+</script></body></html>

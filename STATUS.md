@@ -69,3 +69,4 @@ Gate locale non superato: A01 e A14 sono FAIL provvisori per fedeltà artistica;
   - Occhi: tolti i puntini chiari fra le ciglia (era la sclera), ombra della palpebra superiore.
   - Misure e prima/dopo in `avatar/evidence/compare/v26/`; le prestazioni non cambiano.
   - Restano: capelli ancora un po' chiari, frangia compatta, colletto aperto, pelle arancione, sopracciglia; GLB e video da riesportare; timbro della voce (registrazione pulita di Riccardo).
+- 26/12 (D77): GLB e video del companion riesportati con capelli, camicia e occhi nuovi. GLB valido (0 errori), reimportato in Blender e nel visore standard; nel file i nuclei dei capelli sono più spessi perché i visori standard disegnano i fili come linee sottili. Quattro video rifatti. Restano i difetti estetici di D76 e il timbro della voce.

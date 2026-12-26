@@ -67,7 +67,7 @@ function silhouetteTest(fit, sil, rest, upto) {
   };
 }
 
-export function buildHair(ict, rest, { density = 1.0, seed = 7, strands = 18, perTurn = 16, fit = null, silhouette = null } = {}) {
+export function buildHair(ict, rest, { density = 1.0, seed = 7, strands = 18, perTurn = 16, fit = null, silhouette = null, coreScale = 1 } = {}) { // coreScale > 1 only for the portable GLB, where fine strands become 1-px lines
   const Rg = ict.manifest.ranges, oi = ict.origIndex, idx = ict.index;
   const rHead = radiusMap(rest, Rg.headNeck[1]);
   const outside = silhouetteTest(fit, silhouette, rest, Rg.headNeck[1]);
@@ -159,7 +159,7 @@ export function buildHair(ict, rest, { density = 1.0, seed = 7, strands = 18, pe
     const occAt = (q) => Math.min(1, 0.22 + 0.78 * Math.min(1, Math.max(0, height(q) / 3.4)));
     // core tube (dark body, thin)
     const base = pos.length / 3;
-    for (let i = 0; i < nPts; i++) { const s = i / (nPts - 1); const { T, N, B } = Fr[i]; const rad = 0.11 * (1 - 0.5 * s) * (s < 0.04 ? 0.6 + s * 10 : 1); const occ = occAt(path[i]);
+    for (let i = 0; i < nPts; i++) { const s = i / (nPts - 1); const { T, N, B } = Fr[i]; const rad = 0.11 * coreScale * (1 - 0.5 * s) * (s < 0.04 ? 0.6 + s * 10 : 1); const occ = occAt(path[i]);
       for (let k = 0; k < RADIAL; k++) { const th = k / RADIAL * Math.PI * 2; const nn = N.clone().multiplyScalar(Math.cos(th)).add(B.clone().multiplyScalar(Math.sin(th))); const q = path[i].clone().add(nn.clone().multiplyScalar(rad));
         pos.push(q.x, q.y, q.z); nor.push(nn.x, nn.y, nn.z); tan.push(T.x, T.y, T.z); uvs.push(s * L * 2, k / RADIAL); hs.push(s); ao.push(occ * 0.75 * loop[i]); lid.push(lockId); } }
     for (let i = 0; i < nPts - 1; i++) for (let k = 0; k < RADIAL; k++) { const a0 = base + i * RADIAL + k, a1 = base + i * RADIAL + (k + 1) % RADIAL; index.push(a0, a0 + RADIAL, a1, a1, a0 + RADIAL, a1 + RADIAL); }

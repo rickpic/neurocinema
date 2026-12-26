@@ -17,7 +17,8 @@ const log = t => { document.getElementById('log').textContent += t + '\n'; conso
 const q = new URLSearchParams(location.search);
 const U = q.get('u') || 'test_ai', OUT = q.get('out') || 'build/models/gabriele_companion.glb', FPS = 30, STRANDS = !q.has('nostrands');
 try {
-  const ch = await loadCharacter(); const H = ch.head, mesh = H.mesh, mi = mesh.morphTargetInfluences;
+  const CORE = +(new URLSearchParams(location.search).get('core') || 2.2); // thicker hair cores in the file: viewers draw the fine strands as 1-px lines
+  const ch = await loadCharacter({ hairCoreScale: CORE }); const H = ch.head, mesh = H.mesh, mi = mesh.morphTargetInfluences;
   log(`character built in ${ch.stats.buildMs} ms`);
   // --- animation clip: run the real performer offline on the utterance timeline (deterministic RNG)
   let seed = 4242; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -87,7 +88,7 @@ try {
   log(`GLB ${(glb.byteLength / 1048576).toFixed(1)} MB in ${Math.round(performance.now() - t0)} ms`);
   const r = await fetch(`/save?path=${OUT}`, { method: 'POST', body: glb }); log(await r.text());
   // a small manifest for the report
-  const info = { file: OUT, bytes: glb.byteLength, clip: { name: clip.name, frames: N, fps: FPS, duration: clip.duration }, stats: ch.stats,
+  const info = { file: OUT, bytes: glb.byteLength, hairCoreScale: CORE, clip: { name: clip.name, frames: N, fps: FPS, duration: clip.duration }, stats: ch.stats,
     morphNames: Object.keys(H.morphIndex), bones: ['root', 'neck', 'head', 'eyeL', 'eyeR'].map(k => H.bones[k].name), strands: STRANDS };
   await fetch(`/save?path=${OUT.replace(/\.glb$/, '_info.json')}`, { method: 'POST', body: JSON.stringify(info, null, 1) });
   document.title = 'EXPORT DONE'; log('done');

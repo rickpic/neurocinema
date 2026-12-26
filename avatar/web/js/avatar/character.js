@@ -6,7 +6,7 @@ import { buildHair } from './hair.js';
 import { loadShirt } from './body.js';
 import { buildEarrings, findLobes } from './jewelry.js';
 
-export async function loadCharacter({ base = '', hairDensity = 1.0, strands = 32, perTurn = 16 } = {}) {
+export async function loadCharacter({ base = '', hairDensity = 1.0, strands = 32, perTurn = 16, hairCoreScale = 1 } = {}) {
   const t0 = performance.now();
   const ict = await loadICT(base + '/build/ict/', { identity: true });
   const fit = await (await fetch(base + '/build/fit/fit.json')).json();
@@ -17,7 +17,7 @@ export async function loadCharacter({ base = '', hairDensity = 1.0, strands = 32
   const root = new THREE.Group(); root.name = 'GabrieleCompanion';
   root.add(H.mesh);
   const toHead = new THREE.Group(); toHead.position.set(-H.joints.head[0], -H.joints.head[1], -H.joints.head[2]); H.bones.head.add(toHead);
-  const hair = buildHair(ict, H.rest, { density: hairDensity, strands, perTurn, fit, silhouette }); toHead.add(hair);
+  const hair = buildHair(ict, H.rest, { density: hairDensity, strands, perTurn, fit, silhouette, coreScale: hairCoreScale }); toHead.add(hair);
   const lobes = findLobes(H.rest, ict); const ear = buildEarrings(lobes); toHead.add(ear);
   // shirt + collar (Blender-authored GLB) bound to the same skeleton; buttons ride on the root bone
   const sh = await loadShirt(base, H.mesh.skeleton, H.mesh.bindMatrix); root.add(sh.group);

@@ -102,3 +102,8 @@ Capelli v4 (boccoli più grandi e raccolti, colore più scuro), camicia con pieg
 4. Ricci più grandi e separati, frangia irregolare, sopracciglia a fili; ciglia senza puntini in macro.
 5. Occhi: piega palpebrale e riflesso; angolo dell'occhio con lo sguardo laterale (A12).
 6. Pieghe leggere della camicia e gemma con faccette; prova di avvio da ambiente pulito e latenza (A05); separazione degli account (A09).
+
+## Riesportazione del 26/12 (D77)
+- GLB e i quattro video di `evidence/video/` rifatti con la versione D76. Durate: frase OmniVoice 12,1 s, frase Kokoro 12,1 s, stati 29,0 s, orbita 12 s.
+- GLB: 0 errori al glTF-Validator; reimportato in Blender e nel visore three.js standard. Nel file i nuclei dei capelli sono 2,2 volte più spessi (`export.html?core=`), perché i fili fini lì diventano linee da 1 pixel. Di profilo, nel visore standard, la tempia resta un po' rada.
+- Il GLB non ha più «la bocca v1»: la clip usa i tempi attuali.

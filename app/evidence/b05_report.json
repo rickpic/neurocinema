@@ -1,9 +1,9 @@
 {
  "suite": "B05 subset (app/test/b05.mjs)",
- "date": "2026-12-24T21:40:58.600Z",
+ "date": "2026-12-26T10:22:36.674Z",
  "node": "v24.18.1",
  "pass": true,
- "total": 71,
+ "total": 81,
  "failed": [],
  "results": [
   {
@@ -159,7 +159,7 @@
   {
    "name": "upload_pdf_201",
    "ok": true,
-   "detail": "{\"id\":\"6a79689fd1d7854b4f6f62221ea947a5\",\"title\":\"Dispensa A\",\"pages\":2,\"chunks\":2,\"flagged_chunks\":1,\"empty_pages\":[],\"seconds\":0.05}"
+   "detail": "{\"id\":\"14e9466bcdd3fece3533ac32f6cc254a\",\"title\":\"Dispensa A\",\"pages\":2,\"chunks\":2,\"flagged_chunks\":1,\"empty_pages\":[],\"seconds\":0.05}"
   },
   {
    "name": "upload_duplicate",
@@ -174,7 +174,7 @@
   {
    "name": "search_cites_page",
    "ok": true,
-   "detail": "6a79689fd1d7854b4f6f62221ea947a5:p1:0-54"
+   "detail": "14e9466bcdd3fece3533ac32f6cc254a:p1:0-54"
   },
   {
    "name": "search_isolated",
@@ -219,7 +219,7 @@
   {
    "name": "quiz_matrix_non_diagonal_nonsingular",
    "ok": true,
-   "detail": "[[1,3],[-3,3]]"
+   "detail": "[[-1,-2],[1,-3]]"
   },
   {
    "name": "wrong_sign_graded_wrong",
@@ -312,6 +312,56 @@
    "detail": ""
   },
   {
+   "name": "tutor_available_for_known_render",
+   "ok": true,
+   "detail": "b02 16:9, 13 chapters"
+  },
+  {
+   "name": "tutor_refuses_unknown_file",
+   "ok": true,
+   "detail": "a file whose timeline is not known gets no grounded answers"
+  },
+  {
+   "name": "tutor_unauthenticated_401",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tutor_b_cannot_use_a_media",
+   "ok": true,
+   "detail": "404,404,404"
+  },
+  {
+   "name": "tutor_ask_needs_csrf",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tutor_context_exercise_hides_answer",
+   "ok": true,
+   "detail": "\\int e^{2 x} \\cos{\\left(3 x \\right)}\\,dx = \\;?"
+  },
+  {
+   "name": "tutor_holds_back_solution",
+   "ok": true,
+   "detail": "held_back → reveal solution, after the answer solution"
+  },
+  {
+   "name": "tutor_says_when_it_has_no_card",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tutor_rejects_bad_input",
+   "ok": true,
+   "detail": "400,400,400,400"
+  },
+  {
+   "name": "tutor_tools",
+   "ok": true,
+   "detail": "e^(2x) · (2 cos 3x + 3 sin 3x) / 13 + C"
+  },
+  {
    "name": "login_throttled_429",
    "ok": true,
    "detail": ""
@@ -329,7 +379,7 @@
   {
    "name": "no_secrets_in_logs",
    "ok": true,
-   "detail": "29 log lines inspected"
+   "detail": "31 log lines inspected"
   },
   {
    "name": "remote_rejects_non_https_origin",

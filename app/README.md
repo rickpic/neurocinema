@@ -28,7 +28,7 @@ L'app resta su 127.0.0.1; l'HTTPS lo fornisce una rete privata. Passi per Riccar
 6. Crea il suo account nell'app: `node app/cli.mjs create-account <nome>`. La password la sceglie lui e può cambiarla dall'app (sezione «Cambia password»); `node app/cli.mjs set-password <nome>` è il reset dal Mac che ospita l'app.
 
 ## Stato
-- **Test B05:** 71/71 PASS (12 sugli esercizi, 6 sul cambio password, 6 sulla modalità remota dietro HTTPS). In passato 47/47, di cui 12 sugli upload: PDF falso rifiutato senza percorsi, 413, CSRF, login, doppioni, isolamento di elenco e ricerca, segnalazione delle istruzioni, `.tex` dell'altro account, nessun file temporaneo rimasto. Nella prima versione dei test erano 35/35 su un server reale. I test sono stati verificati con due bug inseriti apposta (CSRF disattivato e IDOR sui media), che fanno fallire 10 test. Le verifiche coprono: isolamento fra account (ID diretti, HEAD, Range, cancellazione), traversal, CSRF, DNS rebinding, header di sicurezza, Range, limite del corpo, logout, scadenza, cookie falsi, cestino, throttling, assenza di password in chiaro, permessi dei file e assenza di segreti nei log.
+- **Test B05:** 81/81 PASS (dal 26/12 anche 11 sul tutor); prima 71/71 (12 sugli esercizi, 6 sul cambio password, 6 sulla modalità remota dietro HTTPS). In passato 47/47, di cui 12 sugli upload: PDF falso rifiutato senza percorsi, 413, CSRF, login, doppioni, isolamento di elenco e ricerca, segnalazione delle istruzioni, `.tex` dell'altro account, nessun file temporaneo rimasto. Nella prima versione dei test erano 35/35 su un server reale. I test sono stati verificati con due bug inseriti apposta (CSRF disattivato e IDOR sui media), che fanno fallire 10 test. Le verifiche coprono: isolamento fra account (ID diretti, HEAD, Range, cancellazione), traversal, CSRF, DNS rebinding, header di sicurezza, Range, limite del corpo, logout, scadenza, cookie falsi, cestino, throttling, assenza di password in chiaro, permessi dei file e assenza di segreti nei log.
 - **Prova nel browser:** login, libreria, riproduzione e seek di B01 (162 s), traccia di 40 cue.
 - **Dati:** `app/data/` (ignorato da git). Account dimostrativi `demo_a` (con B01) e `demo_b` (vuoto). Le loro password generate sono in `test_credentials.json`; non sono account reali.
 - **Import:** clone APFS copy-on-write, che non consuma altro disco. Il media importato resta indipendente da `studio/evidence`.
@@ -36,6 +36,6 @@ L'app resta su 127.0.0.1; l'HTTPS lo fornisce una rete privata. Passi per Riccar
 ## Non ancora fatto
 - **Account reali:** da creare con password scelte da Riccardo e dall'amico.
 - **Accesso remoto:** pronto lato app (`APP_PUBLIC_ORIGIN`); manca l'attivazione di Tailscale, che spetta a Riccardo.
-- **Coda di render** (job, retry, cancellazione), **tutor nell'interfaccia**, **memoria**, **export** e **backup**. L'interfaccia delle fonti non è ancora stata provata nel browser.
+- **Coda di render** (job, retry, cancellazione), **memoria**, **export** e **backup**. Il tutor nell'interfaccia c'è dal 26/12 (`tutor/README.md`, Q27b). L'interfaccia delle fonti non è ancora stata provata nel browser.
 - **iPad:** non provato.
 - **Autenticazione:** solo primitive `node:crypto` (scrypt). Una libreria mantenuta va valutata quando si potranno installare pacchetti.

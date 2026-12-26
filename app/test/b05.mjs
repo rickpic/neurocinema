@@ -190,6 +190,30 @@ try {
     for (let i = 0; i < 5; i++) await post(p1, { current: 'nope-' + i + '-xxxxxxx', next: newPw });
     check('password_change_throttled', (await post(p1, { current: newPw, next: newPw })).status === 429);
     pwB = newPw; }
+  // ---- tutor in the video page (Q27b): grounded only on known renders, account-scoped, CSRF on POST, no spoilers ----
+  { const ta = await login('test_a', pwA), tb = await login('test_b', pwB); const W = s => as(s, { origin: ORIGIN, 'x-csrf': s.csrf });
+    const real = await store.importMedia(A.id, { video: path.join(APP, '..', 'studio', 'evidence', 'b02', 'b02_integrazione_ciclica.mp4'), title: 'B02 reale', lang: 'it' });
+    const info = await req('GET', `/api/tutor/${real.id}`, { headers: as(ta) });
+    check('tutor_available_for_known_render', info.status === 200 && info.json.available === true && info.json.scene === 'b02' && info.json.lang === 'it' && info.json.beats.length === 13, `${info.json?.scene} ${info.json?.format}, ${info.json?.beats?.length} chapters`);
+    const other = await store.importMedia(A.id, { video: mp4, title: 'file qualsiasi' }); const fx = await req('GET', `/api/tutor/${other.id}`, { headers: as(ta) });
+    check('tutor_refuses_unknown_file', fx.status === 200 && fx.json.available === false && (await req('GET', `/api/tutor/${other.id}/context?t=1`, { headers: as(ta) })).status === 404, 'a file whose timeline is not known gets no grounded answers');
+    check('tutor_unauthenticated_401', (await req('GET', `/api/tutor/${real.id}`)).status === 401);
+    const bAll = [await req('GET', `/api/tutor/${real.id}`, { headers: as(tb) }), await req('GET', `/api/tutor/${real.id}/context?t=10`, { headers: as(tb) }),
+      await req('POST', `/api/tutor/${real.id}/ask`, { headers: W(tb), body: { q: 'soluzione', t: 120 } })];
+    check('tutor_b_cannot_use_a_media', bAll.every(r => r.status === 404), bAll.map(r => r.status).join(','));
+    check('tutor_ask_needs_csrf', (await req('POST', `/api/tutor/${real.id}/ask`, { headers: as(ta, { origin: ORIGIN }), body: { q: 'soluzione', t: 1 } })).status === 403);
+    const ex = (await req('GET', `/api/tutor/${real.id}/context?t=108`, { headers: as(ta) })).json.context;
+    check('tutor_context_exercise_hides_answer', ex.beat === 'exercise' && ex.on_screen_answer_hidden === true && !JSON.stringify(ex.formulas_on_screen).includes('13'), ex.formulas_on_screen.join(' '));
+    const ask = (body) => req('POST', `/api/tutor/${real.id}/ask`, { headers: W(ta), body });
+    const h1 = await ask({ q: 'qual è la soluzione?', t: 108 }), h2 = await ask({ q: 'qual è la soluzione?', t: 108, reveal: true }), h3 = await ask({ q: 'qual è la soluzione?', t: 120 });
+    check('tutor_holds_back_solution', h1.json.kind === 'held_back' && !JSON.stringify(h1.json).includes('/13') && h2.json.card?.id === 'solution' && h3.json.card?.id === 'solution', `${h1.json.kind} → reveal ${h2.json.card?.id}, after the answer ${h3.json.card?.id}`);
+    const nc = await ask({ q: 'chi ha inventato il calcolo?', t: 10 });
+    check('tutor_says_when_it_has_no_card', nc.status === 200 && nc.json.kind === 'no_card' && nc.json.suggestions.length > 0 && Array.isArray(nc.json.sources));
+    const bad = [await ask({ q: '', t: 1 }), await ask({ q: 'x'.repeat(600), t: 1 }), await ask({ q: 'ok', t: -1 }), await ask({ q: 'ok', t: 'abc' })];
+    check('tutor_rejects_bad_input', bad.every(r => r.status === 400 || r.status === 413), bad.map(r => r.status).join(','));
+    const sim = await req('POST', '/api/tutor-tools/simulate', { headers: W(ta), body: { matrix: [[1, 2], [2, 1]] } }), sbad = await req('POST', '/api/tutor-tools/simulate', { headers: W(ta), body: { matrix: [[1, 2, 3]] } });
+    const pr = await req('POST', '/api/tutor-tools/primitive', { headers: W(ta), body: { a: 2, b: 3, trig: 'cos' } }), pbad = await req('POST', '/api/tutor-tools/primitive', { headers: W(ta), body: { a: 0, b: 3, trig: 'cos' } });
+    check('tutor_tools', sim.json.det === -3 && sbad.status === 400 && pr.json.numeric_check?.pass === true && pr.json.coefficients.cos.join() === '2,13' && pbad.status === 400, pr.json.primitive); }
   // throttling: the 6th failure within a minute is refused even with the right password
   for (let i = 0; i < 5; i++) await login('test_b', 'wrong-' + i);
   check('login_throttled_429', (await login('test_b', pwB)).r.status === 429);

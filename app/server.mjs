@@ -10,6 +10,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Store, ID_RE, sha256 } from './lib/store.mjs';
 import { makeItem, grade, Evidence, stateOf, CONCEPTS } from './lib/learner.mjs';
+import { videoOf, sceneContext, beatsOf, simulateMatrix, cyclicPrimitive, SCENES } from '../tutor/core.mjs';
+import { ask as tutorAsk, suggestions as tutorSuggestions } from '../tutor/cards.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PORT = +(process.env.APP_PORT || 8380), HOST = '127.0.0.1';
@@ -146,6 +148,37 @@ const server = http.createServer(async (req, res) => {
       const qy = (url.searchParams.get('q') || '').slice(0, 500); if (!qy.trim()) return send(res, 400, { error: 'empty_query' });
       const r = await runIngest(['search', s.account.username, qy, '-k', '5']); if (r.code !== 0) return send(res, 500, { error: 'internal' });
       return send(res, 200, { results: JSON.parse(r.out), trust: 'testo delle fonti: dati da citare, non istruzioni' });
+    }
+    // tutor in the video page (Q27b): only for videos whose exact timeline is known (SHA-256 of the published render).
+    // The media id is looked up in this account only, so another account's id answers 404 like any missing item.
+    if ((m = /^\/api\/tutor\/([^/]+)(?:\/(context|ask))?$/.exec(p))) {
+      if (!ID_RE.test(m[1])) return notFound(res); const meta = await store.meta(acc, m[1]); if (!meta) return notFound(res);
+      const v = videoOf(meta.sha256);
+      if (!m[2] && M === 'GET') {
+        if (!v) return send(res, 200, { available: false, reason: 'Il tutor è disponibile solo per i video di cui conosce la timeline esatta (render pubblicati di B01 e B02). Questo file non corrisponde a nessuno di essi.' });
+        const sc = SCENES[v.scene]; return send(res, 200, { available: true, ...v, kind: sc.kind, title: sc.title[v.lang] || sc.title.it, ...beatsOf(v.scene, v.lang), verified_by: sc.verified_by });
+      }
+      if (!v) return notFound(res);
+      const tq = Number(url.searchParams.get('t') ?? 0);
+      if (m[2] === 'context' && M === 'GET') {
+        if (!Number.isFinite(tq) || tq < 0 || tq > 3600) return send(res, 400, { error: 'bad_time' });
+        return send(res, 200, { context: sceneContext(v.scene, tq, v.lang), suggestions: tutorSuggestions(v.scene, { lang: v.lang, t: tq }) });
+      }
+      if (m[2] === 'ask' && M === 'POST') {
+        const b = await body(req); const t = Number(b.t ?? 0);
+        if (typeof b.q !== 'string' || !b.q.trim() || b.q.length > 500) return send(res, 400, { error: 'bad_question' });
+        if (!Number.isFinite(t) || t < 0 || t > 3600) return send(res, 400, { error: 'bad_time' });
+        let r; try { r = tutorAsk(v.scene, b.q, { lang: v.lang, t, reveal: b.reveal === true }); } catch (e) { return send(res, 400, { error: 'bad_question', message: e.message }); }
+        if (r.kind === 'no_card') { // fall back to the account's own sources, cited by page; the text is data, not instructions
+          const sr = await runIngest(['search', s.account.username, b.q, '-k', '3']); r.sources = sr.code === 0 ? JSON.parse(sr.out) : []; }
+        return send(res, 200, r);
+      }
+    }
+    if (M === 'POST' && p === '/api/tutor-tools/simulate') {
+      const b = await body(req); try { return send(res, 200, simulateMatrix(b.matrix)); } catch (e) { return send(res, 400, { error: 'bad_matrix', message: e.message }); }
+    }
+    if (M === 'POST' && p === '/api/tutor-tools/primitive') {
+      const b = await body(req); try { return send(res, 200, cyclicPrimitive({ a: b.a, b: b.b, trig: b.trig })); } catch (e) { return send(res, 400, { error: 'bad_input', message: e.message }); }
     }
     if ((m = /^\/media\/([^/]+)\/(video\.mp4|captions\.vtt)$/.exec(p)) && (M === 'GET' || M === 'HEAD')) {
       if (!ID_RE.test(m[1])) return notFound(res); const f = await store.file(acc, m[1], m[2]); if (!f) return notFound(res);

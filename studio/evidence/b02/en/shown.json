@@ -1,0 +1,145 @@
+{
+ "lang": "en",
+ "beats": [
+  {
+   "beat": "hook",
+   "id": "b02en_01",
+   "t0": 0.6,
+   "say": 1.05,
+   "dur": 14.569999999999999
+  },
+  {
+   "beat": "setup",
+   "id": "b02en_02",
+   "t0": 15.6667,
+   "say": 16.1167,
+   "dur": 5.61
+  },
+  {
+   "beat": "parts1",
+   "id": "b02en_03",
+   "t0": 21.2667,
+   "say": 21.7167,
+   "dur": 11.53
+  },
+  {
+   "beat": "nameJ",
+   "id": "b02en_04",
+   "t0": 32.7667,
+   "say": 33.2167,
+   "dur": 6.57
+  },
+  {
+   "beat": "parts2",
+   "id": "b02en_05",
+   "t0": 39.3333,
+   "say": 39.7833,
+   "dur": 13.17
+  },
+  {
+   "beat": "cycle",
+   "id": "b02en_06",
+   "t0": 52.5,
+   "say": 52.95,
+   "dur": 8.33
+  },
+  {
+   "beat": "collect",
+   "id": "b02en_07",
+   "t0": 61.6,
+   "say": 62.05,
+   "dur": 10.21
+  },
+  {
+   "beat": "solve",
+   "id": "b02en_08",
+   "t0": 71.8,
+   "say": 72.25,
+   "dur": 9.25
+  },
+  {
+   "beat": "trap",
+   "id": "b02en_09",
+   "t0": 81.0333,
+   "say": 81.4833,
+   "dur": 11.37
+  },
+  {
+   "beat": "when",
+   "id": "b02en_10",
+   "t0": 92.4,
+   "say": 92.85,
+   "dur": 14.17
+  },
+  {
+   "beat": "exercise",
+   "id": "b02en_11",
+   "t0": 106.5667,
+   "say": 107.0167,
+   "dur": 10.73
+  },
+  {
+   "beat": "answer",
+   "id": "b02en_12",
+   "t0": 117.2667,
+   "say": 117.7167,
+   "dur": 9.17
+  },
+  {
+   "beat": "close",
+   "id": "b02en_13",
+   "t0": 126.4333,
+   "say": 126.8833,
+   "dur": 7.37
+  }
+ ],
+ "shown": {
+  "hook": [
+   "I = e^{x} \\sin(x) - \\left(e^{x} \\cos(x) + I\\right)"
+  ],
+  "setup": [
+   "I = \\int e^{x} \\sin(x)\\,dx"
+  ],
+  "parts1": [
+   "u = \\sin(x) \\quad dv = e^{x}\\,dx",
+   "du = \\cos(x)\\,dx \\quad v = e^{x}",
+   "I = e^{x} \\sin(x) - \\int e^{x} \\cos(x)\\,dx"
+  ],
+  "nameJ": [
+   "I = e^{x} \\sin(x) - J",
+   "J = \\int e^{x} \\cos(x)\\,dx"
+  ],
+  "parts2": [
+   "u = \\cos(x) \\quad dv = e^{x}\\,dx",
+   "du = - \\sin(x)\\,dx \\quad v = e^{x}",
+   "J = e^{x} \\cos(x) + \\int e^{x} \\sin(x)\\,dx"
+  ],
+  "cycle": [
+   "J = e^{x} \\cos(x) + I"
+  ],
+  "collect": [
+   "I = e^{x} \\sin(x) - \\left(e^{x} \\cos(x) + I\\right)",
+   "2 I = e^{x} \\left(\\sin(x) - \\cos(x)\\right)"
+  ],
+  "solve": [
+   "I = \\frac{e^{x} \\left(\\sin(x) - \\cos(x)\\right)}{2} + C",
+   "\\frac{d}{d x} \\frac{e^{x} \\left(\\sin(x) - \\cos(x)\\right)}{2} = e^{x} \\sin(x)"
+  ],
+  "trap": [
+   "u = e^{x} \\quad dv = \\cos(x)\\,dx",
+   "J = e^{x} \\sin(x) - I",
+   "I = e^{x} \\sin(x) - \\left(e^{x} \\sin(x) - I\\right) = I"
+  ],
+  "when": [
+   "e^{a x} \\sin{\\left(b x \\right)} \\qquad e^{a x} \\cos{\\left(b x \\right)}"
+  ],
+  "exercise": [
+   "\\int e^{2 x} \\cos{\\left(3 x \\right)}\\,dx = \\;?"
+  ],
+  "answer": [
+   "\\int e^{2 x} \\cos{\\left(3 x \\right)}\\,dx = \\frac{e^{2 x} \\left(2 \\cos{\\left(3 x \\right)} + 3 \\sin{\\left(3 x \\right)}\\right)}{13} + C"
+  ]
+ },
+ "duration": 134.6,
+ "fps": 30.0
+}

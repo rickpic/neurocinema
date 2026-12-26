@@ -24,6 +24,16 @@
     <div id="player" hidden>
       <video id="video" controls playsinline preload="metadata"></video>
       <div class="meta"><h2 id="vtitle"></h2><p id="vinfo"></p></div>
+      <section id="tutor" hidden aria-label="Tutor">
+        <div class="thead"><span class="tbrand">Tutor</span><span id="tNote" class="note"></span></div>
+        <div id="tNow" class="tnow" aria-live="polite"></div>
+        <div id="tChaps" class="tchaps"></div>
+        <div id="tSug" class="chips"></div>
+        <form id="tAsk" class="search"><input id="tQ" maxlength="500" aria-label="Domanda al tutor"><button type="submit" id="tGo"></button></form>
+        <div id="tOut" class="tout" aria-live="polite"></div>
+        <details id="tLab" class="tlab"><summary id="tLabSum"></summary><div id="tLabBody"></div></details>
+      </section>
+      <p id="tOff" class="note" hidden></p>
     </div>
     <h1>La tua libreria</h1>
     <ul id="items"></ul>

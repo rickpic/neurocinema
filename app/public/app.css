@@ -36,3 +36,19 @@ video::cue { font: 500 22px "Avenir Next", sans-serif; background: rgba(2,3,7,.7
 textarea { background: #0c111c; border: 1px solid var(--line); border-radius: 10px; padding: 10px; color: var(--ink); font: inherit; }
 .lvl { color: var(--pos); font-size: 14px; border: 1px solid rgba(63,224,187,.35); border-radius: 999px; padding: 2px 10px; }
 .pw { margin: 8px 0 24px; } .pw summary { cursor: pointer; color: var(--dim); } .pw form { margin-top: 12px; }
+
+/* tutor (Q27b) */
+#tutor { margin-top: 18px; border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; background: rgba(9,13,23,.66); display: grid; gap: 12px; }
+.thead { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; } .tbrand { font: 500 22px "Iowan Old Style", Georgia, serif; }
+.tnow { display: grid; gap: 6px; } .tnow .chap { color: var(--pos); font-size: 14px; letter-spacing: .5px; }
+.tnow .mx { font: 500 17px ui-monospace, "SF Mono", Menlo, monospace; } .tnow .narr { color: var(--dim); font-size: 14px; font-style: italic; }
+.neg { color: var(--neg); } .pos { color: var(--pos); } .fx { font: 18px "Iowan Old Style", Georgia, serif; }
+.tchaps { display: flex; gap: 6px; flex-wrap: wrap; } .tchaps button { font-size: 12px; padding: 4px 9px; border-radius: 999px; color: var(--dim); }
+.tchaps button.on { color: var(--ink); border-color: rgba(63,224,187,.6); }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; } .chips button { font-size: 14px; padding: 7px 12px; border-radius: 999px; text-align: left; }
+#tutor .search { margin: 0; max-width: none; }
+.tout { display: grid; gap: 8px; } .tout:empty { display: none; } .tout .tq { font: 500 17px "Iowan Old Style", Georgia, serif; } .tout .ta { line-height: 1.55; }
+.tout .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.tlab summary { cursor: pointer; color: var(--dim); } .tlab form { max-width: none; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+.tlab input, .tlab select { width: 72px; text-align: center; } .tlab select { background: #0c111c; color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 10px; width: auto; }
+.tlab svg, .tout svg { width: 100%; max-width: 360px; height: auto; display: block; background: #070a12; border-radius: 12px; border: 1px solid var(--line); }

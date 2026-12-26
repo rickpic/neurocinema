@@ -1,0 +1,113 @@
+{
+ "suite": "Q27b tutor in the video page",
+ "date": "2026-12-26T10:24:34.268Z",
+ "pass": false,
+ "total": 21,
+ "results": [
+  {
+   "name": "registry_matches_renders",
+   "pass": true,
+   "detail": "8 renders; missing 0, unregistered 0"
+  },
+  {
+   "name": "context_b01_it",
+   "pass": true,
+   "detail": "13 chapters"
+  },
+  {
+   "name": "context_b01_en",
+   "pass": true,
+   "detail": "13 chapters"
+  },
+  {
+   "name": "context_b02_it",
+   "pass": true,
+   "detail": "13 chapters"
+  },
+  {
+   "name": "context_b02_en",
+   "pass": true,
+   "detail": "13 chapters"
+  },
+  {
+   "name": "b02_vertical_same_timeline",
+   "pass": true,
+   "detail": "13 beats, same start times in 16:9 and 9:16"
+  },
+  {
+   "name": "b01_card_det_polynomial",
+   "pass": true,
+   "detail": "det A(t) = 1 − t − 2t², zero at t = 1/2"
+  },
+  {
+   "name": "b01_card_endpoints",
+   "pass": true,
+   "detail": "A(1) = −2; A(1/2) = [[0,0],[0,3/2]], rank 1"
+  },
+  {
+   "name": "b01_card_exercise",
+   "pass": true,
+   "detail": "det B = −3; det((1−s)I + sB) = 1 − 4s²"
+  },
+  {
+   "name": "b01_card_rotation_reflection",
+   "pass": true,
+   "detail": "det R(θ) = 1 on 73 angles; reflection −1"
+  },
+  {
+   "name": "b01_card_camera_above_plane",
+   "pass": true,
+   "detail": "min elevation 50° over 9792 frames"
+  },
+  {
+   "name": "b02_card_result_and_sign",
+   "pass": true,
+   "detail": "I = eˣ(sin x − cos x)/2 differentiates back; J = eˣ cos x + I"
+  },
+  {
+   "name": "b02_card_exercise_and_hint",
+   "pass": true,
+   "detail": "e^(2x)(2cos3x + 3sin3x)/13; coefficient −9/4 in the hint; solving gives the same result"
+  },
+  {
+   "name": "b02_card_trap_and_first_choice",
+   "pass": true,
+   "detail": "J = eˣ sin x − I leads to I = I; the other first choice closes the cycle to the same I"
+  },
+  {
+   "name": "b02_primitive_vs_sympy_40",
+   "pass": true,
+   "detail": "40/40 equal to SymPy's integrate; numeric checks all PASS"
+  },
+  {
+   "name": "matcher_paraphrases",
+   "pass": true,
+   "detail": "34/34 correct"
+  },
+  {
+   "name": "matcher_holdout",
+   "pass": false,
+   "detail": "top-1 13/20 on questions not used for tuning (criterion 75 %, fixed before the run); right card among those shown 18/20; \"no card\" 3; missed: b01/it «non si poteva saltare lo zero?» → why_zero | b01/it «perché il quadrato diventa una linea?» → no_card | b01/it «come imposto il calcolo dell’esercizio?» → formula | b01/en «is there a way around the flattening?» → collapse | b01/en «why does the square become a line?» → no_card | b02/it «chi è u e chi è dv?» → first_choice | b02/it «vale anche con e alla 3x per seno di 2x?» → no_card"
+  },
+  {
+   "name": "matcher_off_topic_no_card",
+   "pass": true,
+   "detail": "4/4 answered with \"no verified card\""
+  },
+  {
+   "name": "no_spoilers_before_solution",
+   "pass": true,
+   "detail": "0 leaks over every chapter before the solution; an explicit request reveals it"
+  },
+  {
+   "name": "matrix_in_question",
+   "pass": true,
+   "detail": "4/4 parsed; [[2,1],[1,-3]] → det -7"
+  },
+  {
+   "name": "cards_complete_it_en",
+   "pass": true,
+   "detail": "23 cards"
+  }
+ ]
+}
